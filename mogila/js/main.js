@@ -1,11 +1,11 @@
-import Phaser from '../lib/phaser.js?v=12250312';
-import * as WD from './world.js?v=12250312'; import './places.js?v=12250312'; import * as TR from './terrain.js?v=12250312';
-import { Game } from './game.js?v=12250312'; import { UI } from './ui.js?v=12250312'; import * as ST from './state.js?v=12250312';
+import Phaser from '../lib/phaser.js?v=12250318';
+import * as WD from './world.js?v=12250318'; import './places.js?v=12250318'; import * as TR from './terrain.js?v=12250318';
+import { Game } from './game.js?v=12250318'; import { UI } from './ui.js?v=12250318'; import * as ST from './state.js?v=12250318';
 // ── экран: целое число физических точек на арт-пиксель, в портрете поворот ──
 const app = document.getElementById('app'), q = new URLSearchParams(location.search); export const view = { w: 699, h: 322, p: 1.3333, rot: false };
 export function layout() {
-  const vw = innerWidth, vh = innerHeight, dpr = devicePixelRatio || 1, rot = vh > vw * 1.05; const cw = rot ? vh : vw, ch = rot ? vw : vh; const s = Math.max(1, Math.min(8, Math.floor(ch * dpr / 268))) || 1; const P = s / dpr; view.rot = rot; view.p = P; view.w = Math.ceil(cw / P / 2) * 2; view.h = Math.ceil(ch / P / 2) * 2; view.cw = cw; view.ch = ch;
-  app.className = rot ? 'rot' : ''; app.style.width = cw + 'px'; app.style.height = ch + 'px'; app.style.transform = rot ? `translateX(${vw}px) rotate(90deg)` : ''; app.style.setProperty('--p', P + 'px');
+  const vw = innerWidth, vh = innerHeight, dpr = devicePixelRatio || 1, rot = vh > vw * 1.05; const cw = rot ? vh : vw, ch = rot ? vw : vh; let s = Math.max(1, Math.min(8, Math.floor(ch * dpr / 268))) || 1; if (ch * dpr / s > 400) s++; const P = s / dpr; view.rot = rot; view.p = P; view.w = Math.ceil(cw / P / 2) * 2; view.h = Math.ceil(ch / P / 2) * 2; view.cw = cw; view.ch = ch;
+  app.className = rot ? 'rot' : ''; app.style.width = cw + 'px'; app.style.height = ch + 'px'; app.style.transform = rot ? `translateX(${vw}px) rotate(90deg)` : ''; app.style.setProperty('--p', P + 'px'); app.style.setProperty('--b', (P <= 1.6 ? P : Math.max(1, Math.floor(1.5 * dpr)) / dpr) + 'px');
   if (view.game) { view.game.scale.resize(view.w, view.h); const c = view.game.canvas; c.style.width = view.w * P + 'px'; c.style.height = view.h * P + 'px'; }
 }
 export const toApp = e => view.rot ? { x: e.clientY, y: innerWidth - e.clientX } : { x: e.clientX, y: e.clientY };

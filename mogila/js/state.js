@@ -1,5 +1,5 @@
 // Прогресс и сохранение
-import { WEAPONS, TOMES, ELIX, REALM, RYEAR } from './data.js?v=12250312'; import { ARTS } from './arts.js?v=12250312'; import { REG, regAt } from './world.js?v=12250312'; import { sfx } from './audio.js?v=12250312';
+import { WEAPONS, TOMES, ELIX, REALM, RYEAR } from './data.js?v=12250318'; import { ARTS } from './arts.js?v=12250318'; import { REG, regAt } from './world.js?v=12250318'; import { sfx } from './audio.js?v=12250318';
 const KEY = 'mogila-1'; export let S = null; const R = (a, b) => a + Math.random() * (b - a);
 const fresh = () => ({ v: 1, lvl: 1, xp: 0, realm: 0, years: 0, silver: 0, tears: 0, ore: 0, sp: 0, eq: ['sw_iron', null], sl: 0, w: { sw_iron: { l: 1, s: 0 } }, tomes: {}, elix: {}, arts: ['', ''], chests: {}, secrets: {}, shr: {}, pity: 0, pos: null, opt: { shake: 1, vol: .8, mus: .5 }, gourd: 3, t: 0, kills: 0, q: 0, qn: 0, boss: {}, bossT: {}, herb: {}, pages: 0, roots: 0, exp: {}, name: 'Сторож', calls: 0, got: 0 });
 export function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch { } S = Object.assign(fresh(), S || {}); S.opt = Object.assign(fresh().opt, S.opt); S.cd = {}; return S; }
@@ -9,7 +9,7 @@ export const sh = v => { v = Math.round(v); return v < 1e4 ? String(v) : v < 1e6
 export const has = k => (S.tomes[k]?.l || 0) > 0, wlv = id => S.w[id]?.l || 1;
 export const need = l => Math.round(40 * Math.pow(l, 1.55) + 30), cap = () => (S.realm + 1) * 10;
 export const wmax = () => 10 + S.realm * 10, wcost = id => { const l = wlv(id), r = WEAPONS[id].r; return { silver: Math.round((30 + l * 22) * (1 + r * .35) * Math.pow(1.03, l)), ore: Math.ceil(l * .6 * (1 + r * .2)) }; };
-export function watk(id) { const w = WEAPONS[id], o = S.w[id] || { l: 1, s: 0 }; return w.atk * (1 + .11 * (o.l - 1)) * (1 + .15 * o.s); }
+export function watk(id, dl = 0, ds = 0) { const w = WEAPONS[id], o = S.w[id] || { l: 1, s: 0 }; return w.atk * (1 + .11 * (o.l + dl - 1)) * (1 + .15 * (o.s + ds)); }
 export function el(k) { let v = 0; for (const [id, q] of Object.entries(S.elix)) if (q > 0 && ELIX[id]?.s === k) v += ELIX[id].v * q; return v / 100; }
 export function stats() { const y = 1 + S.years / 90, r = 1 + S.realm * .12, coll = 1 + Object.keys(S.w).length * .006; const a = watk(S.eq[S.sl]) + 4 + S.lvl * 2.4; return { hp: Math.round((130 + S.lvl * 22) * (1 + S.years / 130) * r * (1 + el('hp'))), atk: a * y * r * coll * (1 + el('atk')), crit: .07 + el('crit') + (has('eye') ? .12 : 0), cd: 1.7, def: el('def') + (has('iron') ? .12 : 0), as: 1 + el('as'), ms: 1, ls: has('blood') ? .025 : 0, en: 1 + el('en') + (has('breath') ? .33 : 0), last: has('count') ? 1.5 : 1, dem: has('last') ? 1 : 0 }; }
 export function power() { const s = stats(); return Math.round(s.atk * 6 * (1 + s.crit) + s.hp * .8); }

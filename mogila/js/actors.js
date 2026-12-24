@@ -1,5 +1,5 @@
 // Герой, враги, жители, снаряды
-import { solid, floorAt, water, TS, get, BRK, THO, ghost } from './world.js?v=12250312'; import { ATL, clamp, lerp } from './game.js?v=12250312'; import * as ST from './state.js?v=12250312'; import { MOBS, CHAIN, WEAPONS, NPCS } from './data.js?v=12250312'; import { ARTS } from './arts.js?v=12250312'; import { sfx } from './audio.js?v=12250312';
+import { solid, floorAt, water, TS, get, BRK, THO, ghost } from './world.js?v=12250318'; import { ATL, clamp, lerp } from './game.js?v=12250318'; import * as ST from './state.js?v=12250318'; import { MOBS, CHAIN, WEAPONS, NPCS } from './data.js?v=12250318'; import { ARTS } from './arts.js?v=12250318'; import { sfx } from './audio.js?v=12250318';
 const G = 1700, ADD = 2, MUL = 0; let ids = 1; export const resetIds = () => { ids = 1; };
 export class Body {
   constructor(w, h) { this.w = w; this.h = h; this.x = this.y = this.vx = this.vy = 0; this.gr = false; this.wall = 0; this.dir = 1; this.id = ids++; }
