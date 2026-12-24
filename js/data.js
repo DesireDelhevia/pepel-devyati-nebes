@@ -2,7 +2,8 @@
 // Всё, что можно крутить в балансе, лежит в этом файле.
 
 export const G = l => Math.pow(1.085, l);                       // общий рост чисел с уровнем
-export const xpNeed = l => Math.round((9 + 2.6 * l + l * l * 0.07) * G(l) * 10);
+export const W = l => 1 + .045 * l;                             // запас прочности врагов: его закрывают годы, трактаты и ступени
+export const xpNeed = l => Math.round((9 + 2.6 * l + l * l * 0.07) * (1 + .022 * l) * G(l) * 10);
 export const MAX_LEVEL_PER_REALM = 10;
 
 export const REALMS = [
@@ -59,7 +60,7 @@ export const INSIGHT = {
   lotus: 'Убитый враг с шансом 20% взрывается лепестками',
   vamp: 'При здоровье ниже 35% похищение жизни утроено',
   echo: 'Искусство с шансом 20% не уходит в откат',
-  star: 'Облик Демона длится на 4 секунды дольше',
+  star: 'Кровавый Облик длится на 4 секунды дольше',
   stone: 'После рывка получаемый урон снижен на 40% на 2 секунды',
 };
 
@@ -70,13 +71,13 @@ export const SETS = {
   moon: { name: 'Утонувшая луна', zone: 3, two: { leech: 1.2 }, four: { haste: 12, atkP: 12 }, t2: 'Похищение жизни +1,2%', t4: 'Скорость +12%, атака +12%' },
   star: { name: 'Кожа звезды', zone: 4, two: { atkP: 14 }, four: { boss: 35, atkP: 14 }, t2: 'Атака +14%', t4: 'Урон боссам +35%, атака +14%' },
 };
-export const SET_BY_ZONE = ['bell', 'cinnabar', 'frost', 'moon', 'star'];
+export const SET_BY_ZONE = ['bell', 'cinnabar', 'frost', 'moon', 'star', 'star'];
 export const SET_ADJ = { bell: 'погребального звона', cinnabar: 'киновари', frost: 'инея', moon: 'утонувшей луны', star: 'звёздной кожи' };
 
 // ─── Искусства ──────────────────────────────────────────────────────────
 export const SKILLS = [
   { id: 'crescent', name: 'Рассечение Полумесяца', lvl: 1, cd: 4.5, mul: 2.6, icon: 'crescent', desc: 'Волна клинка летит вперёд и проходит сквозь врагов.' },
-  { id: 'whirl', name: 'Перламутровый Вихрь', lvl: 3, cd: 7, mul: .95, icon: 'whirl', desc: 'Шесть быстрых ударов вокруг себя. Можно двигаться.' },
+  { id: 'whirl', name: 'Кровавый Вихрь', lvl: 3, cd: 7, mul: .95, icon: 'whirl', desc: 'Шесть быстрых ударов вокруг себя. Можно двигаться.' },
   { id: 'needles', name: 'Рой Звёздных Игл', lvl: 6, cd: 8, mul: .8, icon: 'needles', desc: 'Девять самонаводящихся игл из живого пепла.' },
   { id: 'dome', name: 'Купол Безмолвия', lvl: 10, cd: 14, mul: 1.6, icon: 'dome', desc: 'Отбрасывает врагов и даёт щит на 25% здоровья.' },
   { id: 'bellfall', name: 'Падение Колокола', lvl: 15, cd: 11, mul: 5.2, icon: 'bell', desc: 'Призрачный колокол падает в точку прицела и оглушает.' },
@@ -84,7 +85,7 @@ export const SKILLS = [
   { id: 'lotus', name: 'Чёрный Лотос', lvl: 30, cd: 16, mul: .75, icon: 'lotus', desc: 'Цветок стягивает врагов и ранит их 5 секунд.' },
   { id: 'harvest', name: 'Жатва Звонаря', lvl: 38, cd: 18, mul: 8.5, icon: 'harvest', desc: 'Огромный взмах. По врагам ниже 30% здоровья урон удвоен, лечит.' },
 ];
-export const ULT = { id: 'avatar', name: 'Облик Небесного Демона', icon: 'demon', desc: 'На 10 секунд за спиной встаёт восьмирукий призрак. Урон +60%, удары бьют по площади.' };
+export const ULT = { id: 'avatar', name: 'Кровавый Облик', icon: 'demon', desc: 'На 10 секунд звёздный пепел вырывается наружу. Урон +60%, удары бьют шире, открываются демонические двери.' };
 export const skillCost = l => ({ scrolls: 1 + Math.floor(l * .8), silver: Math.round(120 * G(l * 2.6)) });
 
 export const MERIDIANS = [
@@ -101,6 +102,9 @@ export const MERIDIANS = [
 // ─── Враги ──────────────────────────────────────────────────────────────
 // look — описание внешности для models.js
 export const MOBS = {
+  crane: { name: 'Заоблачный журавль', kind: 'human', hp: 1.0, atk: 1.3, spd: 5.2, ai: 'charge', range: 2.0, look: { skin: '#f0dccd', hair: '#17181f', robe: '#eee7dc', robe2: '#b4a99c', trim: '#b8322a', inner: '#b8322a', pants: '#4a4650', weapon: 'fan', style: 'pony', female: 1, mask: '#f6f1ea', eyes: '#ff4a3a', cape: '#f4efe6' } },
+  herald: { name: 'Глашатай Небес', kind: 'human', hp: 1.1, atk: 1.35, spd: 3.6, ai: 'ranged', range: 10, look: { skin: '#e2c3a8', hair: '#3a2c28', robe: '#d9c9a8', robe2: '#8f7a54', trim: '#7a5a24', inner: '#f2ece0', pants: '#5a4a38', weapon: 'staff', style: 'topknot', hat: 'gat' } },
+  goldguard: { name: 'Золотой страж', kind: 'golem', hp: 2.8, atk: 1.8, spd: 2.8, ai: 'slam', range: 2.8, look: { rock: '#b98a3e', rock2: '#f0dca4', core: '#ffe2a0', scale: 1.28 } },
   walker: { name: 'Пепельный ходок', kind: 'human', hp: 1, atk: 1, spd: 3.1, ai: 'melee', range: 1.7, look: { skin: '#8d8580', hair: '#5b5350', robe: '#6d625f', robe2: '#3a3233', trim: '#a4653d', pants: '#2c2627', weapon: 'cleaver', style: 'bald', eyes: '#ff8a4a', hunch: .3 } },
   hound: { name: 'Могильный пёс', kind: 'beast', hp: .75, atk: .9, spd: 5.4, ai: 'charge', range: 1.6, look: { fur: '#5a4d4c', fur2: '#8b7b74', eyes: '#ff8a4a', scale: .95 } },
   mourner: { name: 'Фонарь-плакальщик', kind: 'wisp', hp: .7, atk: 1.1, spd: 2.6, ai: 'ranged', range: 9, look: { cloth: '#766a78', cloth2: '#3b3140', glow: '#ffb05e', mask: '#d9cfc4' } },
@@ -119,6 +123,7 @@ export const MOBS = {
 };
 
 export const BOSSES = {
+  judge: { name: 'Судья Девятого Неба', title: 'Тот, кто подписал приказ', kind: 'human', r: 1.1, spd: 4.4, moves: ['lines', 'charge', 'barrage', 'cone', 'ring', 'rain'], look: { skin: '#e8d3c4', hair: '#f4efe6', robe: '#e9e0d0', robe2: '#a99a84', trim: '#c79a4e', inner: '#8a1f1c', pants: '#6a5c50', weapon: 'glaive', style: 'crown', eyes: '#ffd27a', cape: '#8a1f1c', armor: '#c9a45a', body: 'O', beard: 1, scale: 2.2 }, set: 'star' },
   ringer: { name: 'Звонарь Без Лица', title: 'Хранитель погоста', kind: 'human', r: 1.1, spd: 3, moves: ['cone', 'ring', 'rain'], look: { skin: '#4a4244', hair: '#2a2426', robe: '#4b4147', robe2: '#241d21', trim: '#c9713a', pants: '#1c1719', weapon: 'bellhammer', style: 'hood', hood: '#3a3136', mask: '#cfc3b6', eyes: '#ff8a4a', cape: '#33292f', scale: 2.1 }, set: 'bell' },
   needles: { name: 'Госпожа Тысячи Игл', title: 'Хозяйка бамбука', kind: 'human', r: .9, spd: 4.6, moves: ['barrage', 'charge', 'lines', 'cone'], look: { skin: '#ead0c2', hair: '#1e1516', robe: '#a52f2a', robe2: '#4e1518', trim: '#f0b75a', pants: '#2a1214', weapon: 'fan', style: 'crown', female: 1, cape: '#c4473a', scale: 1.75 }, set: 'cinnabar' },
   general: { name: 'Генерал Белая Кость', title: 'Тот, кто держит перевал', kind: 'human', r: 1.2, spd: 3.6, moves: ['charge', 'cone', 'ring', 'summon'], look: { skin: '#dfe4e6', hair: '#f0f3f5', robe: '#3e5470', robe2: '#1e2b40', trim: '#dfe9f0', pants: '#1b2433', weapon: 'glaive', style: 'helm', helm: '#d9e2e8', armor: '#c3cfd8', horns: '#f0f3f5', eyes: '#6fd6ff', cape: '#54708f', scale: 2.2 }, set: 'frost' },
@@ -130,20 +135,22 @@ export const BOSSES = {
 // ─── Зоны ───────────────────────────────────────────────────────────────
 export const ZONES = [
   { id: 'grave', name: 'Погост Пепельных Колоколов', lv: [1, 10], mobs: ['walker', 'hound', 'mourner'], boss: 'ringer', bg: 'Здесь хоронили звонарей. Теперь звонят они.',
-    th: { fog: '#8c7480', sky: '#c49a8f', ground: '#6b5a5c', hemiG: '#4a3a48', sun: '#ffc99a', sunI: 2.5, g1: '#77676a', g2: '#5a4b52', g3: '#8f7c78', path: '#a08d85', grass: '#8a6a5c', grass2: '#c48a5a', trees: 'persimmon', props: ['tomb', 'tomb', 'bellpost', 'lantern'], air: 'ash', root: 146.8 } },
+    th: { edge: 'hill', sky_: 'sky_fire', hor: '#7d6a6c', zen: '#4a4460', fog: '#54464c', sky: '#837b92', hemiG: '#2a2225', sun: '#ffa87c', sunI: 3, sunA: -2.3, sunE: .44, cover: .75, fogD: .0105, mist: .40, scat: .5, rim: '#ffab80', shade: '#776d9c', g: ['forest', 'mossy', 'rock'], t1: '#8d8076', t2: '#6f6a68', t3: '#6a646a', wet: .5, stone: '#6d6870', grass: '#2f281f', grass2: '#7a6640', gh: [.20, .34, .55, .017], trees: 'dead', props: ['tomb', 'tomb', 'tomb', 'bellpost', 'rock', 'lantern'], air: 'ash', root: 146.8, grade: { sat: .92, con: 1.16, sh: [.84, .84, 1.04], hi: [1.06, 1.0, .92] } } },
   { id: 'bamboo', name: 'Киноварный Бамбук', lv: [10, 20], mobs: ['bandit', 'archer', 'spider'], boss: 'needles', bg: 'Бамбук покраснел в ту ночь, когда лес присягнул крови.',
-    th: { fog: '#5f8a7c', sky: '#d9c79a', ground: '#4a6a55', hemiG: '#2c4a40', sun: '#ffe2ae', sunI: 2.7, g1: '#5c7355', g2: '#3f5a48', g3: '#8a8a58', path: '#b59a6c', grass: '#4f7a55', grass2: '#a8b060', trees: 'bamboo', props: ['lantern', 'rock', 'stump', 'rock'], air: 'leaf', root: 164.8 } },
+    th: { edge: 'karst', sky_: 'sky_cold', hor: '#8fa088', zen: '#4f6a70', fog: '#5f705f', sky: '#8ea39a', hemiG: '#222b20', sun: '#ffe2a8', sunI: 3.2, sunA: -1.2, sunE: .70, cover: .4, fogD: .0125, mist: .55, scat: .6, rim: '#ffe6b0', shade: '#5f7f8c', g: ['forest', 'grassrock', 'mossy'], t1: '#7d8060', t2: '#8f9a6a', t3: '#6d7564', wet: .35, stone: '#6f756a', grass: '#1c2a18', grass2: '#7d9a44', gh: [.24, .42, .6, .016], trees: 'bamboo', td: 150, props: ['lantern', 'rock', 'stump', 'rock'], air: 'leaf', fall: ['#8a2c20', '#7d8a3a'], root: 164.8, grade: { sat: 1.04, con: 1.14, sh: [.80, .93, .98], hi: [1.06, 1.03, .88] } } },
   { id: 'pass', name: 'Перевал Спящего Инея', lv: [20, 30], mobs: ['wolf', 'spearman', 'rimegolem'], boss: 'general', bg: 'Армия замёрзла стоя. Приказа отступать не было.',
-    th: { fog: '#a9c0d2', sky: '#e8eef2', ground: '#8fa6b8', hemiG: '#5a7088', sun: '#fff0dc', sunI: 2.3, g1: '#dbe6ec', g2: '#a9bfd0', g3: '#f4f8fa', path: '#93a7b5', grass: '#8ba6b0', grass2: '#dfeaf0', trees: 'pine', props: ['banner', 'rock', 'icespike', 'icespike'], air: 'snow', root: 130.8 } },
+    th: { edge: 'peak', skyI: 1.35, sky_: 'sky_cold', hor: '#a9bccf', zen: '#4f6a92', fog: '#8ba0b8', sky: '#b4c6da', hemiG: '#56667a', sun: '#ffeed2', sunI: 2.9, sunA: -2.6, sunE: .46, cover: .6, fogD: .0110, mist: .55, scat: .4, rim: '#e8f2ff', shade: '#7f97cc', g: ['snow', 'snow', 'rock'], t1: '#c9d8e8', t2: '#a9bcd2', t3: '#6c7683', wet: 0, stone: '#8b98a8', grass: '#4c5650', grass2: '#a9b3a0', gd: -.12, gh: [.10, .22, .35, .012], trees: 'pine', props: ['banner', 'rock', 'icespike', 'rock'], air: 'snow', root: 130.8, grade: { sat: .96, con: 1.16, sh: [.78, .90, 1.14], hi: [1.04, 1.01, .96], exp: .84 } } },
   { id: 'moon', name: 'Сады Утонувшей Луны', lv: [30, 45], mobs: ['priestess', 'pondguard', 'drowned'], boss: 'abbot', bg: 'Монахи хотели удержать отражение луны. Удержали.', water: 1,
-    th: { fog: '#2c3a66', sky: '#7d8fd0', ground: '#2f4a5c', hemiG: '#1c2a4a', sun: '#c6d4ff', sunI: 2.2, g1: '#33505c', g2: '#263d50', g3: '#4c6a6a', path: '#7a86a0', grass: '#2f5a5e', grass2: '#6f9a8a', trees: 'willow', props: ['lantern', 'lotus', 'lotus', 'rock'], air: 'firefly', root: 138.6, night: 1 } },
+    th: { edge: 'lake', sky_: 'sky_cold', hor: '#3c4c78', zen: '#141c3c', fog: '#263458', sky: '#7f95cc', hemiG: '#131c2c', sun: '#b9ccff', sunI: 2.5, sunA: -2.5, sunE: .50, cover: .5, disc: .075, fogD: .0105, mist: .55, scat: .4, rim: '#bcd0ff', shade: '#4c5aa0', g: ['mossy', 'forest', 'mossy'], t1: '#6f8484', t2: '#5f6c6a', t3: '#5c6a70', wet: 1, stone: '#6f7c90', w1: '#0f2444', w2: '#2a5a8a', grass: '#0d1c1e', grass2: '#3f7a68', gh: [.26, .46, .5, .016], trees: 'willow', props: ['lantern', 'lotus', 'lotus', 'rock'], air: 'firefly', root: 138.6, night: 1, grade: { sat: 1.05, con: 1.12, sh: [.70, .84, 1.22], hi: [1.0, 1.02, 1.08], exp: 1.18 } } },
   { id: 'crater', name: 'Кратер Упавшей Звезды', lv: [45, 60], mobs: ['shard', 'nacreguard', 'fallen'], boss: 'vessel', bg: 'Триста лет назад сюда упало то, что теперь живёт в тебе.',
-    th: { fog: '#4a2f4a', sky: '#e0a8c8', ground: '#4a3444', hemiG: '#2c1a2c', sun: '#ffd0e4', sunI: 2.4, g1: '#41303b', g2: '#2b1f28', g3: '#5e4653', path: '#6e5564', grass: '#6a4a62', grass2: '#d9a0c4', trees: 'crystal', props: ['crystal', 'rock', 'crystal', 'rock'], air: 'star', root: 123.5, night: 1 } },
+    th: { edge: 'crater', sky_: 'sky_fire', hor: '#7a2626', zen: '#301826', fog: '#46191c', sky: '#a86a6a', hemiG: '#1c0f10', sun: '#ff7a58', sunI: 3.0, sunA: -2.9, sunE: .50, cover: .8, disc: .20, aurora: 1, fogD: .0105, mist: .45, scat: .7, rim: '#ff6a48', shade: '#6a3a5a', g: ['sand', 'rock', 'rock'], t1: '#4a3a38', t2: '#3a3033', t3: '#352c30', wet: .2, stone: '#4c4046', mossy: 0, grass: '#1a0a0a', grass2: '#a02a22', gd: -.05, gh: [.10, .26, .4, .012], trees: 'crystal', trees2: 'dead', props: ['crystal', 'rock', 'crystal', 'rock'], air: 'ember', root: 123.5, night: .35, grade: { sat: 1.05, con: 1.24, sh: [.92, .76, .94], hi: [1.10, .95, .90] } } },
+  { id: 'sky', name: 'Острова Заоблачных Журавлей', lv: [60, 75], mobs: ['crane', 'herald', 'goldguard'], boss: 'judge', bg: 'Здесь живут те, кто сжёг Двор Пепла. Они называют это порядком.',
+    th: { edge: 'abyss', sky_: 'sky_cold', skyI: 1.7, hor: '#e6cdb4', zen: '#5a7cb4', fog: '#c4c0cc', sky: '#d6dcec', hemiG: '#6a6a7c', sun: '#ffe2b0', sunI: 3.2, sunA: -2.0, sunE: .44, cover: .35, fogD: .0062, mist: .10, scat: .7, rim: '#fff0d0', shade: '#8b93d0', g: ['grassrock', 'rock', 'rock'], t1: '#a3b07c', t2: '#a8a09a', t3: '#8f8884', wet: .15, stone: '#b3a9a2', grass: '#3f5a34', grass2: '#a4bf62', gh: [.20, .34, .6, .016], trees: 'cloud', trees2: 'peach', props: ['lantern', 'rock', 'banner', 'rock'], air: 'leaf', fall: ['#f2a3bd', '#ffd0de'], root: 174.6, grade: { sat: 1.06, con: 1.10, sh: [.84, .88, 1.10], hi: [1.06, 1.02, .92] } } },
 ];
-export const HUB = { id: 'hub', name: 'Двор Пепла', th: { fog: '#7c5a62', sky: '#f0b48c', ground: '#6a5358', hemiG: '#4a3444', sun: '#ffc08a', sunI: 2.7, g1: '#75625f', g2: '#5c4a4e', g3: '#8d7770', path: '#a99788', grass: '#7a6658', grass2: '#c98d58', trees: 'persimmon', props: ['lantern'], air: 'ash', root: 146.8 } };
-export const RAID_TH = { ...ZONES[3].th, fog: '#1f3a48', sky: '#6fb0b8', sun: '#bfeee6', air: 'firefly', trees: 'willow', props: ['rock'], path: '#5a7a80', root: 110 };
-export const TOWER_TH = { ...ZONES[4].th, trees: 'none', props: ['lantern'], fog: '#3a2f55', sky: '#b9a6e8', sun: '#ffe0c8', root: 155.6 };
-export const ARENA_TH = { ...HUB.th, trees: 'none', props: ['banner'], fog: '#5a3a3a', root: 164.8 };
+export const HUB = { id: 'hub', name: 'Двор Пепла', th: { sky_: 'sky_fire', hor: '#8f6a66', zen: '#453d63', fog: '#5c4650', sky: '#8a809c', hemiG: '#2c2226', sun: '#ffb488', sunI: 3, sunA: -2.2, sunE: .42, cover: .55, fogD: .0088, mist: .20, scat: .55, rim: '#ffb488', shade: '#7b6fa2', g: ['forest', 'rock', 'rock'], t1: '#8f7f74', t2: '#7d747a', t3: '#6f686e', wet: .45, stone: '#77707a', grass: '#33281e', grass2: '#8a6a3c', gh: [.16, .28, .5, .016], trees: 'maple', props: ['lantern'], air: 'leaf', root: 146.8, grade: { sat: 1.06, con: 1.14, sh: [.86, .82, 1.04], hi: [1.06, 1.0, .92] } } };
+export const RAID_TH = { ...ZONES[3].th, hor: '#3a5a60', zen: '#16282f', fog: '#2a444a', sky: '#7fb0b0', sun: '#c8f0e6', sunE: .4, air: 'firefly', trees: 'willow', props: ['rock'], path: '#5a7a80', root: 110, grade: { sat: .85, con: 1.14, sh: [.74, .95, 1.08], hi: [1, 1.03, 1.0], exp: 1.2 } };
+export const TOWER_TH = { ...ZONES[4].th, hor: '#4a3a52', zen: '#241c30', fog: '#3a2c40', sky: '#a898c0', sun: '#ffd2b0', aurora: 0, disc: .05, trees: 'none', props: ['lantern'], g: ['rock', 'rock', 'rock'], t1: '#8a8088', t2: '#6f666e', root: 155.6, air: 'ember' };
+export const ARENA_TH = { ...HUB.th, hor: '#a86a56', zen: '#5e4650', trees: 'none', props: ['banner'], root: 164.8 };
 
 export const TOWER_AFFIX = [
   { id: 'swift', name: 'Стремительные', desc: 'враги на 35% быстрее' },

@@ -3,31 +3,36 @@
 <head>
 <meta charset="utf-8">
 <title>Пепел Девяти Небес</title>
-<meta name="claude:search" content="Браузерная 3D-игра на русском: одиночная action-RPG в духе ММО в мире мурима. Игрок бьётся в реальном времени с изометрической камерой, проходит пять земель, башню, рейд и арену, собирает вещи и спутников через призыв без доната. Чёрный лак и перламутр, корейские крыши, киноварный бамбук. Жанр: hack and slash, гринд, gacha RPG.">
+<meta name="description" content="Рисованная action-RPG в стиле манхвы прямо в браузере: тайники, трактаты, эликсиры и Кровавый Облик.">
+<meta name="claude:search" content="Браузерная 3D-игра на русском: одиночная action-RPG в духе ММО, нарисованная как манхва: тушь, резкие тени, комикс-страницы. Звонарь становится Небесным Демоном: ищет тайники, постигает трактаты, усваивает эликсиры, проходит шесть земель, башню, рейд и арену, призывает спутников без доната. Жанр: hack and slash, murim RPG, gacha RPG.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b0709">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@800&family=Fira+Sans+Condensed:wght@400;500;600;700&family=Reggae+One&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="titled">
 <canvas id="gl"></canvas>
 <canvas id="ov"></canvas>
 <div id="hud" hidden>
-  <section id="me"><button id="face" aria-label="Персонаж"></button><div><b id="nm"></b><i id="rl"></i><div class="bar hp"><s></s><u></u><span></span></div><div class="bar xp"><u></u><span></span></div></div><div id="party"></div></section>
-  <section id="bossbar" hidden><b></b><i></i><div class="bar bhp"><s></s><u></u><span></span></div><div class="bar poise"><u></u></div></section>
+  <section id="me"><button id="face" aria-label="Персонаж"></button><div class="mb"><b id="nm"></b><i id="rl"></i><div class="bar hp" title="Здоровье"><s></s><u></u><span></span></div><div class="bar xp" title="Опыт"><u></u></div><div id="yrs" title="Каждый год внутренней силы даёт +1% к атаке, здоровью и защите"></div></div><div id="party"></div></section>
+  <section id="bossbar" hidden><b></b><i></i><div class="bar bhp"><s></s><u></u><span></span></div><div class="bar poise" title="Стойка: пробей её, и владыка замрёт"><u></u></div></section>
   <section id="run" hidden></section>
-  <section id="side"><div id="purse"></div><canvas id="mini" width="160" height="160"></canvas><b id="zn"></b><div id="obj"></div></section>
+  <nav id="menu"></nav>
+  <section id="side"><button id="mapb" aria-label="Карта"><canvas id="mini" width="336" height="336"></canvas></button><b id="zn"></b><div id="purse"></div><button id="goal"></button><div id="obj"></div></section>
   <section id="chat"><div></div></section>
   <section id="feed"></section>
   <div id="combo" hidden><b></b><i>серия</i></div>
+  <div id="hint" hidden></div>
   <button id="use" hidden></button>
   <section id="bar"></section>
-  <nav id="menu"></nav>
   <div id="stick"><i></i></div>
 </div>
+<div id="cut" aria-hidden="true"></div>
 <div id="big" aria-live="polite"></div>
 <main id="win" hidden></main>
 <div id="talk" hidden></div>
-<div id="title"><div class="inner"><h1>Пепел Девяти Небес</h1><p id="tag">Триста лет колокол молчал. Сегодня он упал на тебя.</p><label for="hname">Имя звонаря</label><input id="hname" maxlength="16" autocomplete="off" value="Безымянный"><button id="start" class="go" disabled>Мир просыпается…</button><small id="keys"></small></div></div>
+<div id="comic" hidden></div>
+<div id="title"><div class="inner"><h1><span>Пепел</span> Девяти Небес</h1><p id="tag">Триста лет колокол молчал. Сегодня он упал на тебя.</p><label for="hname">Имя звонаря</label><input id="hname" maxlength="16" autocomplete="off" value="Безымянный"><button id="start" class="go" disabled><i id="ld"></i><span>Мир просыпается…</span></button><small id="keys"></small></div></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
