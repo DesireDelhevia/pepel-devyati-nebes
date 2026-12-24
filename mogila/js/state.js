@@ -1,0 +1,44 @@
+// Прогресс и сохранение
+import { WEAPONS, TOMES, ELIX, REALM, RYEAR } from './data.js?v=12250239'; import { ARTS } from './arts.js?v=12250239'; import { REG, regAt } from './world.js?v=12250239'; import { sfx } from './audio.js?v=12250239';
+const KEY = 'mogila-1'; export let S = null; const R = (a, b) => a + Math.random() * (b - a);
+const fresh = () => ({ v: 1, lvl: 1, xp: 0, realm: 0, years: 0, silver: 0, tears: 0, ore: 0, sp: 0, eq: ['sw_iron', null], sl: 0, w: { sw_iron: { l: 1, s: 0 } }, tomes: {}, elix: {}, arts: ['', ''], chests: {}, secrets: {}, shr: {}, pity: 0, pos: null, opt: { shake: 1, vol: .8, mus: .5 }, gourd: 3, t: 0, kills: 0, q: 0, qn: 0, boss: {}, bossT: {}, herb: {}, pages: 0, roots: 0, exp: {}, name: 'Сторож', calls: 0, got: 0 });
+export function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch { } S = Object.assign(fresh(), S || {}); S.opt = Object.assign(fresh().opt, S.opt); S.cd = {}; return S; }
+export function save(pos) { if (pos) S.pos = pos; try { S.years = +S.years.toFixed(3); const o = { ...S }; delete o.cd; localStorage.setItem(KEY, JSON.stringify(o)); } catch { } }
+export const reset = () => { try { localStorage.removeItem(KEY); } catch { } S = fresh(); };
+export const sh = v => { v = Math.round(v); return v < 1e4 ? String(v) : v < 1e6 ? (v / 1e3).toFixed(v < 1e5 ? 1 : 0) + 'K' : (v / 1e6).toFixed(1) + 'M'; };
+export const has = k => (S.tomes[k]?.l || 0) > 0, wlv = id => S.w[id]?.l || 1;
+export const need = l => Math.round(40 * Math.pow(l, 1.55) + 30), cap = () => (S.realm + 1) * 10;
+export const wmax = () => 10 + S.realm * 10, wcost = id => { const l = wlv(id), r = WEAPONS[id].r; return { silver: Math.round((30 + l * 22) * (1 + r * .35) * Math.pow(1.03, l)), ore: Math.ceil(l * .6 * (1 + r * .2)) }; };
+export function watk(id) { const w = WEAPONS[id], o = S.w[id] || { l: 1, s: 0 }; return w.atk * (1 + .11 * (o.l - 1)) * (1 + .15 * o.s); }
+export function el(k) { let v = 0; for (const [id, q] of Object.entries(S.elix)) if (q > 0 && ELIX[id]?.s === k) v += ELIX[id].v * q; return v / 100; }
+export function stats() { const y = 1 + S.years / 90, r = 1 + S.realm * .12, coll = 1 + Object.keys(S.w).length * .006; const a = watk(S.eq[S.sl]) + 4 + S.lvl * 2.4; return { hp: Math.round((130 + S.lvl * 22) * (1 + S.years / 130) * r * (1 + el('hp'))), atk: a * y * r * coll * (1 + el('atk')), crit: .07 + el('crit') + (has('eye') ? .12 : 0), cd: 1.7, def: el('def') + (has('iron') ? .12 : 0), as: 1 + el('as'), ms: 1, ls: has('blood') ? .025 : 0, en: 1 + el('en') + (has('breath') ? .33 : 0), last: has('count') ? 1.5 : 1, dem: has('last') ? 1 : 0 }; }
+export function power() { const s = stats(); return Math.round(s.atk * 6 * (1 + s.crit) + s.hp * .8); }
+export function zoneLv(x, y) { const i = regAt(x, y), r = REG[i], tx = x / 16; if (r.id === 'abyss') return Math.max(10, S.lvl) + (y / 16 > 300 ? 5 : y / 16 > 270 ? 2 : 0); const t = r.id === 'tomb' ? Math.abs(tx - 1262) / 238 : i === 0 || i === 1 ? 1 - (tx - r.a) / (r.b - r.a) : (tx - r.a) / (r.b - r.a); return Math.round(r.lv[0] + (r.lv[1] - r.lv[0]) * Math.max(0, Math.min(1, t))); }
+export function mobStat(D, l, e) { return { hp: Math.round(D.hp * (40 + l * 20) * Math.pow(1.055, l) * (e ? 3.2 : 1)), atk: D.atk * (8 + l * 3) * Math.pow(1.022, l) * (e ? 1.35 : 1) }; }
+export function gainXp(v, g) { v = Math.round(v); if (S.lvl >= cap()) { S.xp = Math.min(S.xp + v, need(S.lvl)); return; } S.xp += v; let up = 0; while (S.xp >= need(S.lvl) && S.lvl < cap()) { S.xp -= need(S.lvl); S.lvl++; up = 1; } if (up) { g.hero.refresh(true); g.fx.ring(g.hero.x, g.hero.y - 40, 'gold', 1); g.fx.pillar('gold', g.hero.x, g.hero.y); g.ui.say(`Уровень ${S.lvl}`, 1); sfx('level'); if (S.lvl >= cap()) g.ui.toast('Предел ступени. Дальше только прорыв: сумка → Герой'); } g.ui.dirty = 1; }
+export function loot(m, g) { const l = m.lv, k = m.elite ? 4 : m.boss ? 24 : 1; S.kills++; S.silver += Math.round(R(3, 6) * (1 + l * .30 + l * l * .004) * k); S.years += .012 * k; const L = []; if (Math.random() < .2 * k) { const n = m.boss ? 5 : m.elite ? 2 : 1; S.tears += n; L.push(0xff5a48); g.ui.gain('tear', n); } if (Math.random() < .34 * k) { S.ore += 1 + Math.floor(l / 10) * (m.elite ? 2 : 1); L.push(0xd8a050); } if (Math.random() < .05 * k) { S.pages++; g.ui.gain('quest', 1); } if (Math.random() < .02 * k && !m.boss) dropW(g, m); gainXp((6 + l * 3.4) * Math.pow(1.02, l) * k, g); for (let i = 0; i < 3 + L.length * 2; i++) g.fx.dot(m.x, m.y - 40, R(-70, 70), R(-190, -80), L[i % (L.length || 1)] || 0xd8dce8, R(.5, .9), 620, 2, 1); g.quest('kill', m); day(g, 'kill', 1, m); if (m.elite) day(g, 'elite', 1, m); g.ui.dirty = 1; }
+function dropW(g, m) { const id = pullOf(1, WEAPONS); addW(id); g.ui.toast(`Найден клинок: ${WEAPONS[id].n}`); }
+export const pullOf = (r, W) => { const L = Object.values(W).filter(w => w.r === r && w.id !== 'sw_none'); return L[Math.floor(Math.random() * L.length)].id; };
+/** добавить клинок; вернёт true, если новый */
+export function addW(id) { const w = S.w[id]; if (!w) { S.w[id] = { l: 1, s: 0, n: 0 }; S.got++; return true; } w.n = (w.n || 0) + 1; return false; }
+export const RATE = [0, .52, .33, .125, .025], PITY = 60;
+/** зов: одна душа клинка */
+export function pull() { S.pity++; S.p10 = (S.p10 || 0) + 1; S.calls++; const u = Math.random(), soft = S.pity > 44 ? (S.pity - 44) * .05 : 0; let r = S.pity >= PITY || u < RATE[4] + soft ? 4 : u < RATE[4] + RATE[3] + soft ? 3 : u < 1 - RATE[1] ? 2 : 1; if (S.p10 >= 10 && r < 3) r = 3; if (r >= 3) S.p10 = 0; if (r === 4) S.pity = 0; const id = r === 4 && !S.w.sw_none && S.calls > 30 && Math.random() < .25 ? 'sw_none' : pullOf(r, WEAPONS); return { id, r, neu: addW(id) }; }
+export function cast(h, i) { const id = S.arts[i], a = ARTS[id]; if (!a) return h.g.ui.say('Нет приёма. Найди трактат'); h.startArt({ ...a, id: 'a_' + id }, S.tomes[id]?.l || 1); }
+export function gourd(h) { if (S.gourd <= 0 || h.hp >= h.maxHp || h.st === 'dead') return; S.gourd--; h.heal(h.maxHp * .42); h.g.fx.ring(h.x, h.y - 40, 'jade', .6); sfx('drink'); h.g.ui.dirty = 1; }
+export const gmax = () => 3 + Math.min(5, Math.floor((S.roots || 0) / 6));
+/** найти трактат или эликсир */
+export function find(e) { const o = []; if (e.tome && !S.tomes[e.tome]) { S.tomes[e.tome] = { l: 0 }; o.push(['tome', e.tome]); } if (e.elix && S.elix[e.elix] === undefined) { S.elix[e.elix] = 0; o.push(['elix', e.elix]); } return o; }
+export function learn(id, g) { const T = TOMES[id]; S.tomes[id] = { l: 1 }; S.years += T.y; if (T.k === 'art') { const i = S.arts.indexOf(''); if (i >= 0) S.arts[i] = id; } g.hero.refresh(); g.quest('tome', id); g.ui.dirty = 1; save(); }
+export const tcost = l => 2 + l * 2;
+export function drink(id, q, g) { S.elix[id] = q; const y = ELIX[id].y * q; S.years += y; g.hero.refresh(true); g.quest('elix', id); g.ui.dirty = 1; save(); return y; }
+export function canRise() { const r = S.realm + 1; return r < REALM.length ? { r, y: RYEAR[r], l: cap(), ok: S.years >= RYEAR[r] && S.lvl >= cap() } : null; }
+export function riseRealm(g) { S.realm++; S.tears += 10 + S.realm * 5; const h = g.hero; g.trialEnd(); h.refresh(true); h.en = 100; g.fx.boom('gold', h.x, h.y - 44, 1); g.fx.pillar('gold', h.x, h.y); g.shake(9); g.ui.rise(REALM[S.realm]); sfx('realm'); g.quest('realm'); save(); }
+
+// ── дела дня: три поручения, новые каждое утро ──
+export const today = () => { const d = new Date(); return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate(); };
+const POOL = [['kill', 60, 'Победи врагов: 60'], ['elite', 4, 'Победи сильных врагов: 4'], ['boss', 1, 'Одолей любого владыку'], ['forge', 3, 'Закали клинки три раза'], ['call', 3, 'Позови клинок три раза'], ['dodge', 12, 'Уйди рывком от 12 ударов'], ['echo', 5, 'Пройди пять кругов Эха в Бездне'], ['bamboo', 25, 'Очисти Бамбуковое море: 25 врагов'], ['tomb', 25, 'Очисти Могилу Клинков: 25 врагов'], ['wart', 15, 'Примени приём клинка 15 раз'], ['demon', 2, 'Прими облик Демона дважды']];
+export function daily() { const t = today(); if (S.dl?.d !== t) { let h = t; const P = [...POOL], T = []; for (let i = 0; i < 3; i++) { h = (h * 1103515245 + 12345) % 2147483648; T.push([P.splice(Math.floor(h / 7) % P.length, 1)[0][0], 0, 0]); } S.dl = { d: t, t: T, dew: 0 }; } return S.dl.t.map(q => { const d = POOL.find(p => p[0] === q[0]); return { q, n: d[1], t: d[2] }; }); }
+export function day(g, k, n = 1, m) { const r = m && g.region; for (const { q, n: N, t } of daily()) if ((q[0] === k || k === 'kill' && q[0] === r) && q[1] < N) { q[1] = Math.min(N, q[1] + n); if (q[1] >= N) { g.ui.toast(`Дело дня готово: ${t.toLowerCase()}. Награда в сумке, «Дела»`); g.ui.dirty = 1; } } }
+export function claim(i) { const d = daily()[i]; if (!d || d.q[2] || d.q[1] < d.n) return 0; d.q[2] = 1; S.tears += 20; S.pages += 1; S.years += .3; save(); return 1; }
+export const dew = () => { daily(); if (S.dl.dew) return 0; S.dl.dew = 1; S.tears += 20; save(); return 1; };

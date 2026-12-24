@@ -1,0 +1,35 @@
+// Комикс: лента кадров, листается пальцем сверху вниз, как манхва. Касание ведёт к следующему кадру
+import { toApp, view } from './main.js?v=12250239'; import { sfx } from './audio.js?v=12250239';
+const $ = s => document.querySelector(s);
+/** ряд: h высота (арт-px), p кадры [имя, ширина, высота, x, y], b реплики [кто, x, y, ширина, текст, хвост], s звук, k тряска. x от середины экрана */
+export const INTRO = [
+  { h: 300, p: [['i1', 720, 300, -360, 0]], b: [['', -330, 16, 190, 'Сто лет этот холм молчал.'], ['', -60, 226, 330, 'Десять тысяч клинков мёртвых мастеров и один сторож, чтобы стирать с них росу.']] },
+  { h: 270, p: [['i2', 560, 230, -280, 30]], b: [['', -330, 4, 260, 'Этой ночью сюда пришёл Союз Девяти Врат. С печью.']], s: 'cast' },
+  { h: 250, p: [['i3', 340, 210, -346, 0], ['i4', 340, 210, 6, 34]], b: [['ba', -190, 14, 176, 'Сторожа к стене. Клинки в печь. Начните с чёрного, он на меня смотрит.', 'l'], ['hero', 186, 56, 150, 'Их нельзя трогать. Они же… спят.', 'l']] },
+  { h: 60, b: [['ba', -90, 6, 180, 'Вот и ты поспи.', 'd']] },
+  { h: 290, p: [['i5', 720, 290, -360, 0]], b: [['', 60, 214, 270, 'Сторожа закололи первым, что попалось под руку. Под руку попался Безымянный.']], s: 'crit', k: 1 },
+  { h: 100, b: [] },
+  { h: 220, p: [['i6', 560, 200, -280, 0]], b: [['blade', -60, 146, 320, '…Сто лет сна. И будят меня тем, что втыкают в мальчишку.']], s: 'demon' },
+  { h: 235, p: [['i7', 720, 150, -360, 44]], b: [['hero', -300, 6, 230, 'Кто здесь? Почему я… дышу?', 'd'], ['blade', -60, 172, 380, 'Наполовину дышишь. Вторая половина теперь моя. Когда-то люди звали меня Небесным Демоном.']], s: 'alert' },
+  { h: 324, p: [['i8', 720, 324, -360, 0]], b: [['blade', -330, 40, 200, 'Вставай, сторож. Наверху плавят моих детей.'], ['ch', 100, 26, 250, '<small>Глава 1</small>Тот, кто стирал росу']], s: 'boom', k: 1 }];
+export const CARD = { 1: ['i8', 'Тот, кто стирал росу'], 2: ['c2', 'Дождь снизу вверх'], 3: ['c3', 'Сорок лет без слова'], 4: ['c4', 'Человек без лица'], 5: ['c5', 'Приказ, который не пришёл'], 6: ['c6', 'Девятые врата'], 7: ['c7', 'После конца'] };
+export const load = L => Promise.all([...new Set(L)].map(n => { const i = new Image(); i.src = `c/${n}.png?v=12250239`; return i.decode().catch(() => { }); }));
+/** показать ленту; cb после конца */
+export function comic(R, cb, end = 'Проснуться') {
+  const e = $('#comic'), G = 22, C = [], px = n => `calc(var(--p)*${n})`; let y = 0, H = ''; const top = 14;
+  R.forEach((r, i) => { const Y = i ? y : top; C.push([Y, r.h]); H += `<div class="rw" data-i="${i}" style="top:${px(Y)};height:${px(r.h)}">${(r.p || []).map((p, j) => `<i class="cp" style="left:${px(p[3])};top:${px(p[4])};width:${px(p[1])};height:${px(p[2])};background-image:url(c/${p[0]}.png?v=12250239);transition-delay:${j * .18}s"></i>`).join('')}${(r.b || []).map((b, j) => `<p class="bb ${b[0] ? 'w-' + b[0] : 'nar'} ${b[5] ? 't-' + b[5] : ''}" style="left:${px(b[1])};top:${px(b[2])};width:${px(b[3])};transition-delay:${.25 + j * .45}s"><span>${b[4]}</span></p>`).join('')}</div>`; y = Y + r.h + G; });
+  const full = y + 6; e.innerHTML = `<div class="tape" style="height:${px(full)}">${H}</div><button class="skp">Пропустить</button><button class="b r go">${end}</button><u class="hand"></u>`; e.hidden = false; document.body.classList.add('talking'); const tape = e.firstChild, rows = [...tape.children]; let s = 0, v = 0, to = null, id = null, p0, s0, lt, mv = 0, run = 1, t0 = performance.now(), seen = -1, idle = 0; const max = () => Math.max(0, full * view.p - view.ch), stop = i => i === C.length - 1 ? max() : Math.max(0, Math.min(max(), (C[i][0] + C[i][1] / 2) * view.p - view.ch / 2));
+  const show = () => { for (let i = seen + 1; i < rows.length; i++) if (C[i][0] * view.p + Math.min(C[i][1] * .35, 90) * view.p < s + view.ch) { rows[i].classList.add('on'); seen = i; if (R[i].s) sfx(R[i].s); if (R[i].k) { e.classList.remove('shk'); void e.offsetWidth; e.classList.add('shk'); } } else break; e.classList.toggle('fin', s >= max() - 6); e.classList.toggle('mov', idle < 2.2); };
+  const f = t => { if (!run) return; const dt = Math.min(.05, (t - t0) / 1000); t0 = t; idle += dt; if (id === null) { if (to !== null) { const d = to - s; s += d * Math.min(1, dt * 5.5); if (Math.abs(d) < .6) { s = to; to = null; } idle = 0; } else if (Math.abs(v) > 4) { s -= v * dt; v *= Math.exp(-dt * 3.2); } } s = Math.max(0, Math.min(max(), s)); tape.style.transform = `translate3d(0,${-s}px,0)`; show(); requestAnimationFrame(f); }; requestAnimationFrame(f);
+  const next = () => { const i = C.findIndex((c, i) => stop(i) > s + 12); if (i >= 0) to = stop(i); else if (s < max() - 6) to = max(); };
+  const fin = () => { if (!run) return; run = 0; e.classList.add('out'); setTimeout(() => { e.hidden = true; e.className = ''; e.innerHTML = ''; e.onpointerdown = e.onpointermove = e.onpointerup = e.onpointercancel = e.onwheel = null; document.body.classList.remove('talking'); }, 500); cb?.(); };
+  e.onpointerdown = q => { if (q.target.closest('button')) return; id = q.pointerId; p0 = lt = toApp(q).y; s0 = s; v = 0; mv = 0; to = null; idle = 0; try { e.setPointerCapture(id); } catch { } e.tt = performance.now(); };
+  e.onpointermove = q => { if (q.pointerId !== id) return; const p = toApp(q).y, now = performance.now(); if (Math.abs(p - p0) > 8) mv = 1; if (mv) { s = s0 - (p - p0); v = v * .5 + (p - lt) / Math.max(4, now - e.tt) * 1000 * .5; } lt = p; e.tt = now; };
+  e.onpointerup = e.onpointercancel = q => { if (q.pointerId !== id) return; id = null; if (performance.now() - e.tt > 90) v = 0; if (!mv) next(); };
+  e.onwheel = q => { to = null; v = 0; s += q.deltaY; idle = 0; }; e.querySelector('.skp').onclick = () => { sfx('ui'); fin(); }; e.querySelector('.go').onclick = () => { sfx('demon'); fin(); }; const key = q => { if (!run) { removeEventListener('keydown', key, true); return; } if (['Space', 'Enter', 'KeyE', 'ArrowDown', 'KeyS'].includes(q.code)) { q.preventDefault(); q.stopPropagation(); if (e.classList.contains('fin')) fin(); else next(); } if (q.code === 'Escape') fin(); }; addEventListener('keydown', key, true);
+  return { fin, next, get s() { return s; }, set s(q) { s = q; } };
+}
+/** заставка главы */
+export function card(n, cb) {
+  const c = CARD[n]; if (!c) { cb?.(); return; } load([c[0]]).then(() => { const e = $('#card'); e.innerHTML = `<i style="background-image:url(c/${c[0]}.png?v=12250239)"></i><div><small>${n < 7 ? 'Глава ' + n : 'Конец'}</small><h2>${c[1]}</h2></div>`; e.hidden = false; void e.offsetWidth; e.classList.add('on'); sfx('realm'); let d = 0; const out = () => { if (d) return; d = 1; e.classList.remove('on'); setTimeout(() => { e.hidden = true; e.innerHTML = ''; }, 600); cb?.(); }; const t = performance.now(); e.onclick = () => { if (performance.now() - t > 700) out(); }; setTimeout(out, 6500); });
+}

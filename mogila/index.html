@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Могила Клинков. Путь Небесного Демона</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Пиксельная 2D-RPG с открытым миром: сторож могилы, говорящие клинки, трактаты, эликсиры и путь Небесного Демона.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Клинки">
+<meta name="theme-color" content="#07050c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="i/icon-180.png?v=12250239">
+<link rel="icon" href="i/icon-192.png?v=12250239">
+<link rel="stylesheet" href="style.css?v=12250239">
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <div id="pad"><i></i><b></b></div>
+    <div id="me"><div id="face"></div><div class="mb"><b id="nm"></b><div class="bar hp"><u></u><span></span></div><div class="bar en"><u></u></div><div class="bar xp"><u></u></div></div></div>
+    <div id="cur"></div>
+    <div id="place"></div>
+    <div id="boss" hidden><b></b><div class="bar"><u></u></div></div>
+    <div id="btns"></div>
+    <div id="tr"></div>
+    <button id="use" hidden></button>
+    <div id="tags"></div>
+    <div id="tip"></div>
+    <div id="goal"></div>
+    <button id="leave">Уйти из Эха</button>
+    <div id="toast"></div>
+    <p id="shout"></p>
+    <div id="msg"></div>
+    <div id="red"></div>
+  </div>
+  <div id="ui"></div>
+  <div id="found" hidden></div>
+  <div id="talk" hidden><div class="fc"></div><div class="bx"><b class="nm"></b><p class="tx"></p></div><button class="skp">Пропустить</button></div>
+  <div id="dead" hidden><h2>Клинок не отпустил</h2><p>Ты очнёшься у последнего каменного меча</p></div>
+  <div id="comic" hidden></div>
+  <div id="card" hidden></div>
+  <div id="boot"><i class="art0"></i><div class="lg"><h1>Могила<br>Клинков</h1><h3>Путь Небесного Демона</h3><button class="start"></button><div class="ln"><u></u></div></div><p class="hs"></p></div>
+</div>
+<script type="module" src="js/main.js?v=12250239"></script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => { });</script>
+</body>
+</html>
