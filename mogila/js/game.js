@@ -1,7 +1,7 @@
 // Сцена: загрузка, мир, камера, свет, частицы
-import Phaser from '../lib/phaser.js?v=12250354';
-import * as WD from './world.js?v=12250354'; import * as TR from './terrain.js?v=12250354'; import { Hero, Mob, Npc, resetIds } from './actors.js?v=12250354'; import { Fx } from './fx.js?v=12250354'; import { UI } from './ui.js?v=12250354'; import * as ST from './state.js?v=12250354'; import { SKY, WEAPONS, PAST } from './data.js?v=12250354'; import { sfx, music, unlock } from './audio.js?v=12250354'; import { tick as artTick } from './arts.js?v=12250354'; import { BossRun, Echo } from './bossrun.js?v=12250354';
-const TS = WD.TS, CH = TR.CH, V = '12250354'; const A = n => `a/${n}?v=${V}`; export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+import Phaser from '../lib/phaser.js?v=12250356';
+import * as WD from './world.js?v=12250356'; import * as TR from './terrain.js?v=12250356'; import { Hero, Mob, Npc, resetIds } from './actors.js?v=12250356'; import { Fx } from './fx.js?v=12250356'; import { UI } from './ui.js?v=12250356'; import * as ST from './state.js?v=12250356'; import { SKY, WEAPONS, PAST } from './data.js?v=12250356'; import { sfx, music, unlock } from './audio.js?v=12250356'; import { tick as artTick } from './arts.js?v=12250356'; import { BossRun, Echo } from './bossrun.js?v=12250356';
+const TS = WD.TS, CH = TR.CH, V = '12250356'; const A = n => `a/${n}?v=${V}`; export const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 export const ATL = {};   // имя -> {c: клипы, px: пиксели для распада}
 export class Game extends Phaser.Scene {
   constructor() { super('game'); }
