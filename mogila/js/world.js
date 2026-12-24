@@ -61,4 +61,6 @@ export function gen() {
 }
 let build = () => { };
 export const setBuild = f => { build = f; };
+/** найденный тайник после загрузки уже открыт */
+export function open(s) { for (let j = 0; j < 7; j++) if (get(s.wx, s.y - j) === BRK) set(s.wx, s.y - j, AIR); }
 export const lib = { R, RI, pick, ent, fillSurface, gt, carve, room, plat, tunnel, secret, spawn, prop, flat, I, BIDX };

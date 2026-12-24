@@ -212,6 +212,84 @@ PN['c4'] = card('actor', 'city', 640, -50, '#c080b0', .4, '#ffb070', '#c060e0', 
 PN['c5'] = card('general', 'canyon', 260, -40, '#d08070', .4, '#ffc070', '#ff6040', ['#ffb050', '#ff6030'], 96, 460, P_(mobs.ID0[BK['general'][4]](0), yaw=50, head=(0, -22)), ground='#1a0810 #30101a #541e1e #a04a28 #ffb060', extra=petals, gl=(460, 130, 230, '#a03418', .6), size=(600, 420))
 PN['c6'] = card('yin', 'gate', 520, -30, '#b0a8e0', .35, '#fff6d8', '#a0c8ff', ['#fff0c0', '#ffffff', '#c0d8ff'], 120, 470, P_(mobs.ID0[BK['yin'][4]](0), yaw=50, head=(0, -16)), ground='#3a3868 #5a5890 #8a88bc #c0bce0 #fff8e8', gl=(470, 120, 220, '#6a60a0', .5))
 PN['c7'] = card('demon', 'abyss', 520, -40, '#a070d0', .4, '#ff6a40', '#c03060', ['#c070ff', '#ff5a40', '#8040c0'], 136, 460, P_(mobs.ID0[BK['demon'][4]](0), yaw=50, head=(0, -16)), ground='#08040e #140a20 #24123a #4a2070 #a050e0', gl=(460, 130, 230, '#6a1050', .8))
+# ── ступени: своя картина на каждый прорыв ──
+def smoke(w, h, st, seed=3, sx=120, sy=70, k=1.1): n = fbm(w, h, sx, sy, seed, 5, .56); n = (n - n.min()) / (n.max() - n.min()); return n
+def paint(v, P, lv=.8): return rampd(np.clip(v, 0, 1), pal(P), lv)
+def eyes(im, x, y, d, s, col='#ff3018', P='#4a0608 #a81410 #f04a1c #ffb040 #fff2b0', sl=.34):
+    """пара горящих глаз с узким зрачком: x, y — середина, d — половина расстояния, s — полуширина глаза"""
+    for q in (-1, 1): glowb(im, x + q * d, y, s * 2.6, col, .8, sy=.7)
+    h, w = im.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]
+    for q in (-1, 1):
+        u = (xx - x - q * d) * q / s; v = (yy - y) / s + sl * u; up = .40 * np.clip(1 - np.abs(u + .1) ** 1.7, 0, 1) - .05; dn = .27 * np.clip(1 - np.abs(u - .1) ** 2.2, 0, 1); m = (np.abs(u) < 1) & (v > -up) & (v < dn); t = np.where(v < 0, -v / np.maximum(up, .02), v / np.maximum(dn, .02)); r = np.hypot(u * 1.15, v * 1.9); c = 1.02 - r * .62 - np.clip(t, 0, 1) ** 3 * .45 - (v < -up + .07) * .3; pu = np.abs(u) < .075 * np.clip(1 - (v / .30) ** 2, 0, 1) + .012; c = np.where(pu, .02, c); C = rampd(np.clip(c, 0, 1), pal(P), .7); im[m, :3] = C[m]; e = (np.abs(u) < 1.02) & (v > -up - 2.2 / s) & (v <= -up); im[e, :3] = hexc('#12030a')
+def look(im, L, my, col='#ff3a20', core='#ffd0a0', dk='#1c0a12', lip='#6a3038'):
+    """мелкое лицо: брови, горящие глаза, рот. L — [(x, y, ширина)] глаз, my — (x, y, ширина) рта"""
+    for i, (x, y, k) in enumerate(L): glowb(im, x + k / 2, y, 7, col, .55); dots(im, [(x + j, y - 2 - (1 if (j < k - 1) == (i == 1) and k > 2 and j in (0, k - 1) else 0), 1) for j in range(-1, k + 1)], dk); dots(im, [(x + j, y - 1, 1) for j in range(k)], dk); dots(im, [(x + j, y, 1) for j in range(k)] + [(x + j, y + 1, 1) for j in range(k)], col); dots(im, [(x + k // 2, y, 1)], core)
+    dots(im, [(my[0] + j, my[1], 1) for j in range(my[2])], lip)
+def side(st='#ffb070', *a): return a
+def heroF(q, ppm, size, wk='sw_none', wind=(-4, .3, 1), key=(.55, -.5, .66), t=.9, dem=0, foot=8): return fig(*((REC, 1.84, HERO) if not dem else BK['demon'][:3]), q, t, ppm, size, foot, wk, wind, key=key)
+STAND = lambda **o: P_(idle(0), **{**dict(yaw=58, lean=1, head=(2, -10), hr=(.20, -.44, -.30), wa=-46, hl=(-.12, -.48, .28), fr=(-.20, 0, 0, 0, -.12), fl=(.20, 0, 0, 0, .10)), **o})
+@P('r1')
+def p_r1():   # Пробуждённый: в темноте открылись глаза больше неба
+    w, h = 720, 324; n = smoke(w, h, 0, 11, 150, 60); yy, xx = np.mgrid[0:h, 0:w]; d = np.hypot((xx - 480) / 300, (yy - 120) / 170); im = paint(.62 - d * .52 + (n - .5) * .75, '#050308 #0c0610 #1a0a18 #34101e #5e1824 #8a2428'); eyes(im, 486, 106, 104, 74); X = np.arange(w); top = 288 - 18 * np.exp(-((X - 486) / 90) ** 2) + 2 * np.sin(X * .05)
+    f = fig(REC, 1.84, HERO, sample(CL['com']['sit'][0], .3, True), .3, 78, (300, 220), 8, None, (-1.2, .2, .3), key=(.1, -.3, 1.)); f = rim(tint(f, '#7a5068', .5), '#ff5a38', (0, -1), 2); over(im, f, 486 - 150, int(top[486]) - 208); soil(im, top + 3, '#050308 #0e060e #1e0c16 #4a1620 #a83428', 5); embers(im, 60, ['#ff3a28', '#ff8060', '#a01418'], 11); return im
+@P('r2')
+def p_r2():   # Голос клинка: Безымянный гудит, остальные отвечают
+    w, h = 720, 324; yy, xx = np.mgrid[0:h, 0:w]; d = np.hypot(xx - 480, (yy - 118) * 1.05); n = smoke(w, h, 0, 5, 110, 60); wv = np.clip(np.cos(d / 13.) * 2.2 - 1.1, 0, 1) * np.clip(1.15 - d / 330, 0, 1); im = paint(.30 - d / 900 + (n - .5) * .35 + wv * .52, '#06050c #0e0c1c #1c1a38 #343a68 #5a78a8 #a8d8f0'); glowb(im, 480, 118, 170, '#3a6ab0', .8); X = np.arange(w); top = 290 + 3 * np.sin(X * .03); rg = np.random.RandomState(4)
+    for i, k in enumerate(('sw_dawn', 'sp_moon', 'hv_dragon', 'sw_night', 'hv_scythe', 'sw_crane', 'sp_ember', 'hv_tiger', 'sw_ash', 'sw_iron')): a = i / 10 * 6.283 + .32; R = 150 + (i % 3) * 22; x, y = 480 + math.cos(a) * R * 1.35, 122 - math.sin(a) * R * .78; s_, sw_, sh_ = sw(k, 62, math.degrees(a) + 180 if False else 90 + math.cos(a) * 34); s_ = rim(tint(s_, '#8ab0e8', .4), '#c0f0ff', (0, -1), 1); y < 280 and over(im, s_, int(x) - sw_ // 2, int(y) - sh_ // 2)
+    stick(im, 'sw_none', 196, 480, 292, 90, None, .60, '#b0f0ff'); q = P_(G0, yaw=66, z=-.36, lean=14, head=(-14, 0), hr=(.42, .06, -.10), wa=None, cr=.2, er=(-.5, -.8, -.4), hl=(.10, -.40, .24), fr=(-.34, .02, 60, 0, -.12), fl=(.16, 0, 0, 0, .12)); f = fig(REC, 1.84, HERO, q, .8, 104, (300, 240), 8, None, (-2.4, .3, .5), key=(.8, -.2, .5)); f = rim(tint(f, '#90a8d8', .35), '#b0f0ff', (1, -1), 2); over(im, f, 424 - 150, 290 - 230); soil(im, top + 3, '#06050c #0e0c1c #1c1a38 #3a4478 #7ab0d8', 5); embers(im, 70, ['#a8f0ff', '#5aa0d8', '#e0ffff'], 8); return im
+@P('r3')
+def p_r3():   # Железная воля: сталь ломается о него
+    w, h = 720, 324; im = rays(w, h, 486, 150, '#0a0c12 #161a24 #2a323e #4a5664 #8a98a4 #e0ecf0', 84, 92, 13, .5); im = tint(im, '#8090a8', .35, -14); glowb(im, 486, 150, 190, '#506078', .6); X = np.arange(w); top = 292 + 3 * np.sin(X * .04 + 1); rg = np.random.RandomState(8)
+    f = heroF(STAND(yaw=44, lean=-2, head=(4, -20), hr=(.30, -.42, -.30), wa=-72, hl=(-.26, -.40, .30), el=(-.6, -.4, .8), fr=(-.26, 0, 0, 0, -.14), fl=(.26, 0, 0, 0, .12)), 134, (460, 360), wind=(-6, .3, 1.4)); f = rim(tint(f, '#a0b0c8', .22), '#f0fcff', (1, -1), 2); f = rim(f, '#90a8c0', (-1, -1), 1)
+    for i, k in enumerate(('sp_guard', 'sw_iron', 'hv_cleaver', 'sp_ash', 'sw_reed', 'sw_rust', 'sw_ash')):
+        a = -.62 + i * .74 if i < 4 else math.pi - .5 + (i - 4) * .5; R = 142; x, y = 486 + math.cos(a) * R, 150 - math.sin(a) * R * .86; s_, sw_, sh_ = sw(k, 104, math.degrees(a) + 180); m = s_.copy(); yy, xx = np.mgrid[0:sh_, 0:sw_]; ax = (xx - sw_ / 2) * math.cos(a) - (yy - sh_ / 2) * math.sin(a); m[ax < -30 - rg.randint(0, 9) + (np.sin(yy * .9 + xx * .4) * 3)] = 0; over(im, rim(m, '#ffffff', (0, -1), 1), int(x + math.cos(a) * 34) - sw_ // 2, int(y - math.sin(a) * 34) - sh_ // 2)
+        for _ in range(16): b = a + rg.normal(0, .5); e = rg.uniform(50, 118); r = Rel(); z = rg.uniform(.05, .17); y_ = z * rg.uniform(.16, .34); r.add(np.array([(-z, 0), (-z * .3, y_), (z, y_ * .2), (z * .2, -y_)]), ['steel', 'steel', 'silver'][rg.randint(3)] if 'silver' in RAMP else 'steel', .02, 'ridge'); over(im, r.draw(38, 38, 100, (19, 19), b + rg.normal(0, .5), 4), int(486 + math.cos(b) * e) - 19, int(150 - math.sin(b) * e) - 19)
+    over(im, f, 486 - 230, int(top[486]) - 346); soil(im, top + 3, '#0a0c12 #161a24 #2a323e #5a6878 #b8c8d4', 5); embers(im, 60, ['#ffffff', '#ffd890', '#a0b8c8'], 9); return im
+@P('r4')
+def p_r4():   # Тень демона: стена освещена снизу, тень не его
+    w, h = 720, 324; X = np.arange(w); yy, xx = np.mgrid[0:h, 0:w]; n = fbm(w, h, 26, 20, 9, 4); br = ((yy // 26) % 2) * 34; jt = ((yy % 26) < 2) | (((xx + br) % 68) < 2); d = np.hypot((xx - 470) / 350, (yy - 230) / 290); im = paint(1.06 - d * .80 + (n - .5) * .35 - jt * .16, '#0c0508 #240c10 #4e1a14 #8e3a1c #d07a34 #f8c070')
+    S = fig(*BK['demon'][:3], STAND(yaw=58, head=(6, -14), hr=(.34, -.10, -.34), wa=38), .9, 140, (640, 400), 8, 'sw_none', (-5, .4, 1.2)); S[..., :3] = 255; a = np.zeros((h, w, 3), np.uint8); over(a, S, 560 - 320, 306 - 392); a = a[..., 0] > 0; q = bay(h, w) < .93; im[a & q] = (im[a & q] * .16 + np.array([12, 3, 8]) * .84).astype(np.uint8); glowb(im, 575, 68, 16, '#ff2010', .9); dots(im, [(571, 67, 3), (580, 67, 3)], '#ff6040')
+    glowb(im, 350, 300, 130, '#ff8a30', .8); top = 300 + 2 * np.sin(X * .05); f = heroF(STAND(yaw=112, lean=0, head=(0, -4), hr=(.16, -.46, -.24), wa=-70, hl=(-.10, -.50, .24)), 78, (300, 240), wind=(-2, .2, .6), key=(-.7, .2, .5)); f = rim(tint(f, '#c08060', .3), '#ffc070', (-1, -1), 2); over(im, f, 424 - 150, int(top[424]) - 230); soil(im, top + 3, '#0c0508 #240c10 #4e1a14 #a04a20 #f0a050', 5)
+    for x in (330, 346, 360): r = Rel(); r.add(bez((0, -.12, 1), (-.10, .02), (-.05, .18), (0, .42, 1), (.05, .18), (.10, .02)), 'flame', .1, 'round'); r.add(bez((0, -.08, 1), (-.05, .02), (0, .20, 1), (.05, .02)), 'ggold', .08, 'round', None, .05); over(im, r.draw(30, 46, 60, (15, 34), 0, 4), x - 15, 268)
+    embers(im, 50, ['#ffb040', '#fff0a0', '#ff6a20'], 8, (300, 60, 620, 300)); return im
+def bolt(im, x, y, x1, y1, w=3, seed=1, dep=0, P=('#ffffff', '#a8e8ff', '#4a90e8')):
+    rg = np.random.RandomState(seed); n = 12; p = [(x, y)]
+    for i in range(1, n): t = i / n; p.append((x + (x1 - x) * t + rg.normal(0, 13) * (1 - dep * .4), y + (y1 - y) * t + rg.normal(0, 4)))
+    p.append((x1, y1)); B = np.array(p, np.int32)
+    for k, c in ((w + 4, P[2]), (w + 1, P[1]), (max(1, w - 1), P[0])): cv2.polylines(im, [B], False, tuple(int(v) for v in hexc(c)), k)
+    if dep < 1:
+        for i in (4, 7): a = rg.uniform(-1.2, 1.2); l = rg.uniform(40, 90); bolt(im, p[i][0], p[i][1], p[i][0] + math.sin(a) * l * 1.3, p[i][1] + l, max(1, w - 2), seed * 7 + i, dep + 1, P)
+@P('r5')
+def p_r5():   # Сердце бури
+    w, h = 720, 324; im = grad([(0, '#050914'), (.5, '#0c1a38'), (1, '#1a3560')], w, h); glowb(im, 526, 60, 300, '#2a6ab0', .8, sy=.7)
+    for sd, y, P, th in ((23, -30, '#0a1530 #13284e #1e4478 #3c78b4 #8cc8ec', .47), (61, 60, '#070f22 #0e1e40 #18365e #2c5c90 #68a8d8', .50)): over(im, clouds(w, 220, pal(P), sd, 4, 9, th, .2, (1, -1), 1., (.62, .26)), 0, y)
+    for a in ((566, -6, 528, 64, 4, 3), (250, -6, 206, 258, 2, 5), (676, -6, 650, 236, 2, 9)): bolt(im, *a)
+    glowb(im, 526, 64, 130, '#80d0ff', .8)
+    q = P_(G0, yaw=60, z=0, lean=-6, head=(-20, -10), hr=(.26, .52, -.14), wa=72, er=(-.4, -.7, -.6), hl=(-.34, -.10, .40), el=(-.6, -.4, .7), cl=.3, fr=(-.10, .30, 40, 0, -.12), fl=(.16, .12, 24, 0, .12)); f = fig(REC, 1.84, HERO, q, .8, 112, (460, 400), 40, 'sw_none', (-7, 2.4, 1), key=(.1, -.3, 1.)); f = rim(tint(f, '#80a0d8', .3), '#f0ffff', (1, -1), 2); f = rim(f, '#80d8ff', (-1, -1), 1); over(im, f, 482 - 230, 296 - 366); X = np.arange(w); rg = np.random.RandomState(2)
+    for _ in range(260): x, y, l = rg.randint(0, w), rg.randint(0, h), rg.randint(6, 18); c = ['#5a90c8', '#a0dcf4', '#2a4a80'][rg.randint(3)]; [dots(im, [(x - j // 3, y + j, 1)], c) for j in range(l)]
+    top = 306 + 4 * np.sin(X * .03); soil(im, top, '#04060e #0a1024 #14224a #26447e #80c0e8', 5); return im
+@P('r6')
+def p_r6():   # Владыка могилы: холм поднялся
+    w, h = 720, 324; im = back('tomb', w, h, 520, -20, skip=('moon', 'near', 'hill')); M = moon(128, pal('#6a1424 #a02a2c #d0503a #f08a50 #ffc080 #ffeac0'), 9, hexc('#d84a34')); glowb(im, 490, 130, 330, '#a01c18', .7); over(im, M, 490 - M.shape[1] // 2, 128 - M.shape[0] // 2); X = np.arange(w); top = 286 - 26 * np.exp(-((X - 490) / 130) ** 2) + 3 * np.sin(X * .035); rg = np.random.RandomState(12); K = ['sw_iron', 'sw_reed', 'sw_ash', 'sp_ash', 'sw_rust', 'hv_cleaver', 'sw_crane', 'sp_guard']; L = []
+    for i in range(46): a = rg.uniform(.05, math.pi - .05); R = rg.uniform(120, 330); L.append((R, 490 + math.cos(a) * R * 1.15, 268 - math.sin(a) * R * .86, a))
+    for R, x, y, a in sorted(L, reverse=True):
+        if y < 8 or x < 150: continue
+        s_, sw_, sh_ = sw(K[rg.randint(8)], 40 + (330 - R) * .12 + rg.uniform(0, 14), 90 + math.cos(a) * 26 + rg.uniform(-6, 6), '#0a0510 #1a0a1a #3a1424 #8a3030 #f08050'); over(im, rim(s_, '#ffa060', (1, -1), 1), int(x) - sw_ // 2, int(y) - sh_ // 2); [dots(im, [(x + rg.randint(-3, 4), y + 24 + j * 5 + rg.randint(0, 4), 1)], '#8a4038') for j in range(5)]
+    for k, p, x, y, a in (('sw_dawn', 92, 372, 176, 99), ('hv_dragon', 104, 612, 172, 80), ('sp_moon', 104, 316, 118, 104), ('hv_abyss', 112, 668, 104, 74), ('sw_night', 84, 428, 88, 95), ('hv_moon', 92, 560, 82, 84)): s_, sw_, sh_ = sw(k, p, a); over(im, rim(s_, '#ffd0a0', (1, -1), 1), x - sw_ // 2, y - sh_ // 2)
+    f = heroF(STAND(yaw=58, lean=-4, head=(-14, -10), hr=(.18, -.44, -.32), wa=-56, hl=(.44, .30, .16), el=(-.4, -.9, .3), cl=.1, fr=(-.10, 0, 0, 0, -.16), fl=(.10, 0, 0, 0, .16)), 106, (420, 300), wind=(-1.6, 1.2, 1.2), key=(.2, -.2, 1.)); f = rim(tint(f, '#a06a70', .35), '#ffc080', (0, -1), 2); over(im, f, 490 - 210, int(top[490]) - 288); look(im, [(496, 80, 4), (503, 79, 2)], (498, 87, 5)); soil(im, top + 3, '#0a0510 #150a18 #281020 #5a2028 #c8553a', 5); embers(im, 110, ['#ff8a4a', '#ffc070', '#ff5030'], 6); return im
+@P('r7')
+def p_r7():   # Чёрное солнце
+    w, h = 720, 324; yy, xx = np.mgrid[0:h, 0:w]; cx, cy, R = 490, 118, 82; dx, dy = xx - cx, yy - cy; d = np.hypot(dx, dy); a = np.arctan2(dy, dx); rn = np.random.RandomState(6); fl = np.zeros_like(d)
+    for k in range(1, 9): fl += np.cos(a * (k * 5 + 3) + rn.uniform(0, 6)) / k
+    n = smoke(w, h, 0, 8, 120, 50); cor = np.exp(-np.clip(d - R, 0, None) / (34 + fl * 13)); im = paint(.05 + cor * .92 + (n - .5) * .20 * np.clip(1.2 - d / 420, 0, 1), '#050306 #180810 #40101a #8a2418 #e06a28 #ffc868 #fffbe8', .9); m = d < R; im[m] = paint(.02 + np.clip((d - R + 14) / 14, 0, 1) ** 2 * .22, '#020103 #0c0408 #2a0a10 #6a1a18 #ff9040')[m]; ring = (d >= R - 1) & (d < R + 2); im[ring] = hexc('#fffbe8')
+    X = np.arange(w); top = 300 - 74 * np.exp(-(np.abs(X - 490) / 74) ** 1.5) + 4 * np.sin(X * .09) + 2 * np.sin(X * .31); f = heroF(STAND(yaw=60, lean=0, head=(-6, -10), hr=(.22, -.40, -.30), wa=-58, hl=(-.14, -.46, .28)), 84, (360, 260), wind=(-9, 1.6, 1.2)); f = silh(f, '#050306 #10060c #2a0c14 #5a1a1c #c85a30'); f = rim(f, '#fff0c0', (1, -1), 1); f = rim(f, '#ffb060', (-1, -1), 1); over(im, f, 490 - 180, int(top[490]) - 249); soil(im, top + 2, '#050306 #0e060a #240c12 #6a2418 #f09040', 5); embers(im, 90, ['#ffc868', '#fffbe8', '#ff7030'], 5); return im
+@P('r8')
+def p_r8():   # Небесный Демон: своё солнце и клинки венцом
+    w, h = 720, 324; cx, cy, R = 490, 132, 100; n = smoke(w, h, 0, 31, 90, 60); im = rays(w, h, cx, cy, '#0a0206 #1e040a #4a0a12 #8e161a #d0401f #ff9040', 76, 150, 3, .5); yy, xx = np.mgrid[0:h, 0:w]; k = (.42 + n * .85) * (.35 + .65 * np.clip((xx - 60) / 380, 0, 1)); im = np.clip(im.astype(float) * k[..., None], 0, 255).astype(np.uint8); glowb(im, cx, cy, 250, '#e03018', .85)
+    K = ['hv_cleaver', 'sw_dawn', 'sp_moon', 'hv_dragon', 'sw_night', 'sw_crane', 'hv_moon', 'sp_ember', 'hv_tiger', 'sw_ash', 'sp_guard', 'sw_iron', 'hv_scythe']
+    for i, q in enumerate(K): a = math.pi * (-.17 + 1.34 * i / 12); r_ = R + 40; s_, sw_, sh_ = sw(q, 88, math.degrees(a)); over(im, rim(tint(s_, '#ffb080', .22), '#ffe0a0', (0, -1), 1), int(cx + math.cos(a) * r_) - sw_ // 2, int(cy - math.sin(a) * r_) - sh_ // 2)
+    d = np.hypot(xx - cx, yy - cy); m = d < R; im[m] = paint(.98 - (d / R) ** 2.4 * .62 + (n - .5) * .22, '#8e161a #d0401f #ff7a30 #ffb050 #ffe088 #fffbe0', .9)[m]; ring = (d >= R - 1) & (d < R + 2); im[ring] = hexc('#fff0b0')
+    X = np.arange(w); top = 296 - 10 * np.exp(-((X - cx) / 120) ** 2) + 3 * np.sin(X * .035); f = heroF(STAND(yaw=56, lean=-1, head=(0, -12), hr=(.26, -.38, -.36), wa=-60, hl=(-.12, -.40, .34), el=(-.7, -.5, .6), cl=.2, fr=(-.24, 0, 0, 0, -.14), fl=(.22, 0, 0, 0, .12)), 132, (520, 380), wind=(-5, 1.4, 1.4), dem=1, key=(.5, -.5, .75)); f = rim(f, '#fff0b0', (1, -1), 2); f = rim(f, '#ff9a50', (-1, -1), 2); over(im, f, cx - 260, int(top[cx]) - 368); look(im, [(504, 56, 4), (513, 56, 3)], (507, 64, 6), '#ff8a20', '#fff0a0'); soil(im, top + 3, '#0a0206 #1e060a #48101a #a02a1c #ffa050', 5); embers(im, 120, ['#ff5030', '#ffb060', '#ffe8b0'], 4); return im
 if __name__ == '__main__':
     import sys; sel = sys.argv[1].split(',') if len(sys.argv) > 1 else list(PN); O = []
     for k in sel:

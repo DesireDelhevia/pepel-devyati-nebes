@@ -1,10 +1,10 @@
 // Прогресс и сохранение
-import { WEAPONS, TOMES, ELIX, REALM, RYEAR } from './data.js?v=12250258'; import { ARTS } from './arts.js?v=12250258'; import { REG, regAt } from './world.js?v=12250258'; import { sfx } from './audio.js?v=12250258';
+import { WEAPONS, TOMES, ELIX, REALM, RYEAR } from './data.js?v=12250312'; import { ARTS } from './arts.js?v=12250312'; import { REG, regAt } from './world.js?v=12250312'; import { sfx } from './audio.js?v=12250312';
 const KEY = 'mogila-1'; export let S = null; const R = (a, b) => a + Math.random() * (b - a);
 const fresh = () => ({ v: 1, lvl: 1, xp: 0, realm: 0, years: 0, silver: 0, tears: 0, ore: 0, sp: 0, eq: ['sw_iron', null], sl: 0, w: { sw_iron: { l: 1, s: 0 } }, tomes: {}, elix: {}, arts: ['', ''], chests: {}, secrets: {}, shr: {}, pity: 0, pos: null, opt: { shake: 1, vol: .8, mus: .5 }, gourd: 3, t: 0, kills: 0, q: 0, qn: 0, boss: {}, bossT: {}, herb: {}, pages: 0, roots: 0, exp: {}, name: 'Сторож', calls: 0, got: 0 });
 export function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch { } S = Object.assign(fresh(), S || {}); S.opt = Object.assign(fresh().opt, S.opt); S.cd = {}; return S; }
-export function save(pos) { if (pos) S.pos = pos; try { S.years = +S.years.toFixed(3); const o = { ...S }; delete o.cd; localStorage.setItem(KEY, JSON.stringify(o)); } catch { } }
-export const reset = () => { try { localStorage.removeItem(KEY); } catch { } S = fresh(); };
+let off = 0; export function save(pos) { if (off || !S) return; if (pos) { S.pos = pos; S.at = null; } try { S.years = +S.years.toFixed(3); const o = { ...S }; delete o.cd; localStorage.setItem(KEY, JSON.stringify(o)); } catch { } }
+export const reset = () => { off = 1; try { localStorage.removeItem(KEY); } catch { } };
 export const sh = v => { v = Math.round(v); return v < 1e4 ? String(v) : v < 1e6 ? (v / 1e3).toFixed(v < 1e5 ? 1 : 0) + 'K' : (v / 1e6).toFixed(1) + 'M'; };
 export const has = k => (S.tomes[k]?.l || 0) > 0, wlv = id => S.w[id]?.l || 1;
 export const need = l => Math.round(40 * Math.pow(l, 1.55) + 30), cap = () => (S.realm + 1) * 10;
@@ -33,14 +33,17 @@ export function learn(id, g) { const T = TOMES[id]; S.tomes[id] = { l: 1 }; S.ye
 export const tcost = l => 2 + l * 2;
 export function drink(id, q, g) { S.elix[id] = q; const y = ELIX[id].y * q; S.years += y; g.hero.refresh(true); g.quest('elix', id); g.ui.dirty = 1; save(); return y; }
 export function canRise() { const r = S.realm + 1; return r < REALM.length ? { r, y: RYEAR[r], l: cap(), ok: S.years >= RYEAR[r] && S.lvl >= cap() } : null; }
-export function riseRealm(g) { S.realm++; S.tears += 10 + S.realm * 5; const h = g.hero; g.trialEnd(); h.refresh(true); h.en = 100; g.fx.boom('gold', h.x, h.y - 44, 1); g.fx.pillar('gold', h.x, h.y); g.shake(9); g.ui.rise(REALM[S.realm]); sfx('realm'); g.quest('realm'); save(); }
+export function riseRealm(g) {
+  const a = stats(), h = g.hero; S.realm++; const b = stats(), t = 10 + S.realm * 5; S.tears += t; g.trialEnd(); h.refresh(true); h.en = 100; save();
+  g.ui.rise(S.realm, REALM[S.realm], [['Здоровье', sh(a.hp), sh(b.hp)], ['Удар', sh(a.atk), sh(b.atk)], ['Предел уровня', cap() - 10, cap()], ['Предел клинков', '+' + (wmax() - 10), '+' + wmax()], ['Облик Демона', 8 + S.realm + ' с', 9 + S.realm + ' с'], ['Слёзы клинков', '', '+' + t]], () => { g.fx.boom('gold', h.x, h.y - 44, 1); g.fx.pillar('gold', h.x, h.y); g.shake(9); sfx('level'); g.quest('realm'); });
+}
 
 // ── дела дня: три поручения, новые каждое утро ──
 export const today = () => { const d = new Date(); return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate(); };
 const POOL = [['kill', 60, 'Победи врагов: 60'], ['elite', 4, 'Победи сильных врагов: 4'], ['boss', 1, 'Одолей любого владыку'], ['forge', 3, 'Закали клинки три раза'], ['call', 3, 'Позови клинок три раза'], ['dodge', 12, 'Уйди рывком от 12 ударов'], ['echo', 5, 'Пройди пять кругов Эха в Бездне'], ['bamboo', 25, 'Очисти Бамбуковое море: 25 врагов'], ['tomb', 25, 'Очисти Могилу Клинков: 25 врагов'], ['wart', 15, 'Примени приём клинка 15 раз'], ['demon', 2, 'Прими облик Демона дважды']];
-export function daily() { const t = today(); if (S.dl?.d !== t) { let h = t; const P = [...POOL], T = []; for (let i = 0; i < 3; i++) { h = (h * 1103515245 + 12345) % 2147483648; T.push([P.splice(Math.floor(h / 7) % P.length, 1)[0][0], 0, 0]); } S.dl = { d: t, t: T, dew: 0 }; } return S.dl.t.map(q => { const d = POOL.find(p => p[0] === q[0]); return { q, n: d[1], t: d[2] }; }); }
+export function daily() { const t = today(); if (S.dl?.d !== t) { let h = t; const P = POOL.filter(p => ({ boss: S.boss.ba, echo: S.echo || S.lvl >= 30, bamboo: S.q > 4, elite: S.lvl > 3, demon: S.lvl > 2 })[p[0]] ?? 1), T = []; for (let i = 0; i < 3; i++) { h = (h * 1103515245 + 12345) % 2147483648; T.push([P.splice(Math.floor(h / 7) % P.length, 1)[0][0], 0, 0]); } S.dl = { d: t, t: T, dew: 0 }; } return S.dl.t.map(q => { const d = POOL.find(p => p[0] === q[0]); return { q, n: d[1], t: d[2] }; }); }
 export function day(g, k, n = 1, m) { const r = m && g.region; for (const { q, n: N, t } of daily()) if ((q[0] === k || k === 'kill' && q[0] === r) && q[1] < N) { q[1] = Math.min(N, q[1] + n); if (q[1] >= N) { g.ui.toast(`Дело дня готово: ${t.toLowerCase()}. Награда в сумке, «Дела»`); g.ui.dirty = 1; } } }
 export function claim(i) { const d = daily()[i]; if (!d || d.q[2] || d.q[1] < d.n) return 0; d.q[2] = 1; S.tears += 20; S.pages += 1; S.years += .3; save(); return 1; }
 export const dew = () => { daily(); if (S.dl.dew) return 0; S.dl.dew = 1; S.tears += 20; save(); return 1; };
 export const pack = () => { save(); return 'MK1' + btoa(unescape(encodeURIComponent(localStorage.getItem(KEY) || ''))); };
-export const unpack = t => { try { const j = decodeURIComponent(escape(atob(String(t).trim().replace(/^MK1/, '')))), o = JSON.parse(j); if (!o.w || !o.eq || !o.lvl) return false; localStorage.setItem(KEY, j); return true; } catch { return false; } };
+export const unpack = t => { try { const j = decodeURIComponent(escape(atob(String(t).trim().replace(/^MK1/, '')))), o = JSON.parse(j); if (!o.w || !o.eq || !o.lvl) return false; localStorage.setItem(KEY, j); off = 1; return true; } catch { return false; } };
