@@ -1,5 +1,5 @@
 // Числа и списки
-import { Shot } from './actors.js?v=12250400';
+import { Shot } from './actors.js?v=12250405';
 // задник: [слой, параллакс x (или доля экрана для луны, минус), параллакс y, смещение y, дрейф]
 export const SKY = {
   tomb: { base: 178, bg: 0x2a1020, tint: 0xd8c4d4, wall: 0xf0e0f8, cave: 0xa898c4, w: ['ash', 9], l: [['sky', 0, 0, -20], ['moon', -.52, .02, -6], ['cloud', .03, .03, -14, 3], ['far', .07, .06, -34], ['mid', .14, .10, -34], ['hill', .30, .20, -34], ['near', .55, .36, -30]] },
@@ -115,7 +115,7 @@ for (const k of ['icewisp', 'rider']) MOBS[k] = MOBS.monk;
 export const NPCS = { gu: { n: 'Кузнец Гу', k: 'gu' }, ran: { n: 'Со Ран', k: 'ran' }, mouse: { n: 'Мышь', k: 'mouse' }, elder: { n: 'Старая Мо', k: 'elder' } };
 
 // ══ ВЛАДЫКИ ══
-import { floorAt } from './world.js?v=12250400';
+import { floorAt } from './world.js?v=12250405';
 const fy = (x, y) => floorAt(x, y - 60, y + 200, y - 60, false) ?? y, later = (g, m, t, f) => g.time.delayedCall(t * 1000, () => { if (!m.dead && !m.off) f(); });
 const strikeAt = (g, m, x, y, w, h, k, hv) => { const p = g.hero; if (Math.abs(p.x - x) < w / 2 + 8 && p.y > y - h && p.y - p.h < y + 6) p.hurt(m.atk * k, { dir: Math.sign(p.x - x) || 1, heavy: hv }); };
 /** столбы под ногами героя */
@@ -126,7 +126,7 @@ const waveS = (el, sp = 330, k = 1, up = 0) => (g, m) => new Shot(g, { x: m.x + 
 const swords = (n, el, sp = 300) => (g, m) => { for (let i = 0; i < n; i++) later(g, m, i * .14, () => { const h = g.hero, a = -2.4 + 1.7 * i / Math.max(1, n - 1), x = m.x + Math.cos(a) * 70, y = m.y - 90 + Math.sin(a) * 50; const s = new Shot(g, { x, y, vx: 0, vy: 0, own: 'm', dm: m.atk * .7, at: 'fx_' + el, clip: 'orb', r: 9, life: 2.6, col: 0x90c8ff, gs: .8, ghost: 1 }); later(g, m, .5, () => { if (s.dead) return; const dx = h.x - s.x, dy = h.y - 40 - s.y, d = Math.hypot(dx, dy) || 1; s.vx = dx / d * sp; s.vy = dy / d * sp; }); }); };
 const blink = (g, m) => { const h = g.hero; g.fx.boom(m.D.el, m.x, m.y - 50, .5); let x = h.x - h.dir * 74; if (m.pen) x = Math.max(m.pen[0], Math.min(m.pen[1], x)); m.x = x; m.y = fy(x, h.y); m.dir = Math.sign(h.x - x) || 1; g.fx.boom(m.D.el, m.x, m.y - 50, .5); };
 const minions = (kind, n) => (g, m) => { for (let i = 0; i < n; i++) { const x = m.x + (i % 2 ? 1 : -1) * (90 + i * 20); g.fx.pillar('dark', x, fy(x, m.y)); g.summon(kind, x, m.y, m.lv); } };
-let sfx2 = () => { }; import('./audio.js?v=12250400').then(a => { sfx2 = a.sfx; });
+let sfx2 = () => { }; import('./audio.js?v=12250405').then(a => { sfx2 = a.sfx; });
 const B = (id, o) => { MOBS['B_' + id] = { id, at: 'b_' + id, boss: 1, hv: 1, hp: 15, atk: 1.25, w: 34, h: 104, po: 130, see: 900, cd: .7, bl: 'blood_', ...o }; };
 B('ba', { n: 'Плавильщик Ба', ti: 'печь Союза', el: 'flame', sc: 1.5, spd: 74, h: 124, w: 46, stand: 110, p2: 'Печь только разогрелась!', a: [{ c: 'atk', at: 3, r: 180, tl: .95, box: [0, -180, 186, 184], lu: 120, hv: 1, dm: 1.4, quake: 1, rec: .8, pj: (g, m) => { if (m.ph) row(4, .11, 'flame')(g, m); } }, { c: 'atk2', at: 3, r: 160, tl: .75, box: [-20, -190, 186, 192], lu: 110, dm: 1.1, rec: .55 }, { c: 'atk3', at: 2, r: 130, tl: .70, box: [-150, -120, 300, 122], tt: .30, dm: 1.1, rec: .8, w: .8 }, { c: 'leap', at: 1, r: 420, min: 150, tl: .55, jump: 620, dm: 1.5, w: 1.2 }, { c: 'cast', at: 2, r: 500, min: 60, tl: .8, pj: pillars(4, .42, 'flame'), rec: 1.5, w: .8 }] });
 B('rain', { n: 'Госпожа Дождя', ti: 'та, что не промокла', el: 'ice', spd: 126, h: 86, w: 26, stand: 120, atk: 1.15, p2: 'Слышишь? Дождь пошёл вверх.', a: [{ c: 'atk', at: 3, r: 170, tl: .48, box: [10, -90, 160, 44], lu: 260 }, { c: 'atk2', at: 3, r: 170, tl: .30, box: [10, -110, 160, 54], lu: 200, w: .8 }, { c: 'atk3', at: 3, r: 150, tl: .60, box: [-20, -150, 160, 152], lu: 130 }, { c: 'dash', at: 1, r: 420, min: 140, tl: .50, box: [-20, -80, 90, 76], lu: 900, tt: .28, dm: 1.2, w: 1.3 }, { c: 'cast', at: 2, r: 500, tl: .7, pj: (g, m) => rainS(m.ph ? 20 : 12, 'ice')(g, m), rec: 1.3, w: .9 }, { c: 'palm', at: 2, r: 440, min: 100, tl: .5, pj: waveS('ice', 360, .9), w: .8 }] });
@@ -151,3 +151,28 @@ G_('sol', { n: 'Солдат', ti: 'сдал пост последним', el: '
 G_('thi', { n: 'Вор', ti: 'украл и вернул', el: 'dark', spd: 156, stand: 52, hp: 7.5, po: 70, p2: 'А теперь глаза проверь.', a: [{ c: 'atk', at: 2, r: 88, tl: .32, box: [0, -98, 90, 100], lu: 200 }, { c: 'atk2', at: 1, r: 92, tl: .24, box: [0, -100, 92, 100], lu: 190 }, { c: 'atk3', at: 2, r: 260, min: 60, tl: .44, box: [0, -112, 100, 114], lu: 620, dm: 1.2 }, { c: 'dash', at: 1, r: 520, min: 140, tl: .26, pj: blink, w: 1.5, rec: .10 }, { c: 'palm', at: 2, r: 420, min: 90, tl: .4, pj: (g, m) => { for (const a of m.ph ? [-.3, -.15, 0, .15, .3] : [-.16, 0, .16]) new Shot(g, { x: m.x + m.dir * 24, y: m.y - 50, vx: m.dir * 380 * Math.cos(a), vy: 380 * Math.sin(a), own: 'm', dm: m.atk * .7, at: 'fx_dark', clip: 'orb', r: 8, life: 1.3, col: 0xa080ff, gs: .6 }); }, w: .9 }] });
 G_('poe', { n: 'Поэт', ti: 'писал клинкам', el: 'ice', spd: 136, stand: 64, p2: 'Строфа вторая. Быстрее.', a: [{ c: 'atk', at: 2, r: 106, tl: .36, box: [-4, -106, 106, 108], lu: 210 }, { c: 'atk2', at: 1, r: 106, tl: .26, box: [-4, -110, 106, 110], lu: 180 }, { c: 'atk3', at: 2, r: 280, min: 70, tl: .44, box: [0, -88, 132, 48], lu: 700, dm: 1.2 }, { c: 'cast', at: 2, r: 600, tl: .6, pj: (g, m) => swords(m.ph ? 7 : 4, 'ice', 360)(g, m), rec: 1.1, w: 1.1 }, { c: 'palm', at: 2, r: 480, min: 90, tl: .48, pj: waveS('ice', 370, .9), w: .9 }] });
 G_('but', { n: 'Мясник', ti: 'добрейший человек', el: 'flame', sc: 1.1, spd: 82, h: 92, w: 32, stand: 80, hp: 10, atk: 1.2, po: 130, p2: 'Во! Аппетит появился!', a: [{ c: 'atk', at: 3, r: 140, tl: .85, box: [0, -140, 142, 144], lu: 140, hv: 1, dm: 1.4, quake: 1, rec: .8, pj: (g, m) => m.ph && row(3, .12, 'flame')(g, m) }, { c: 'atk2', at: 3, r: 130, tl: .66, box: [-20, -150, 142, 152], lu: 130, rec: .6 }, { c: 'atk3', at: 2, r: 116, tl: .66, box: [-120, -100, 240, 102], tt: .3, dm: 1.1, rec: .8, w: .8 }, { c: 'leap', at: 1, r: 400, min: 140, tl: .55, jump: 600, dm: 1.4, w: 1.2 }] });
+
+// ══ ЗАСЛУГИ ══ k — ключ, n — что сделать, g — рубежи, v — сколько уже; награда растёт с рубежом
+const cnt = (o, f = Boolean) => Object.values(o || {}).filter(f).length;
+export const MER = [
+  { k: 'kills', n: 'Победи врагов', g: [50, 300, 1000, 5000, 20000], v: S => S.kills },
+  { k: 'sec', n: 'Найди тайники', g: [3, 10, 20, 30], v: S => cnt(S.secrets) },
+  { k: 'w', n: 'Собери разные клинки', g: [5, 12, 24, 40], v: S => cnt(S.w) },
+  { k: 'tome', n: 'Постигни трактаты', g: [3, 8, 14, 20], v: S => cnt(S.tomes, t => t.l > 0) },
+  { k: 'elix', n: 'Усвой эликсиры', g: [2, 5, 9, 12], v: S => cnt(S.elix, q => q > 0) },
+  { k: 'boss', n: 'Одолей разных владык', g: [1, 3, 6], v: S => ['ba', 'rain', 'abbot', 'actor', 'general', 'yin'].filter(b => S.boss[b]).length },
+  { k: 'lord', n: 'Победи владык всего раз', g: [10, 50, 200], v: S => ['ba', 'rain', 'abbot', 'actor', 'general', 'yin'].reduce((a, b) => a + (S.boss[b] || 0), 0) },
+  { k: 'rare', n: 'Одолей именных врагов', g: [1, 7, 30, 100], v: S => S.rare || 0 },
+  { k: 'lvl', n: 'Достигни уровня', g: [10, 25, 45, 70, 90], v: S => S.lvl },
+  { k: 'forge', n: 'Закали один клинок до уровня', g: [10, 25, 50, 90], v: S => Math.max(...Object.values(S.w).map(w => w.l)) },
+  { k: 'wake', n: 'Пробуди один клинок, звёзд', g: [1, 3, 5], v: S => Math.max(...Object.values(S.w).map(w => w.s || 0)) },
+  { k: 'calls', n: 'Позови клинки у Камня', g: [10, 50, 200, 500], v: S => S.calls },
+  { k: 'echo', n: 'Дойди в Эхе Бездны до круга', g: [5, 15, 30, 60, 100], v: S => S.echo || 0 },
+  { k: 'past', n: 'Вспомни прошлых сторожей', g: [1, 3, 6], v: S => cnt(S.past) },
+  { k: 'shr', n: 'Найди каменные мечи', g: [4, 9, 17], v: S => cnt(S.shr) },
+  { k: 'chest', n: 'Открой сундуки', g: [3, 8, 15], v: S => cnt(S.chests) },
+  { k: 'stars', n: 'Поймай упавшие звёзды', g: [1, 5, 20], v: S => S.stars || 0 },
+  { k: 'roots', n: 'Собери кровавый корень', g: [6, 18, 36], v: S => S.roots }];
+export const MERT = [10, 20, 30, 50, 80];
+/** именные враги: по одному на землю, приходят снова через четверть часа */
+export const RARE = { hwan: 'Жадный Хван', shade: 'Тётушка Тень', loud: 'Брат Громкий', fan: 'Красный Веер', lian: 'Безрукий Лян', first: 'Первый Латник', falls: 'Тот, кто падает' };
