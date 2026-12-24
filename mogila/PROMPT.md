@@ -19,6 +19,8 @@ A watchman has wiped dew off ten thousand swords of dead masters for a hundred y
 - Centre: the Grave of Blades and the village. West: bamboo sea, then the snow monastery. East: the City of Lanterns, then the scarlet canyon. Above: the Gates of Heaven on floating islands. Below: the Abyss, which scales with the player.
 - 30 secret rooms. Clues come from cracked walls, waterfalls, wells and a boy who sells rumours.
 - Six graves with a red scarf tied around the stone: the previous lives of the watchman (boy, butcher, poet, old man, thief, soldier). Touch the stone, meet the pale ghost that wears the same scarf. Five of them fight, the boy only talks. Reward: years of power, that person's weapon and a painted memory of an ordinary day.
+- World events under the open sky every few minutes: a blood moon (stronger enemies, double loot, the whole scene turns red) and a fallen star (run to the pillar of light before it fades).
+- Never let the main road drop the player into a cave: cover cave mouths with one-way planks, keep bridges level with the banks, and test the road with a naive bot that only walks and jumps.
 - Movement treatises gate the secrets: double jump, wall run, dash through black thorns, running on water. Verify by simulation that every secret is reachable with the intended skills.
 - Stone swords are save points and fast travel.
 

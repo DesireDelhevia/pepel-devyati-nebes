@@ -162,7 +162,7 @@ def crystal(sd, H_=1.8, n=6):
         for i in range(n): a = -.7 + 1.4 * i / (n - 1) + rg.uniform(-.1, .1); l = H_ * rg.uniform(.5, 1) * (1 - abs(a) * .4); w = .16 * H_ / 1.8 * rg.uniform(.8, 1.3); d = np.array([math.sin(a), math.cos(a)]); q = np.array([d[1], -d[0]]); b = np.array([a * .25, -.05]); r.add(np.array([b - q * w, b + q * w, b + d * l * .82 + q * w * .8, b + d * l, b + d * l * .82 - q * w * .8]), 'crys', w * .8, 'ridge', None, rg.uniform(0, .1))
     return f
 PR['crys1'] = (crystal(1), 110, 100, 48, {}); PR['crys2'] = (crystal(4, 1.1, 5), 80, 64, 48, {}); PR['crys3'] = (crystal(8, 3.2, 7), 180, 170, 48, {})
-SETS = dict(tomb='sw1 sw2 sw3 sw4 sw5 sw6 bigsword stele1 stele2 lamp0 lantern bones candle altar dead1 dead2 dead3 houseA houseB hut forge well cart sign gate tent fire banner chest chest_o chestg shrine stone bpost crate jar herb thorn grave', wild='bam1 bam2 bam3 bam4 fern fern2 mossrock redrock snowrock snowpine1 snowpine2 maple1 maple2 stall crys1 crys2 crys3', city='cityA cityB cityC')
+SETS = dict(tomb='sw1 sw2 sw3 sw4 sw5 sw6 bigsword stele1 stele2 lamp0 lantern bones candle altar dead1 dead2 dead3 houseA houseB hut forge well cart sign gate tent fire banner chest chest_o chestg shrine stone bpost crate jar herb thorn grave star', wild='bam1 bam2 bam3 bam4 fern fern2 mossrock redrock snowrock snowpine1 snowpine2 maple1 maple2 stall crys1 crys2 crys3', city='cityA cityB cityC')
 def draw(name):
     f, w, h, ppm, kw = PR[name]; r = Rel(); f(r); an = (w // 2, h - 14); im = r.draw(w, h, ppm, an, math.radians(kw.get('ang', 0)), 4, rim=(.75, -.4, .1)); 
     for g in GLOWS:
@@ -180,6 +180,12 @@ def thorns(seed=1, H=2.12, W_=.42):
             if i % 2 == 0: c = C[rg.randint(8, len(C) - 6)]; r.add(circ(c, .045), 'gred', .03, 'round', None, z + .05)
     return f
 PR['thorn'] = (thorns(3), 70, 130, 48, {})
+def star(r):
+    """осколок упавшей звезды в воронке"""
+    r.add(bez((-.62, -.10, 1), (-.52, .10), (-.30, .05), (0, .09), (.32, .04), (.54, .11), (.64, -.10, 1)), 'cinder', .07, 'round', None, .12); rock(r, -.50, .07, .13, 'cinder', 3, .16); rock(r, .50, .07, .11, 'cinder', 6, .16)
+    for a, l, w, m in ((-.62, .62, .10, 'gold'), (.58, .56, .10, 'gold'), (-.28, .98, .12, 'ggold'), (.30, .86, .12, 'ggold'), (.02, 1.30, .15, 'ggold')):
+        d = np.array([math.sin(a), math.cos(a)]); q = np.array([d[1], -d[0]]); b = np.array([a * .22, .0]); r.add(np.array([b - q * w, b + q * w, b + d * l * .80 + q * w * .8, b + d * l, b + d * l * .80 - q * w * .8]), m, w * .8, 'ridge', None, .02)
+PR['star'] = (star, 84, 88, 48, {})
 def grave(r):
     """плита прошлого сторожа: на ней повязан красный шарф"""
     PR['stele1'][0](r); r.add(strip(bez((-.33, .98), (-.10, .90), (.12, .93), (.34, 1.00)), (.09, .11, .11, .09)), 'red', .05, 'round', None, .10); r.add(circ((.24, .95), .07), 'red', .05, 'round', None, .16)
