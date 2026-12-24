@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Клинки">
 <meta name="theme-color" content="#07050c">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="i/icon-180.png?v=12250337">
-<link rel="icon" href="i/icon-192.png?v=12250337">
-<link rel="stylesheet" href="style.css?v=12250337">
+<link rel="apple-touch-icon" href="i/icon-180.png?v=12250354">
+<link rel="icon" href="i/icon-192.png?v=12250354">
+<link rel="stylesheet" href="style.css?v=12250354">
 </head>
 <body>
 <script>window.bootErr = m => { const e = document.querySelector('#boot .hs'); if (e) { e.style.color = '#ff9a80'; e.textContent = 'Не запустилось: ' + m + '. Пришли мне снимок этого экрана'; } }; addEventListener('error', e => { const n = +(sessionStorage.getItem('re') || 0); if (!e.message && e.target?.src && document.querySelector('#boot') && n < 3) { sessionStorage.setItem('re', n + 1); setTimeout(() => location.reload(), 1200); return; } bootErr((e.message || 'файл не загрузился ' + (e.target?.src || '').split('/').pop()) + (e.lineno ? ' (' + (e.filename || '').split('/').pop().split('?')[0] + ':' + e.lineno + ')' : '')); }, true); addEventListener('unhandledrejection', e => bootErr(e.reason?.message || String(e.reason)));</script>
@@ -45,7 +45,7 @@
   <div id="card" hidden></div>
   <div id="boot"><i class="art0"></i><div class="lg"><h1>Могила<br>Клинков</h1><h3>Путь Небесного Демона</h3><button class="start"></button><div class="ln"><u></u></div></div><p class="hs"></p></div>
 </div>
-<script type="module" src="js/main.js?v=12250337"></script>
+<script type="module" src="js/main.js?v=12250354"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || /[?&]sw/.test(location.search))) navigator.serviceWorker.register("sw.js").catch(() => { });</script>
 </body>
 </html>
