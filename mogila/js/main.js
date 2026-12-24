@@ -1,6 +1,6 @@
-import Phaser from '../lib/phaser.js?v=12250239';
-import * as WD from './world.js?v=12250239'; import './places.js?v=12250239'; import * as TR from './terrain.js?v=12250239';
-import { Game } from './game.js?v=12250239'; import { UI } from './ui.js?v=12250239'; import * as ST from './state.js?v=12250239';
+import Phaser from '../lib/phaser.js?v=12250243';
+import * as WD from './world.js?v=12250243'; import './places.js?v=12250243'; import * as TR from './terrain.js?v=12250243';
+import { Game } from './game.js?v=12250243'; import { UI } from './ui.js?v=12250243'; import * as ST from './state.js?v=12250243';
 // ── экран: целое число физических точек на арт-пиксель, в портрете поворот ──
 const app = document.getElementById('app'), q = new URLSearchParams(location.search); export const view = { w: 699, h: 322, p: 1.3333, rot: false };
 export function layout() {
@@ -12,7 +12,7 @@ export const toApp = e => view.rot ? { x: e.clientY, y: innerWidth - e.clientX }
 const boot = async () => {
   layout(); let last = 0; const re = () => { clearTimeout(last); last = setTimeout(layout, 60); }; addEventListener('resize', re); addEventListener('orientationchange', () => { re(); setTimeout(layout, 400); });
   for (const e of ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu']) document.addEventListener(e, v => v.preventDefault(), { passive: false }); document.addEventListener('touchmove', v => { if (!v.target.closest?.('.scroll')) v.preventDefault(); }, { passive: false });
-  const g = view.game = new Phaser.Game({ type: Phaser.WEBGL, width: view.w, height: view.h, canvas: document.getElementById('game'), backgroundColor: '#07050c', pixelArt: true, roundPixels: true, powerPreference: 'high-performance', scale: { mode: Phaser.Scale.NONE }, input: { mouse: false, touch: false, keyboard: false, gamepad: false }, audio: { noAudio: true }, banner: false, fps: { smoothStep: false }, scene: [Game] });
+  const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl'); if (!gl) window.noGL = 1; const g = view.game = new Phaser.Game({ type: gl ? Phaser.WEBGL : Phaser.CANVAS, width: view.w, height: view.h, canvas: document.getElementById('game'), backgroundColor: '#07050c', pixelArt: true, roundPixels: true, powerPreference: 'high-performance', scale: { mode: Phaser.Scale.NONE }, input: { mouse: false, touch: false, keyboard: false, gamepad: false }, audio: { noAudio: true }, banner: false, fps: { smoothStep: false }, scene: [Game] });
   g.registry.set('view', view); g.events.once('ready', layout); window.__v = view; if (q.has('dev')) window.__dev = 1;
 };
 boot();

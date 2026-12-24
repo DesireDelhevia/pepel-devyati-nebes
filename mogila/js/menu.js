@@ -1,6 +1,6 @@
 // Сумка: клинки, зов, трактаты, эликсиры, герой, карта, дела, настройки
-import { toApp, view } from './main.js?v=12250239'; import * as ST from './state.js?v=12250239'; import { WEAPONS, VOICE, CLS, ELN, RC, TOMES, ELIX, REALM, RYEAR } from './data.js?v=12250239'; import { ARTS } from './arts.js?v=12250239'; import * as WD from './world.js?v=12250239'; import { sfx, setVol } from './audio.js?v=12250239'; import { QUEST } from './story.js?v=12250239';
-const $ = (s, r = document) => r.querySelector(s); export const AT = {}; const V = '12250239';
+import { toApp, view } from './main.js?v=12250243'; import * as ST from './state.js?v=12250243'; import { WEAPONS, VOICE, CLS, ELN, RC, TOMES, ELIX, REALM, RYEAR } from './data.js?v=12250243'; import { ARTS } from './arts.js?v=12250243'; import * as WD from './world.js?v=12250243'; import { sfx, setVol } from './audio.js?v=12250243'; import { QUEST } from './story.js?v=12250243';
+const $ = (s, r = document) => r.querySelector(s); export const AT = {}; const V = '12250243';
 export const loadUI = () => Promise.all(['ui', 'wbig', 'wico', 'tcov', 'tpag', 'elix', 'face'].map(n => Promise.all([fetch(`a/${n}.json?v=${V}`).then(r => r.json()), new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = `a/${n}.png?v=${V}`; })]).then(([j, i]) => { AT[n] = { c: j.c, w: i.width }; })));
 /** картинка из атласа */
 export function pic(at, k, s = 1, i = 0, st = '', cl = '') { const A = AT[at], f = A?.c[k]?.f[i]; if (!f) return ''; const p = `var(--p)*${s}`; return `<i class="ic ${cl}" style="width:calc(${f[2]}*${p});height:calc(${f[3]}*${p});background-image:url(a/${at}.png?v=${V});background-size:calc(${A.w}*${p}) auto;background-position:calc(${-f[0]}*${p}) calc(${-f[1]}*${p});${st}"></i>`; }
