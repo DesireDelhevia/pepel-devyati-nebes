@@ -18,6 +18,7 @@ A watchman has wiped dew off ten thousand swords of dead masters for a hundred y
 
 - Centre: the Grave of Blades and the village. West: bamboo sea, then the snow monastery. East: the City of Lanterns, then the scarlet canyon. Above: the Gates of Heaven on floating islands. Below: the Abyss, which scales with the player.
 - 30 secret rooms. Clues come from cracked walls, waterfalls, wells and a boy who sells rumours.
+- Six graves with a red scarf tied around the stone: the previous lives of the watchman (boy, butcher, poet, old man, thief, soldier). Touch the stone, meet the pale ghost that wears the same scarf. Five of them fight, the boy only talks. Reward: years of power, that person's weapon and a painted memory of an ordinary day.
 - Movement treatises gate the secrets: double jump, wall run, dash through black thorns, running on water. Verify by simulation that every secret is reachable with the intended skills.
 - Stone swords are save points and fast travel.
 
@@ -32,6 +33,7 @@ A watchman has wiped dew off ten thousand swords of dead masters for a hundred y
 ## 5. Systems
 
 - Level, nine realms, years of cultivation. A breakthrough is a duel with your own heart demon.
+- Every realm unlocks its own full-screen pixel painting: huge eyes in the dark, the humming blade, a horned shadow on the wall, a storm, ten thousand blades rising from the hill, a black sun, the Heavenly Demon with his own sun.
 - Reading a treatise: trace the glyph with a finger, three pages, each page has a drawn stance.
 - Drinking an elixir: guide qi around a circle by tapping on time; accuracy changes the gain.
 - Summoning: 10 tears per call, guaranteed top blade at 60, guaranteed third tier every tenth call.
@@ -52,4 +54,4 @@ A watchman has wiped dew off ten thousand swords of dead masters for a hundred y
 
 ## 8. Done means
 
-The whole chain of quests can be finished, every secret can be reached, every menu fits on the phone screen, no errors in the console, and the live link has been opened and played.
+The whole chain of quests can be finished, every secret can be reached, every menu fits on the phone screen, no errors in the console, and the live link has been opened and played, the game autosaves and works offline, and it has been run in WebKit (the Safari engine), not only in Chrome.

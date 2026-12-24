@@ -290,6 +290,61 @@ def p_r8():   # Небесный Демон: своё солнце и клинк
     for i, q in enumerate(K): a = math.pi * (-.17 + 1.34 * i / 12); r_ = R + 40; s_, sw_, sh_ = sw(q, 88, math.degrees(a)); over(im, rim(tint(s_, '#ffb080', .22), '#ffe0a0', (0, -1), 1), int(cx + math.cos(a) * r_) - sw_ // 2, int(cy - math.sin(a) * r_) - sh_ // 2)
     d = np.hypot(xx - cx, yy - cy); m = d < R; im[m] = paint(.98 - (d / R) ** 2.4 * .62 + (n - .5) * .22, '#8e161a #d0401f #ff7a30 #ffb050 #ffe088 #fffbe0', .9)[m]; ring = (d >= R - 1) & (d < R + 2); im[ring] = hexc('#fff0b0')
     X = np.arange(w); top = 296 - 10 * np.exp(-((X - cx) / 120) ** 2) + 3 * np.sin(X * .035); f = heroF(STAND(yaw=56, lean=-1, head=(0, -12), hr=(.26, -.38, -.36), wa=-60, hl=(-.12, -.40, .34), el=(-.7, -.5, .6), cl=.2, fr=(-.24, 0, 0, 0, -.14), fl=(.22, 0, 0, 0, .12)), 132, (520, 380), wind=(-5, 1.4, 1.4), dem=1, key=(.5, -.5, .75)); f = rim(f, '#fff0b0', (1, -1), 2); f = rim(f, '#ff9a50', (-1, -1), 2); over(im, f, cx - 260, int(top[cx]) - 368); look(im, [(504, 56, 4), (513, 56, 3)], (507, 64, 6), '#ff8a20', '#fff0a0'); soil(im, top + 3, '#0a0206 #1e060a #48101a #a02a1c #ffa050', 5); embers(im, 120, ['#ff5030', '#ffb060', '#ffe8b0'], 4); return im
+# ── воспоминания: шесть прежних жизней ──
+def PK(k):
+    import past; return past.PK[k]
+def pr_(im, name, x, y, K=1.6, rc=None, rd=(1, -1)):
+    from props import PR as PP; f, pw, ph, pp, kw = PP[name]; r = Rel(); f(r); W2, H2 = int(pw * K), int(ph * K); s = r.draw(W2, H2, pp * K, (W2 / 2, H2 - 14 * K), math.radians(kw.get('ang', 0)), 4)
+    if rc: s = rim(s, rc, rd, 1)
+    over(im, s, int(x - W2 / 2), int(y - H2 + 14 * K))
+def paper(im, x, y, w, h, a, c='#f4e4c0', ln=3, seed=0):
+    rg = np.random.RandomState(seed); r = Rel(); r.add(np.array([(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2 * .94, h / 2), (-w / 2, h / 2 * .96)]) / 50, 'paper', .02, 'smooth')
+    s = r.draw(64, 64, 50, (32, 32), math.radians(a), 4); over(im, s, int(x) - 32, int(y) - 32)
+    for i in range(ln): u = (i + 1) / (ln + 1) - .5; ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a)); n = int(h * .36); [dots(im, [(x + u * w * ca + (j - n / 2) * 1.8 * sa, y - u * w * sa + (j - n / 2) * 1.8 * ca, 1)], '#4a2c2a') for j in range(n) if rg.rand() < .8]
+def tag(im, x, y, sw=0): [dots(im, [(x + sw * j // 6, y + j, 1)], '#c8a878') for j in range(5)]; paper(im, x + sw, y + 11, 8, 13, sw * 4, ln=1, seed=int(x))
+def person(k, q, ppm, size, wk=None, wind=(-1.2, .2, .3), key=(.4, -.5, .7), t=.8, foot=8, wl=None, **kw): rec, H_, look = PK(k)[:3]; look = dict(look, eye='ink'); return fig(rec, H_, look, q, t, ppm, size, foot, wk, wind, key=key, wl=wl, **kw)
+SNOWG = '#4a68a4 #6488c0 #88acd8 #c0dcf4 #ffffff'
+@P('v1')
+def p_v1():   # Мальчишка: дал каждому клинку имя
+    w, h = 720, 324; im = back('tomb', w, h, 340, -26, skip=('near', 'moon')); im = tint(im, '#5878c0', .62, 6); glowb(im, 440, 250, 230, '#ff9a40', .55, sy=.8); X = np.arange(w); top = 280 - 22 * np.exp(-((X - 480) / 190) ** 2) + 3 * np.sin(X * .035)
+    for k, p, x, a, sw_ in (('sw_iron', 92, 330, 96, 1), ('sp_ash', 104, 386, 84, -1), ('hv_cleaver', 88, 560, 98, 1), ('sw_crane', 98, 612, 82, 2), ('sw_snake', 86, 268, 101, -1), ('sp_hook', 96, 214, 86, 1)): stick(im, k, p, x, top[x] + 6, a, None, .72, '#ffd090'); tag(im, x + int(math.cos(math.radians(a)) * 10) + 5, int(top[x] - p * .50), sw_)
+    stick(im, 'sw_none', 150, 676, top[676] + 6, 86, None, .72, '#8ab0f0'); q = P_(nidle_(0), yaw=60, lean=6, head=(2, 8), hr=(.30, -.02, -.10), wa=None, cr=.8, hl=(.32, .05, .08), el=(-.5, -.8, .4), er=(-.5, -.8, -.4), fr=(-.10, 0, 10, 0, -.10), fl=(.12, 0, 0, 0, .09)); f = person('boy', q, 118, (320, 240), key=(-.2, -.4, .8)); f = rim(f, '#ffd090', (-1, 0), 2); over(im, f, 500 - 160, int(top[500]) - 229); stick(im, 'sw_reed', 104, 556 - 6, top[550] + 6, 92, None, .72, '#ffd090'); tag(im, 552, int(top[550] - 46), 0)
+    soil(im, top + 3, SNOWG, 5); pr_(im, 'lamp0', 436, top[436] + 5, 1.15, '#ffe0a0'); glowb(im, 436, int(top[436]) - 26, 60, '#ffb050', .8); rg = np.random.RandomState(6); dots(im, [(rg.randint(0, w), rg.randint(0, h), rg.choice([1, 1, 2, 2, 3])) for _ in range(210)], '#eef6ff'); return im
+@P('v2')
+def p_v2():   # Старик: роса до рассвета
+    w, h = 720, 324; im = dawn(w, h, 520, 170, 520, -8); im = tint(im, '#c0c8f0', .22); X = np.arange(w); top = 284 - 18 * np.exp(-((X - 470) / 200) ** 2) + 3 * np.sin(X * .03)
+    for k, p, x, a in (('sw_dawn', 112, 300, 97), ('sp_moon', 124, 238, 84), ('sw_night', 104, 650, 80), ('hv_scythe', 120, 700, 99), ('sw_ash', 92, 176, 95)): stick(im, k, p, x, top[min(x, w - 1)] + 6, a, None, .72, '#fff0c0'); dew(im, [(x + 2, int(top[min(x, w - 1)] - p * .42), 4), (x - 2, int(top[min(x, w - 1)] - p * .22), 3)])
+    stick(im, 'hv_moon', 168, 556, top[556] + 8, 92, None, .70, '#fff4d0'); dew(im, [(562, 150, 7), (548, 196, 5), (566, 226, 4)]); q = P_(nidle_(0), yaw=60, lean=18, head=(6, 0), hr=(.44, .02, -.12), wa=None, cr=.4, hl=(.36, -.24, .16), el=(-.5, -.7, .4), er=(-.5, -.8, -.4), fr=(-.16, 0, 0, 0, -.11), fl=(.16, 0, 0, 0, .10)); f = person('old', q, 124, (380, 300), key=(.7, -.3, .6)); f = rim(f, '#fff0c0', (1, -1), 2); over(im, f, 476 - 190, int(top[476]) - 289); r = Rel(); r.add(bez((-.06, .05, 1), (.04, .07), (.09, -.02), (.10, -.17, 1), (.03, -.11), (-.02, -.20, 1), (-.08, -.07)), 'white', .035, 'smooth'); over(im, r.draw(50, 60, 100, (25, 22), 0, 4), 537 - 25, 141 - 20)
+    soil(im, top + 3, '#7a7aac #9490c0 #b4aad0 #e4d0e0 #fffaf0', 5); embers(im, 40, ['#ffffff', '#fff4d0'], 8); return im
+@P('v3')
+def p_v3():   # Солдат: перекличка
+    w, h = 720, 324; im = back('tomb', w, h, 640, -30, skip=('near', 'moon', 'hill')); im = tint(im, '#d89070', .35, 4); X = np.arange(w); rg = np.random.RandomState(3); K = ['sw_iron', 'sw_rust', 'sp_ash', 'sw_iron', 'sp_ash', 'sw_ash', 'sp_guard']
+    for r_, (y0, p, d, n) in enumerate(((216, 44, 23, 24), (238, 62, 32, 18), (268, 88, 46, 13))):
+        t_ = y0 + 2 * np.sin(X * .02 + r_); soil(im, t_, ['#1a0c1c #2c1628 #4a2438 #7a3c48 #c87860', '#160a18 #26121f #42202e #74363c #d08060', '#10060f #1e0c18 #381824 #6a2c30 #e09068'][r_], r_ + 2)
+        for i in range(n): x = 250 + i * d + (r_ * 13) % 20; x < w + 20 and stick(im, K[(i * 3 + r_) % 7], p, x, y0 + 4, 90 + rg.uniform(-2, 2), None if r_ == 2 else '#160a18 #301422 #5a2834 #a85848 #f0a078', .74, '#ffc090')
+    top = 300 + 2 * np.sin(X * .03); q = P_(idle(0), yaw=62, z=-.005, lean=-3, head=(-4, -4), hr=(.13, -.05, -.02), wa=None, cr=.9, er=(-.2, -.9, -.6), hl=(-.02, -.56, .20), el=(-.5, -.8, .4), fr=(-.03, 0, 0, 0, -.09), fl=(.03, 0, 0, 0, .09)); f = person('sol', q, 146, (460, 360), key=(.6, -.4, .7), wind=(-2.4, .3, .5)); f = rim(f, '#ffd0a0', (1, -1), 2); over(im, f, 446 - 230, int(top[446]) - 349); soil(im, top, '#0a040a #160812 #2c121c #5a2628 #f0a070', 7); embers(im, 60, ['#ffb070', '#ffe0a0', '#e06040'], 4); return im
+@P('v4')
+def p_v4():   # Вор: принёс обратно
+    w, h = 720, 324; im = back('tomb', w, h, 120, -20, skip=('near', 'moon')); im = tint(im, '#3a4c98', .70); M = moon(76, pal('#8ea8d8 #b0c8ec #d0e4fa #ecf6ff #ffffff #ffffff'), 5, hexc('#a0c0f0')); glowb(im, 612, 84, 220, '#5a80d0', .7); over(im, M, 612 - M.shape[1] // 2, 84 - M.shape[0] // 2); X = np.arange(w); top = 300 - 96 / (1 + np.exp(-(X - 440) / 46)) + 3 * np.sin(X * .05); D = '#060818 #0e1430 #1c2854 #34508c #88b0e8'
+    for k, p, x, a in (('sw_iron', 78, 560, 97), ('sp_ash', 92, 604, 84), ('sw_rust', 70, 648, 99), ('hv_axe', 82, 696, 82), ('sw_crane', 66, 316, 101), ('sw_ash', 60, 262, 80)): stick(im, k, p, x, top[x] + 6, a, D, .72, '#b0d0ff')
+    s_, sw_, sh_ = sw('sw_river', 116, 62); q = P_(G0, yaw=60, z=-.10, lean=22, head=(-10, -26), hr=(.22, -.08, -.10), wa=None, cr=.6, hl=(.24, .10, .10), el=(-.5, -.8, .4), er=(-.5, -.8, -.4), fr=(-.26, .02, 30, 0, -.11), fl=(.24, .10, 6, 0, .10)); f = person('thi', q, 122, (380, 300), wind=(-3, .4, .6), key=(.6, -.3, .7)); f = rim(tint(f, '#8098e0', .3), '#c8e0ff', (1, -1), 2); g = f.copy(); over(im, f, 452 - 190, int(top[452]) - 286); glowb(im, 486, 168, 70, '#50b0ff', .75); over(im, rim(s_, '#e0f8ff', (0, -1), 1), 490 - sw_ // 2, 164 - sh_ // 2); hnd = g.copy(); hnd[:, :222] = 0; hnd[:128] = 0; hnd[176:] = 0; over(im, hnd, 452 - 190, int(top[452]) - 286)
+    for x, y, z in ((520, 146, 3), (528, 166, 4), (512, 190, 3), (534, 192, 2), (506, 214, 3)): dots(im, [(x, y, z), (x + z // 2, y - z, max(1, z // 2))], '#9ae0ff')
+    soil(im, top + 3, D, 5); rg = np.random.RandomState(2); dots(im, [(rg.randint(0, w), rg.randint(0, 150), 1) for _ in range(70)], '#d8e8ff'); return im
+@P('v5')
+def p_v5():   # Поэт: каждому по строке
+    w, h = 720, 324; im = back('tomb', w, h, 760, -24, skip=('near', 'moon')); im = tint(im, '#584890', .62); X = np.arange(w); top = 284 - 14 * np.exp(-((X - 470) / 200) ** 2) + 3 * np.sin(X * .03); glowb(im, 520, 226, 260, '#ff9040', .65, sy=.8); D = '#0a0618 #160c28 #2a1840 #50305c #c87c60'
+    for k, p, x, a in (('hv_reaper', 120, 640, 97), ('sw_thunder', 108, 330, 98), ('sp_lotus', 122, 268, 85), ('sw_snake', 92, 698, 84), ('sw_rust', 80, 206, 94)): stick(im, k, p, x, top[x] + 6, a, None, .72, '#ffc080'); paper(im, x + 4, top[x] - p * .40, 13, 34, 3, ln=2, seed=x)
+    f = person('poe', dict(sample(CL['com']['sit'][0], .3, True), head=(14, -6)), 124, (420, 300), wind=(-1, .2, .3), key=(.8, -.3, .5)); f = rim(f, '#ffd8a0', (1, -1), 2); over(im, f, 452 - 210, int(top[452]) - 286); paper(im, 526, top[526] - 10, 58, 20, -6, ln=7, seed=4)
+    for i, (x, y, a, z) in enumerate(((566, 176, 24, 24), (604, 124, -18, 20), (540, 108, 38, 16), (640, 70, 12, 14), (586, 54, -30, 11), (668, 32, 20, 9), (420, 92, -14, 14), (380, 58, 26, 11))): paper(im, x, y, z * .8, z * 1.2, a, ln=2, seed=i)
+    soil(im, top + 3, D, 5); pr_(im, 'lamp0', 500, top[500] + 5, 1.2, '#ffe0a0'); glowb(im, 500, int(top[500]) - 28, 60, '#ffb050', .8); embers(im, 50, ['#ffd080', '#ff9040'], 5, (380, 40, 700, 290)); return im
+@P('v6')
+def p_v6():   # Мясник: сварил суп мечу
+    w, h = 720, 324; im = back('tomb', w, h, 460, -24, skip=('near', 'moon')); im = tint(im, '#705088', .55); X = np.arange(w); top = 284 - 14 * np.exp(-((X - 480) / 200) ** 2) + 3 * np.sin(X * .03); glowb(im, 420, 250, 280, '#ff7a30', .7, sy=.8)
+    for k, p, x, a in (('sw_iron', 86, 250, 96), ('sp_ash', 100, 204, 84), ('hv_cleaver', 110, 306, 100), ('sw_crane', 90, 690, 82)): stick(im, k, p, x, top[x] + 6, a, None, .72, '#ffb070')
+    stick(im, 'sw_none', 196, 604, top[604] + 8, 91, None, .68, '#ffb070'); glowb(im, 604, 150, 60, '#ff3020', .45); q = P_(G0, yaw=64, z=-.36, lean=8, head=(-4, 0), hr=(.42, -.06, -.12), wa=None, cr=.3, hl=(.42, -.06, .12), el=(-.5, -.8, .4), er=(-.5, -.8, -.4), fr=(-.34, .02, 60, 0, -.13), fl=(.18, 0, 0, 0, .13)); f = person('but', q, 116, (420, 320), key=(-.5, -.3, .7)); f = rim(f, '#ffc080', (-1, -1), 2); over(im, f, 484 - 210, int(top[484]) - 309)
+    r = Rel(); r.add(bez((-.17, .05, 1), (.17, .05, 1), (.13, -.08), (.05, -.12), (-.05, -.12), (-.13, -.08)), 'bronze', .08, 'smooth'); r.add(circ((0, .05), (.165, .035)), 'ochre', .02, 'flat', None, .05); bx, by = 566, 136; over(im, r.draw(70, 50, 116, (35, 24), 0, 4), bx - 35, by - 24)
+    for i in range(60): t = i / 60; xx = bx + math.sin(t * 9 + 1) * (3 + t * 11); dots(im, [(xx, by - 14 - t * 66, 2 if t < .5 else 1), (xx + 9 + math.sin(t * 7) * 4, by - 12 - t * 50, 1)], '#ffe8d0' if i % 3 else '#c8a0a0')
+    soil(im, top + 3, '#0c0612 #1a0c1c #34162a #6a2c34 #e08050', 5); pr_(im, 'fire', 384, top[384] + 5, 1.5); r = Rel(); r.add(bez((-.20, .10, 1), (.20, .10, 1), (.22, -.06), (.10, -.18), (-.10, -.18), (-.22, -.06)), 'black', .10, 'smooth'); r.add(strip([(-.23, .11), (.23, .11)], .035), 'steel', .03, 'round', None, .04); over(im, r.draw(80, 60, 110, (40, 30), 0, 4), 384 - 40, int(top[384]) - 74); glowb(im, 384, int(top[384]) - 20, 80, '#ff8030', .7); embers(im, 60, ['#ffb040', '#ff7030', '#ffe0a0'], 5, (330, 60, 560, 290)); return im
 if __name__ == '__main__':
     import sys; sel = sys.argv[1].split(',') if len(sys.argv) > 1 else list(PN); O = []
     for k in sel:
