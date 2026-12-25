@@ -22,7 +22,7 @@ A watchman has wiped dew off ten thousand swords of dead masters for a hundred y
 - Six graves with a red scarf tied around the stone: the previous lives of the watchman (boy, butcher, poet, old man, thief, soldier). Touch the stone, meet the pale ghost that wears the same scarf. Five of them fight, the boy only talks. Reward: years of power, that person's weapon and a painted memory of an ordinary day.
 - Side story of the sea: the living ask you to lay the drowned to rest, the sword is strangely evasive, the pearl you find is the one it stole three hundred years ago to see who would betray it. It saw, and did not believe. The Old Dragon turns out to be another keeper.
 - World events under the open sky every few minutes: a blood moon (stronger enemies, double loot, the whole scene turns red) and a fallen star (run to the pillar of light before it fades).
-- Long goals: 21 merits with growing milestones that pay in tears, seven named enemies (one per land, back every 15 minutes) that always drop a blade.
+- Long goals: 22 merits with growing milestones that pay in tears, seven named enemies (one per land, back every 15 minutes) that always drop a blade.
 - Never let the main road drop the player into a cave: cover cave mouths with one-way planks, keep bridges level with the banks, and test the road with a naive bot that only walks and jumps.
 - Movement treatises gate the secrets: double jump, wall run, dash through black thorns, running on water, flying while standing on the equipped weapon (hold jump in the air, limited stamina that returns on the ground). Verify by simulation that every secret is reachable with the intended skills.
 - Stone swords are save points and fast travel.
@@ -42,6 +42,7 @@ A watchman has wiped dew off ten thousand swords of dead masters for a hundred y
 - Every realm unlocks its own full-screen pixel painting: huge eyes in the dark, the humming blade, a horned shadow on the wall, a storm, ten thousand blades rising from the hill, a black sun, the Heavenly Demon with his own sun.
 - Reading a treatise: trace the glyph with a finger, three pages, each page has a drawn stance.
 - Outfits: 14 full redraws of the hero with auras, wings, footprints, orbiting lights and four dye channels (palette ramp swap). Bought with silk that only the game gives, or earned by deeds. Never for real money. The wardrobe shows the living hero doubled in size inside the paused world.
+- Talismans: ring, amulet, seal. Random affixes, five rarities, a unique power on legendary ones (lightning every eighth hit, exploding corpses, a third jump, a dew shield). They burst out of enemies in a pillar of coloured light, fly to the hero, equip themselves into empty slots, can be upgraded and salvaged. Fifteen drawn items, two sizes each. A hidden counter guarantees a drop.
 - Companions, one at a time: crow (more silver), stone turtle (absorbs a hit), fox cub (heals), fisherman's lantern (lights caves, turns red near secrets), dragonling (lightning).
 - Drinking an elixir: guide qi around a circle by tapping on time; accuracy changes the gain.
 - Summoning: 10 tears per call, guaranteed top blade at 60, guaranteed third tier every tenth call.

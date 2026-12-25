@@ -76,6 +76,8 @@ E('leap', lambda r: (sword(r, -math.pi / 2, (0, .20), .95), r.add(strip(bez((-.4
 E('tide', lambda r: (r.add(bez((-.46, -.34, 1), (-.40, .10), (-.10, .40), (.26, .34), (.40, .06), (.26, -.06), (.14, .10), (.02, .06), (-.06, -.14), (.10, -.34, 1), n=7), 'gblue', .10, 'smooth', .12), [r.add(circ((x, z), k), 'milk', .03, 'round', None, .08) for x, z, k in ((.34, .02, .07), (.24, -.02, .05), (.40, .18, .05), (.30, .32, .05), (.12, .40, .05))], r.add(strip(bez((-.46, -.38), (0, -.32), (.46, -.38)), (.03, .08, .03)), 'gblue', .03, 'round', None, .05)))
 def _dr(r): import dragon; q = Rel(); dragon.head(q, dragon.PAL['lord'], .35); r.L = [((p - [.18, .10]) * .60, m, h * .6, pr, (b * .6 if b else b), z * .6, None, hole) for p, m, h, pr, b, z, pat, hole in q.L]
 E('dragon', _dr)
+def _ch(r): import charm; q = Rel(); charm.K['jadr'](q); r.L = [(p * .60 + [0, .04], m, h * .6, pr, (b * .6 if b else b), z * .6, None, [x * .60 + [0, .04] for x in hole] if hole else None) for p, m, h, pr, b, z, pat, hole in q.L]
+E('charm', _ch)
 def frame(s, hot=False):
     y, x = np.mgrid[0:s, 0:s] - s / 2 + .5; d = np.hypot(x, y); R0 = s / 2 - 1; o = np.zeros((s, s, 4), np.uint8); P_ = pal('#120c18 #1c1424 #2a2032 #3a2c40') if not hot else pal('#2a0a12 #4a101a #7a1a20 #a82a28'); a = (d < R0 - 3); v = np.clip(.75 - (y + x * .3) / s * .9, 0, 1); C = rampd(v, P_, .6); o[a, :3] = C[a]; o[a, 3] = 205
     ang = np.arctan2(y, x); B = RAMP['bronze' if not hot else 'gold']; rg = (d >= R0 - 3.2) & (d < R0); li = np.clip(.5 - (y - x * .4) / d * .42 + (np.sin(ang * 12) > .8) * .18, 0, 1); q = np.clip((li * 5).astype(int) + 0, 0, 5); o[rg, :3] = B[q[rg]]; o[rg, 3] = 255; e = ((d >= R0) & (d < R0 + 1)) | ((d >= R0 - 4.2) & (d < R0 - 3.2)); o[e, :3] = (10, 6, 12); o[e, 3] = 255; return o
