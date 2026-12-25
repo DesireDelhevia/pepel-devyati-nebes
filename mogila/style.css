@@ -83,3 +83,4 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;touch-actio
 #talk .as{margin-top:12px}#talk .as .b{font-size:19px;padding:12px 22px;min-height:48px}#talk.ask .skp{display:none}#goal.sea{color:#bfe8f4}#goal.sea span{color:#7fd0ea}.mk .sq{background:#5ac8f0}
 .wlw{flex:0 0 31%;min-width:0;min-height:0;display:flex;flex-direction:column}.wlw .fl{flex:none;margin-bottom:6px}.wlw .wl{flex:1;min-height:0}.wlw .fl button{flex:1;padding:9px 6px}.pl_{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pl_ .skn{padding:8px 2px 5px;min-height:94px;align-content:end}
 #btns button *,#tr button *,#pad i,#pad b,#use *{pointer-events:none}
+#upd{position:absolute;left:50%;top:calc(var(--st) + 56px);transform:translateX(-50%);pointer-events:auto;padding:10px 18px;font:600 15px/1 Fira;background:#5a4210;border:1px solid #e8b04a;color:#ffe8c4;z-index:3}.talking #upd,.cine #upd,.dress #upd{visibility:hidden}

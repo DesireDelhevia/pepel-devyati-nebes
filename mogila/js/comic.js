@@ -1,5 +1,5 @@
 // Комикс: лента кадров, листается пальцем сверху вниз, как манхва. Касание ведёт к следующему кадру
-import { toApp, view } from './main.js?v=12251003'; import { sfx } from './audio.js?v=12251003';
+import { toApp, view } from './main.js?v=12251004'; import { sfx } from './audio.js?v=12251004';
 const $ = s => document.querySelector(s);
 /** ряд: h высота (арт-px), p кадры [имя, ширина, высота, x, y], b реплики [кто, x, y, ширина, текст, хвост], s звук, k тряска. x от середины экрана */
 export const INTRO = [
