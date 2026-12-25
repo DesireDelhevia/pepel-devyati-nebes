@@ -1,5 +1,5 @@
 // Дорога: путь к цели по настоящему миру с учётом того, что герой умеет, искра-проводник и подсказки «что сейчас можно»
-import * as WD from './world.js?v=2612252346'; import * as ST from './state.js?v=2612252346'; import { WEAPONS, TOMES } from './data.js?v=2612252346'; import { sfx } from './audio.js?v=2612252346'; import { FERRY } from './ashw.js?v=2612252346'; import { calls } from './ash.js?v=2612252346';
+import { asks } from './soul.js?v=2612260216'; import * as WD from './world.js?v=2612260216'; import * as ST from './state.js?v=2612260216'; import { WEAPONS, TOMES } from './data.js?v=2612260216'; import { sfx } from './audio.js?v=2612260216'; import { FERRY } from './ashw.js?v=2612260216'; import { calls } from './ash.js?v=2612260216';
 const { W, H, TS, AIR, SOL, ONE, SLO, BRK, WAT, ROOF, THO, LAV, DOR, get } = WD, abs = Math.abs;
 const hard = t => t === SOL || t === BRK || t === SLO || t === DOR, flo = t => hard(t) || t === ONE || t === ROOF;
 let F = null, fk = '';
@@ -65,6 +65,7 @@ export class Guide {
   advice() {
     const S = ST.S, M = this.mut, t = this.up, ok = (k, v = 0) => !(M[k] && M[k].t > t && M[k].v >= v), T = Object.values(S.tomes).length && Object.keys(S.tomes).find(k => !S.tomes[k].l), E = Object.keys(S.elix).find(k => S.elix[k] === 0), w = S.eq[S.sl], o = S.w[w], c = ST.wcost(w);
     if (ST.canRise()?.ok && ok('rise')) return { k: 'rise', t: 'Прорыв готов', tab: 'hero' }; if (T && ok('tome')) return { k: 'tome', t: `Прочти: ${TOMES[T].n}`, tab: 'tomes', sel: { t: T } }; if (E && ok('elix')) return { k: 'elix', t: 'Выпей эликсир', tab: 'elix', sel: { e: E } };
+    { const a = asks().find(id => S.eq.includes(id) && S.trk !== 'w:' + id && ok('ask' + id)); if (a) return { k: 'ask' + a, t: `Просьба: ${WEAPONS[a].n}`, tab: 'blades', sel: { w: a, f: '', mem: 1 } }; }
     for (const id of S.eq) if (id && S.w[id]?.n > 0 && S.w[id].s < 5 && ok('wake' + id, S.w[id].s)) return { k: 'wake' + id, v: S.w[id].s, t: `Пробуди: ${WEAPONS[id].n}`, tab: 'blades', sel: { w: id, f: '' } };
     if (calls() && !S.ash.q && ok('ash')) return { k: 'ash', t: 'Кузнец Гу хочет поговорить', tab: 'todo' }; if (S.tears >= 10 && ok('call', Math.floor(S.tears / 30))) return { k: 'call', v: Math.floor(S.tears / 30), t: `Зов: хватит на ${Math.floor(S.tears / 10)}`, tab: 'call' }; if (o && o.l < ST.wmax() && o.l < S.lvl && S.silver >= c.silver * 3 && S.ore >= c.ore * 3 && ok('up', o.l)) return { k: 'up', v: o.l, t: `Закали: ${WEAPONS[w].n}`, tab: 'blades', sel: { w, f: '' } };
     const D = Object.keys(S.tomes).find(k => S.tomes[k].l > 0 && S.tomes[k].l < 10 && S.pages >= ST.tcost(S.tomes[k].l)); if (D && ok('deep', S.pages >> 4)) return { k: 'deep', v: S.pages >> 4, t: 'Углуби трактат', tab: 'tomes', sel: { t: D } }; return null;

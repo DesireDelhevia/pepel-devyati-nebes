@@ -1,5 +1,5 @@
 // Голос Безымянного: он живёт в герое и говорит по делу. Не останавливает игру, не повторяется, молчит в разговорах и боях с владыками
-import { TS, gy, secrets, NY } from './world.js?v=2612252346'; import * as ST from './state.js?v=2612252346'; import { AT, pic } from './menu.js?v=2612252346'; import { sfx } from './audio.js?v=2612252346'; import { QUEST } from './story.js?v=2612252346';
+import { TS, gy, secrets, NY } from './world.js?v=2612260216'; import * as ST from './state.js?v=2612260216'; import { AT, pic } from './menu.js?v=2612260216'; import { sfx } from './audio.js?v=2612260216'; import { QUEST } from './story.js?v=2612260216'; import { art } from './soul.js?v=2612260216';
 /** первый раз в земле */
 const LAND = { ash: 'Пепельная гора. Сюда уезжало всё, что не успел спрятать холм.', bamboo: 'Бамбук растёт быстрее, чем люди умнеют. Здесь легко спрятаться и легко забыться.', snow: 'Тут сорок лет никто не говорил вслух. Давай и мы шёпотом.', city: 'Город Фонарей. Света много, видно мало.', canyon: 'Камень красный не от заката. Я помню, каким он был раньше.', gate: 'Вот и дом. Девять ступеней, и на каждой кто-нибудь клялся мне в верности.', abyss: 'Ниже я и сам не ходил. Серьёзно.', sea: 'Море пахнет железом. Кто-то большой там ворочается.' };
 /** места: x, полуширина, глубина (0 поверхность, 1 под землёй) */
@@ -42,7 +42,7 @@ export class Voice {
   can() { const g = this.g; return ST.S.opt.vox !== 0 && (ST.S.tut || 0) >= 6 && !g.tr && g.hero.st !== 'dead' && ![...g.runs].some(r => r.st === 'on' || r.st === 'talk') && !document.querySelector('#place').classList.contains('on'); }
   pick(k) { const L = EV[k]; this.i[k] = this.i[k] === undefined ? Math.floor(Math.random() * L.length) : (this.i[k] + 1) % L.length; return L[this.i[k]]; }
   /** сказать, если не занят. pr: важное может прозвучать раньше паузы */
-  say(t, pr) { if (!t || this.on > 0 || !this.can() || !pr && this.gap > 0) return false; const e = this.el; if (!AT.face) return false; e.innerHTML = `<i>${pic('face', 'blade', .42)}</i><p></p>`; const p = e.lastChild; this.tx = t; this.n = 0; this.p = p; e.classList.add('on'); this.on = 1.9 + t.length * .058; this.gap = 34 + Math.random() * 16; sfx('type', 'blade'); return true; }
+  say(t, pr, id) { if (!t || this.on > 0 || !this.can() || !pr && this.gap > 0) return false; const e = this.el; if (!AT.face) return false; e.innerHTML = id ? `<i class="wi">${pic(art(id), id, .95)}</i><p></p>` : `<i>${pic('face', 'blade', .42)}</i><p></p>`; const p = e.lastChild; this.tx = t; this.n = 0; this.p = p; e.classList.add('on'); this.on = 1.9 + t.length * .058; this.gap = 34 + Math.random() * 16; sfx('type', 'blade'); return true; }
   /** событие из игры: сколько секунд потом молчать о том же */
   ev(k, cd = 150, pr = 0) { if (this.cd[k] > this.up) return; const L = EV[k]; if (L && this.say(this.pick(k), pr)) { this.cd[k] = this.up + cd * (.8 + Math.random() * .5); return true; } }
   once(id, t, pr) { const V = ST.S.vo ||= {}; if (V[id] || !this.say(t, pr)) return false; V[id] = 1; return true; }
@@ -55,6 +55,7 @@ export class Voice {
     if (this.hi && this.up > 5) { const k = this.hi; this.hi = ''; if (this.ev(k)) return; } const L = LAND[g.region]; if (L && this.up > 4 && this.once('l_' + g.region, L)) return;
     for (const [id, X, r, u, t] of SPOT) if (!V['s_' + id] && Math.abs(x - X) < r && (u ? under : sf && !under) && this.once('s_' + id, t)) return;
     for (const e of this.bs ||= g.ents.filter(e => e.k === 'boss')) if (LORD[e.id] && !S.boss[e.id] && Math.abs(e.x / TS - x) < 66 && Math.abs(e.x / TS - x) > 24 && Math.abs(e.y - h.y) < 500 && this.once('b_' + e.id, LORD[e.id])) return;
+    for (const e of this.bs) if (LORD[e.id] && Math.abs(e.x / TS - x) < 40 && Math.abs(e.y - h.y) < 500 && !(this.wr ||= {})[e.id]) { const d = ST.zoneLv(e.x, e.y) - S.lvl; if (d > 7 && this.say(`Рано нам к нему. Он на ${d} ${d % 10 === 1 && d % 100 !== 11 ? 'уровень' : d % 10 > 1 && d % 10 < 5 && (d % 100 < 10 || d % 100 > 20) ? 'уровня' : 'уровней'} сильнее. Я серьёзно.`, 1)) { this.wr[e.id] = 1; return; } }
     // пустая стена рядом: намёк один раз на каждый тайник
     for (const s of secrets) if (!S.secrets[s.id] && !V['w_' + s.id] && Math.abs(s.wx - x) < 9 && Math.abs(s.y - h.y / TS) < 5) { this.sn[s.id] = (this.sn[s.id] || 0) + .5; if (this.sn[s.id] > 3.5 && this.say(this.pick('wall'))) { V['w_' + s.id] = 1; return; } }
     const w = S.eq[S.sl]; if (this.lw === undefined) this.lw = w; if (w !== this.lw) { this.sw += .5; if (this.sw > 5) { this.lw = w; this.sw = 0; if (w === 'sw_none' ? this.ev('mine', 300) : S.w.sw_none && this.ev('other', 420)) return; } } else this.sw = 0;

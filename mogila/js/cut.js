@@ -1,5 +1,5 @@
 // Кадры манхвы в бою: взгляд перед обликом демона, взгляды друг против друга, силуэты на решающем ударе
-import * as ST from './state.js?v=2612252346'; import { sfx } from './audio.js?v=2612252346'; import * as PG from './page.js?v=2612252346';
+import * as ST from './state.js?v=2612260216'; import { sfx } from './audio.js?v=2612260216'; import * as PG from './page.js?v=2612260216';
 const $ = s => document.querySelector(s), IM = {}, FILL = 1;
 /** цвет взгляда: им светятся глаза и кромка кадра */
 const C = { demon: '#ff4a10', hero: '#e02818', wander: '#e09030', shade: '#8a50f0', ink: '#c8c8d0', warlord: '#ff4020', saint: '#ffc040', frostman: '#48a8f0', reaper: '#30e080', icelord: '#50e0ff', fox: '#ff7028', emperor: '#ffb028', dragon: '#ff8018', void: '#9a50ff', tiger: '#ff9828', spider: '#ff2848', thunder: '#ffe060', smith: '#ff8028', rainy: '#48a0ff', crane: '#ff3020', mute: '#ffb030', clay: '#30e0e0', faces: '#ffb830', venom: '#38e070', scribe: '#a0b0e0', star: '#5090ff', tenth: '#5088ff', melt: '#ff7a20',
@@ -14,8 +14,8 @@ export const img = id => IM[id]?.ok ? IM[id] : null;
 export const own = dem => { const s = ST.S.skin; return s && C[s] ? s : dem ? 'demon' : 'hero'; };
 let tm = 0, lines = '';
 /** полосы скорости: рисуются один раз */
-function streaks() { if (lines) return lines; const c = document.createElement('canvas'); c.width = 720; c.height = 324; const x = c.getContext('2d'); for (let i = 0; i < 150; i++) { const w = 60 + Math.random() * 420, y = Math.floor(Math.random() * 324); x.fillStyle = `rgba(255,255,255,${(.05 + Math.random() * .22).toFixed(2)})`; x.fillRect(Math.floor(Math.random() * 720 - 100), y, w, Math.random() < .2 ? 2 : 1); } return lines = c.toDataURL(); }
-const strip = (id, cl, y) => `<div class="st ${cl}" style="--c:${C[id]};top:${y}%"><i style="background-image:url(${VU(`c/g_${id}.webp`)})"></i>${id === 'b_lung' || id === 'b_melt' ? '<u style="left:50%"></u>' : '<u style="left:calc(50% - var(--p)*131)"></u><u style="left:calc(50% + var(--p)*131)"></u>'}</div>`;
+export function streaks() { if (lines) return lines; const c = document.createElement('canvas'); c.width = 720; c.height = 324; const x = c.getContext('2d'); for (let i = 0; i < 150; i++) { const w = 60 + Math.random() * 420, y = Math.floor(Math.random() * 324); x.fillStyle = `rgba(255,255,255,${(.05 + Math.random() * .22).toFixed(2)})`; x.fillRect(Math.floor(Math.random() * 720 - 100), y, w, Math.random() < .2 ? 2 : 1); } return lines = c.toDataURL(); }
+export const strip = (id, cl, y) => `<div class="st ${cl}" style="--c:${C[id]};top:${y}%"><i style="background-image:url(${VU(`c/g_${id}.webp`)})"></i>${id === 'b_lung' || id === 'b_melt' ? '<u style="left:50%"></u>' : '<u style="left:calc(50% - var(--p)*131)"></u><u style="left:calc(50% + var(--p)*131)"></u>'}</div>`;
 function show(h, T) { let e = $('#gz'); if (!e) { e = document.createElement('div'); e.id = 'gz'; $('#app').insertBefore(e, $('#ui')); } e.className = ''; e.style.setProperty('--t', T + 's'); e.innerHTML = `<b class="dk"></b><b class="ln" style="background-image:url(${streaks()})"></b>${h}`; e.hidden = false; clearTimeout(tm); tm = setTimeout(() => { e.hidden = true; e.innerHTML = ''; }, T * 1000 + 60); }
 /** один взгляд через весь экран. o: t слова, T длительность, y высота в процентах */
 export function gaze(g, id, o = {}) { if (!on() || !IM[id]?.ok) { pre(id); return 0; } const T = o.T || .62; show(strip(id, 'one', o.y ?? 24) + (o.t ? `<p class="say" style="--c:${C[id]}">${o.t}</p>` : ''), T); g.hold = T * .84; sfx('gaze'); return T; }
