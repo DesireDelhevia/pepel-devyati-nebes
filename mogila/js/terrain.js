@@ -1,5 +1,5 @@
 // Рисовальщик земли: куски 256×256 по текстурам биома, с кромками и темнотой в глубине
-import { TS, W, H, T, HL, HR, BG, SOL, SLO, BRK, ONE, WAT, AIR, SPK, regAt, REG, surf } from './world.js?v=2612252337';
+import { TS, W, H, T, HL, HR, BG, SOL, SLO, BRK, ONE, WAT, AIR, SPK, regAt, REG, surf } from './world.js?v=2612252346';
 export const CH = 256; const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
 export const tex = {};   // биом -> {fill,wall,side,top,ceil} по Uint32
 export function addBiome(id, img) {
