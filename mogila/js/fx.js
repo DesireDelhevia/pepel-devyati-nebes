@@ -1,12 +1,14 @@
 // Эффекты: удары, частицы, числа, погода, распад врага в пепел
-import { ATL } from './game.js?v=12250410'; import { SKY } from './data.js?v=12250410'; import { solid } from './world.js?v=12250410';
+import { ATL } from './game.js?v=12250831'; import { SKY } from './data.js?v=12250831'; import { solid } from './world.js?v=12250831';
 const R = (a, b) => a + Math.random() * (b - a);
 export const COL = { steel: [0x5a7ab8, 0xa8c8f0, 0xffffff], blood: [0xa01020, 0xf03038, 0xff9080], flame: [0xd04010, 0xff8c1c, 0xffd860], ice: [0x2a78c8, 0x6cc8f8, 0xc8f4ff], dark: [0x5a20b0, 0xa058ff, 0xdcb0ff], gold: [0xc07810, 0xffc02c, 0xfff090], jade: [0x108a50, 0x40d890, 0xb0ffd0] };
+/** поставить кадр на точку опоры; при развороте зеркалится и сама точка, иначе тело, рука и клинок разъезжаются */
+export const pin = (im, f, dir) => im.setDisplayOrigin(dir < 0 ? f[2] - f[4] : f[4], f[5]).setFlipX(dir < 0);
 export class Fx {
   constructor(g) { this.g = g; this.a = []; this.free = []; this.p = []; this.pf = []; this.lamps = []; this.nums = []; this.nf = []; this.w = []; this.fires = []; this.lp = []; }
   /** проиграть клип атласа */
-  clip(at, k, x, y, o = {}) { const c = ATL[at]?.c[k]; if (!c) return; let im = this.free.pop(); if (!im) im = this.g.add.image(0, 0, at); im.setTexture(at, k + '_0').setVisible(true).setDepth(o.z ?? 64).setFlipX(o.dir < 0).setScale(o.s || 1).setAlpha(o.al ?? 1).setAngle(o.ang || 0).setBlendMode(o.add ? 1 : 0).clearTint(); if (o.tint) im.setTint(o.tint); const q = { im, c, at, k, x, y, i: -1, t: 0, sp: o.sp || 1, f: o.f, ox: o.f ? x - o.f.x : 0, oy: o.f ? y - o.f.y : 0 }; this.a.push(q); this.st(q, 0); return q; }
-  st(q, i) { if (i === q.i) return; q.i = i; const f = q.c.f[i]; q.im.setFrame(q.k + '_' + i).setDisplayOrigin(f[4], f[5]); }
+  clip(at, k, x, y, o = {}) { const c = ATL[at]?.c[k]; if (!c) return; let im = this.free.pop(); if (!im) im = this.g.add.image(0, 0, at); im.setTexture(at, k + '_0').setVisible(true).setDepth(o.z ?? 64).setFlipX(o.dir < 0).setScale(o.s || 1).setAlpha(o.al ?? 1).setAngle(o.ang || 0).setBlendMode(o.add ? 1 : 0).clearTint(); if (o.tint) im.setTint(o.tint); const q = { im, c, at, k, x, y, dir: o.dir < 0 ? -1 : 1, i: -1, t: 0, sp: o.sp || 1, f: o.f, ox: o.f ? x - o.f.x : 0, oy: o.f ? y - o.f.y : 0 }; this.a.push(q); this.st(q, 0); return q; }
+  st(q, i) { if (i === q.i) return; q.i = i; const f = q.c.f[i]; q.im.setFrame(q.k + '_' + i); pin(q.im, f, q.dir); }
   slash(el, k, x, y, dir, f, s = 1) { this.clip('fx_' + el, k, x, y, { dir, f, s, z: 63 }); this.lamp(x + dir * 40, y - 48, 120, COL[el][1], .8, .16); }
   hit(el, x, y, big) { this.clip('fx_' + el, big ? 'hit2' : 'hit', x, y, { ang: Math.floor(R(0, 4)) * 90, z: 65 }); const C = COL[el]; for (let i = 0; i < (big ? 14 : 7); i++) this.dot(x, y, R(-220, 220), R(-240, 60), C[i % 3], R(.25, .6), 620, i % 4 === 0 ? 2 : 1); this.lamp(x, y, big ? 150 : 90, C[1], .9, .12); }
   splash(k, x, y, dir) { this.clip('fx', 's_' + k, x, y, { dir, z: 62 }); const c = k === 'soul' ? [0x3c90f0, 0x90d8ff] : k === 'leafd' ? [0x357842, 0x68a84e] : [0x8c1420, 0x5a0c18]; for (let i = 0; i < 7; i++) this.dot(x, y, dir * R(20, 210), R(-200, 20), c[i % 2], R(.4, .9), 720, R(0, 1) < .4 ? 2 : 1, 1); }
@@ -15,7 +17,7 @@ export class Fx {
   boom(el, x, y, s = 1) { this.clip('fx_' + el, 'boom', x, y, { s, z: 66 }); for (let i = 0; i < 22; i++) this.dot(x, y, R(-300, 300), R(-320, 80), COL[el][i % 3], R(.4, 1), 500, i % 3 ? 1 : 2); this.lamp(x, y, 260 * s, COL[el][1], 1, .35); }
   pillar(el, x, y) { this.clip('fx_' + el, 'pil', x, y, { z: 49 }); this.lamp(x, y - 50, 160, COL[el][1], .9, .3); }
   lamp(x, y, r, c, a, t) { this.lp.push({ x, y, r, c, a, t, T: t }); }
-  ghost(h) { if (!h.ck) return; const f = h.cl.f[h.fi]; let im = this.free.pop() || this.g.add.image(0, 0, h.at); im.setTexture(h.at, h.ck + '_' + h.fi).setVisible(true).setDisplayOrigin(f[4], f[5]).setFlipX(h.dir < 0).setPosition(Math.round(h.x), Math.round(h.y)).setDepth(42).setScale(1).setAngle(0).setBlendMode(1).setTint(h.demon > 0 ? 0xc02020 : 0x4060c0).setAlpha(.5); this.w.push({ im, t: .22, T: .22 }); }
+  ghost(h) { if (!h.ck) return; const f = h.cl.f[h.fi]; let im = this.free.pop() || this.g.add.image(0, 0, h.at); im.setTexture(h.at, h.ck + '_' + h.fi).setVisible(true).setPosition(Math.round(h.x), Math.round(h.y)).setDepth(42).setScale(1).setAngle(0).setBlendMode(1).setTint(h.demon > 0 ? 0xc02020 : 0x4060c0).setAlpha(.5); pin(im, f, h.dir); this.w.push({ im, t: .22, T: .22 }); }
   // ── точки ──
   dot(x, y, vx, vy, c, t, g = 0, s = 1, stick = 0) { if (this.p.length > 420) return; let im = this.pf.pop(); if (!im) im = this.g.add.image(0, 0, 'px').setOrigin(0); im.setVisible(true).setTint(c).setScale(s).setAlpha(1).setDepth(67).setPosition(x, y); const q = { im, x, y, vx, vy, t, T: t, g, s, stick }; this.p.push(q); return q; }
   ember(x, y, c = 0xff7a30) { const q = this.dot(x, y, R(-14, 14), R(-70, -24), c, R(.5, 1.2), -20, 1); if (q) q.wv = 1; }
