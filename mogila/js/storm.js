@@ -1,0 +1,94 @@
+// Погода: приходит и уходит сама, у каждой земли своя. Меняет свет, звук и немного мир
+import * as WD from './world.js?v=2612252318'; import * as ST from './state.js?v=2612252318'; import { ATL } from './game.js?v=2612252318'; import { pin } from './fx.js?v=2612252318'; import { sfx, amb } from './audio.js?v=2612252318';
+const { TS } = WD, R = (a, b) => a + Math.random() * (b - a), cl = (v, a, b) => Math.max(a, Math.min(b, v)), $ = s => document.querySelector(s);
+const ch = (c, s) => c >> s & 255, mix = (a, b, k) => [16, 8, 0].reduce((o, s) => o | Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * k) << s, 0), mul = (a, b) => [16, 8, 0].reduce((o, s) => o | Math.round(ch(a, s) * ch(b, s) / 255) << s, 0);
+/** tint земля, sky небо, haze дымка [цвет, сила], eye насколько видят враги, bolt раз в сколько секунд молния */
+export const KIND = {
+  rain: { n: 'Дождь', tint: 0xa8b4d0, sky: 0x767c9c, haze: [0x18243c, .16], rain: .75, wind: -70, eye: .8, amb: ['rain', .5] },
+  storm: { n: 'Гроза', tint: 0x8c98c0, sky: 0x505878, haze: [0x0c1428, .24], rain: 1, wind: -170, eye: .7, bolt: 6, amb: ['rain', .95] },
+  fog: { n: 'Туман', tint: 0xb4acc0, sky: 0xa098ac, haze: [0x8c82a0, .13], fog: [0xc4b8d0, .95, 14], eye: .55, amb: ['wind', .22] },
+  blizz: { n: 'Метель', tint: 0xc8d4ec, sky: 0x8c9cbc, haze: [0xb8c8e8, .15], fog: [0xe0ecff, .42, 190], snow: 1, wind: -330, eye: .5, amb: ['wind', .9] },
+  dust: { n: 'Пыльная буря', tint: 0xdcb090, sky: 0xc88860, haze: [0xa05828, .17], fog: [0xd08850, .60, 260], dust: 1, wind: -440, eye: .5, amb: ['wind', .8] },
+  dry: { n: 'Сухая гроза', tint: 0xb8b0d8, sky: 0x8078a8, haze: [0x201838, .14], fog: [0xb0a8d8, .30, 60], wind: -120, eye: .9, bolt: 4.5, amb: ['wind', .45] } };
+const LAND = { tomb: ['fog', 'rain', 'fog', 'storm'], bamboo: ['rain', 'storm', 'fog'], snow: ['blizz'], city: ['rain', 'fog', 'storm'], canyon: ['dust', 'dust', 'dry'], gate: ['dry'], sea: ['storm'] };
+const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], SHADE = ['soldier', 'monk', 'husk', 'deserter', 'pirate'];
+export class Wx {
+  constructor(g) { this.g = g; this.k = ''; this.a = 0; this.T = 0; this.next = R(45, 80); this.t = 0; this.D = []; this.S = []; this.key = ''; this.fly = 0; this.gx = 0; this.n = 0; }
+  /** насколько видно погоду: под землёй её нет */
+  get u() { const g = this.g; return LAND[g.region] && !g.tr ? cl(1 - g.dark * 1.6, 0, 1) : 0; }
+  get v() { return this.a * this.u; }
+  get eye() { return this.k ? 1 + (KIND[this.k].eye - 1) * this.v : 1; }
+  tint(c) { const v = this.v; return v > .01 ? mul(c, mix(0xffffff, KIND[this.k].tint, v)) : c; }
+  // ── картинки ──
+  tex() {
+    if (this.ok) return; this.ok = 1; const g = this.g, mk = (k, w, h, f) => { const t = g.textures.createCanvas(k, w, h), x = t.getContext(), I = x.createImageData(w, h); f((X, Y, a) => { const o = ((Y & h - 1) * w + (X & w - 1)) * 4; I.data[o] = I.data[o + 1] = I.data[o + 2] = 255; I.data[o + 3] = Math.max(I.data[o + 3], a * 255); }, w, h); x.putImageData(I, 0, 0); t.refresh(); };
+    mk('wxr', 256, 256, p => { for (let i = 0; i < 120; i++) { const x = R(0, 256), y = R(0, 256), n = R(9, 24), a = R(.14, .5); for (let j = 0; j < n; j++) p(Math.floor(x - j * .2), Math.floor(y + j), a); } });
+    mk('wxs', 256, 256, p => { for (let i = 0; i < 170; i++) { const x = Math.floor(R(0, 256)), y = Math.floor(R(0, 256)), a = R(.4, 1), s = Math.random() < .25 ? 2 : 1; for (let j = 0; j < s; j++) for (let q = 0; q < s + 1; q++) p(x + q, y + j, a); } });
+    mk('wxd', 256, 256, p => { for (let i = 0; i < 80; i++) { const x = Math.floor(R(0, 256)), y = Math.floor(R(0, 256)), n = R(10, 60), a = R(.12, .5); for (let j = 0; j < n; j++) p(x + j, y + Math.floor(j * .06), a); } });
+    // туман: гладкий шум по кругу, пять ступеней с точечным переходом
+    const N = (nx, ny) => { const G = Array.from({ length: nx * ny }, Math.random); return (u, v) => { const x = u * nx, y = v * ny, i = Math.floor(x), j = Math.floor(y); let a = x - i, b = y - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); const q = (m, n) => G[(n % ny) * nx + m % nx]; return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; }; };
+    const A = N(5, 3), B = N(11, 6), C = N(26, 13); mk('wxf', 512, 128, (p, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / w, v = y / h, e = Math.sin(Math.PI * v) ** .8; const q = cl(((A(u, v) * .55 + B(u, v) * .3 + C(u, v) * .15) - .24) * 1.9, 0, 1) * e, s = Math.floor(q * 5 + (BY[(y & 3) * 4 + (x & 3)] + .5) / 16) / 5; if (s > 0) p(x, y, s); } });
+  }
+  lay(k, d, h) { const L = this.L ||= {}; let q = L[k + d]; if (!q) { q = L[k + d] = this.g.add.tileSprite(0, 0, this.g.view.w, h, k).setOrigin(0).setScrollFactor(0).setDepth(d); q.w0 = 0; } if (q.w0 !== this.g.view.w) { q.w0 = this.g.view.w; q.setSize(q.w0, h); } return q.setVisible(true); }
+  box(k, d, add) { const L = this.L ||= {}; let q = L[k]; if (!q) q = L[k] = this.g.add.image(0, 0, 'px').setOrigin(0).setScrollFactor(0).setDepth(d).setBlendMode(add ? 1 : 0); return q.setVisible(true).setDisplaySize(this.g.view.w, this.g.view.h); }
+  // ── приход и уход ──
+  start(k, T = R(85, 140)) { this.tex(); this.hide(); this.k = k; this.T = T; this.bt = 3; this.nt = R(8, 14); this.sh = 3; this.lm = R(5, 9); this.n++; const x = this.g.vox; if (this.n === 1) this.g.time.delayedCall(6000, () => x?.ev(k === 'dry' ? 'storm' : k, 200)); else if (Math.random() < .5) this.g.time.delayedCall(8000, () => x?.ev(k === 'dry' ? 'storm' : k, 260)); }
+  stop() { const g = this.g, k = this.k; this.k = ''; this.a = 0; this.next = R(150, 280); this.hide(); this.paint(); amb('rain', 0); amb('wind', 0); if (!this.g.tr && this.u > .5) this.after(k); }
+  hide() { for (const q of Object.values(this.L || {})) q.setVisible(false); for (const d of this.D) d.im.setVisible(false), d.on = 0; const g = this.g; for (const s of this.S) { s.im.destroy(); if (s.gl) { s.gl.destroy(); g.lights = g.lights.filter(q => q !== s.gl); } } this.S = []; this.lamp = this.near = null; }
+  /** что остаётся после непогоды */
+  after(k) {
+    const g = this.g, S = ST.S; if (k === 'rain' || k === 'storm') { let n = 0; for (const e of g.ents) if (e.k === 'herb' && (S.herb[e.id] || 0) > Date.now() && WD.REG[WD.regAt(e.x, e.y)].id === g.region) { delete S.herb[e.id]; n++; } if (n) g.ui.toast('После дождя снова поднялся кровавый корень'); }
+    if (k === 'dust') { let n = 0; for (const s of [-1, 1]) for (let i = 0; i < 24; i++) { const x = Math.round(g.hero.x / TS + s * R(14, 34)), y = Math.floor(WD.gy(x) / TS); if (WD.get(x, y + 1) !== WD.SOL || WD.get(x, y - 2) !== WD.AIR || Math.abs(WD.gy(x - 1) - WD.gy(x + 1)) > 14 || WD.REG[WD.regAt(x * TS, y * TS)].id !== g.region) continue; this.trove(x * TS, WD.gy(x)); n++; break; } if (n) { g.ui.toast('Буря ушла и кое-что откопала'); sfx('chest'); } }
+  }
+  /** клинок, который буря вынула из песка */
+  trove(x, y) { const g = this.g, im = g.prop('sw' + (1 + Math.floor(R(0, 6))), x, y + 3, 0, 0).setDepth(14), gl = g.add.image(x, y - 24, 'glows').setTint(0xffc060).setBlendMode(1).setDepth(13).setAlpha(.6); const o = { e: { k: 'trove', x, y }, x, y, use: 'Поднять', destroy() { im.destroy(); gl.destroy(); g.things.delete(o); } }; o.e.go = () => { const S = ST.S, l = Math.max(1, S.lvl), r = 3 + Math.floor(l * .4), s = 40 + l * 14; S.ore += r; S.silver += s; g.fx.boom('gold', x, y - 24, .5); sfx('chest'); g.hero.do1('pick'); o.destroy(); g.ui.toast(`${g.ui.ic('ore')} +${r} &nbsp; ${g.ui.ic('silver')} +${s}`); g.ui.dirty = 1; ST.save(); }; g.things.add(o); setTimeout(() => g.things.has(o) && o.destroy(), 18e4); }
+  // ── кадр ──
+  update(dt) {
+    const g = this.g, h = g.hero, L = LAND[g.region], fight = [...g.runs].some(r => r.st === 'on'); this.t += dt; if (!this.k) { if (this.a) this.stop(); if (L && !g.tr && !fight && this.u > .9 && ST.S.tut >= 6 && (this.next -= dt) <= 0) this.start(L[this.li = ((this.li ?? Math.floor(R(0, L.length))) + 1) % L.length]); if (this.key) this.paint(); return; }
+    const K = KIND[this.k], in_ = L?.includes(this.k); if (this.u > .3 || !in_) this.T -= dt; const go = this.T > 0 && (in_ || !L) && !g.tr; this.a = cl(this.a + (go ? dt / 9 : -dt / (in_ ? 7 : 3)), 0, 1); if (!go && this.a <= 0) return this.stop();
+    const v = this.v, { w, h: H } = g.view, cx = g.cx, cy = g.cy; this.paint(); amb(K.amb[0], K.amb[1] * v); if (K.amb[0] === 'rain') amb('wind', K.bolt ? .3 * v : 0);
+    if (K.haze) this.box('haze', 51.5).setTint(K.haze[0]).setAlpha(K.haze[1] * v);
+    // земля под героем держит высоту тумана, без скачков
+    const gx = cl(Math.round(h.x / TS), 2, WD.W - 3), gr = Math.min(WD.gy(gx), h.y + 120); this.gy = this.gy === undefined || Math.abs(this.gy - gr) > 500 ? gr : this.gy + (gr - this.gy) * Math.min(1, dt * 1.4);
+    if (K.rain) { const q = this.lay('wxr', 1.92, H); q.tilePositionX = cx * .5 - this.t * K.wind * .5; q.tilePositionY = cy * .5 - this.t * 560; q.setAlpha(.62 * K.rain * v).setTint(0xb8d0f0); this.rain(dt, K, v); }
+    if (K.snow) for (const [d, p, s, al] of [[1.93, .5, 1, .8], [49.4, 1.15, 1.7, .85]]) { const q = this.lay('wxs', d, H); q.tilePositionX = cx * p - this.t * K.wind * s; q.tilePositionY = cy * p - this.t * 120 * s; q.setAlpha(al * v); }
+    if (K.dust) for (const [d, p, s, al] of [[1.93, .5, 1, .5], [49.4, 1.15, 1.6, .55]]) { const q = this.lay('wxd', d, H); q.tilePositionX = cx * p - this.t * K.wind * s; q.tilePositionY = cy * p - this.t * 20; q.setAlpha(al * v).setTint(0xffc890); }
+    if (K.fog) { const [c, al, sp] = K.fog, y = Math.round(this.gy - cy); for (const [d, p, s, oy, k] of [[1.95, .25, -.5, -196, .55], [1.96, .35, .6, -132, .9], [36.5, .9, -.8, -92, .55], [49.2, 1.12, 1, -74, .72]]) { const q = this.lay('wxf', d, 128); q.y = y + oy; q.tilePositionX = cx * p + this.t * sp * s + (d > 9 ? 200 : 0); q.setAlpha(al * k * v * (.86 + .14 * Math.sin(this.t * .7 + d))).setTint(c); } }
+    if (K.bolt) this.bolts(dt, K, v, fight); if (this.k === 'fog') this.ghosts(dt); this.flash(dt);
+    // капли на герое и брызги под ногами
+    if (K.rain && v > .4 && h.st !== 'dead' && h.y < WD.gy(gx) + 30) { if (Math.random() < dt * 9) g.fx.dot(h.x + R(-9, 9), h.y - R(66, 74), R(-50, 30), R(-70, -20), 0xb8d8f4, .22, 520, 1); if (h.gr && Math.abs(h.vx) > 120 && Math.random() < dt * 22) g.fx.dot(h.x + R(-6, 6), h.y - 1, -h.vx * .12 + R(-40, 40), R(-110, -40), 0x9cc0e8, .3, 620, 1); }
+  }
+  /** оттенок неба и заливки под ним: красим, только когда сила сменилась на ступень */
+  paint() { const g = this.g, v = this.k ? this.v : 0, key = v > .01 ? this.k + Math.round(v * 40) + (g.sky?.id || '') + (g.old ? 1 : 0) : ''; if (key === this.key) return; this.key = key; const c = v > .01 ? mix(0xffffff, KIND[this.k].sky, v) : 0xffffff; for (const s of [g.old, g.sky]) for (const q of s?.o || []) { q.i.setTint(c); if (q.b && q.bc !== undefined) q.b.setTint(mul(q.bc, c)); } }
+  rain(dt, K, v) {
+    const g = this.g, { w, h: H } = g.view, n = 84 * K.rain * v; while (this.D.length < 84) this.D.push({ im: g.add.image(0, 0, 'px').setOrigin(0, 1).setVisible(false).setDepth(49), on: 0, t: R(0, .5) }); const an = -Math.atan2(K.wind, 640) * 57.3;
+    this.D.forEach((q, i) => { if (q.on) { q.y += 640 * dt; q.x += K.wind * dt; if (q.y >= q.gy) { q.on = 0; q.t = R(0, .12); q.im.setVisible(false); if (i % 2) { g.fx.dot(q.x, q.gy - 1, R(-40, 10), R(-70, -30), 0xa8c8ec, .14, 500, 1); } } else q.im.setPosition(Math.round(q.x), Math.round(q.y)); return; } if ((q.t -= dt) > 0 || i >= n) return; const x = g.cx + R(-20, w + 90), X = Math.floor(cl(x / TS, 1, WD.W - 2)), y = WD.gy(X); if (y < g.cy - 10) return void (q.t = .3); q.gy = Math.min(y, g.cy + H + 30); q.y = q.gy - R(170, 330); q.x = x - K.wind * (q.gy - q.y) / 640; q.on = 1; q.im.setVisible(true).setScale(1, i % 3 ? 13 : 19).setAngle(an).setTint(i % 3 ? 0x9cc4f0 : 0xdceeff).setAlpha(i % 3 ? .55 : .75).setPosition(Math.round(q.x), Math.round(q.y)); });
+  }
+  // ── гроза ──
+  flash(dt) { if (!(this.fl > 0)) { const L = this.L || {}; L.f1?.setVisible(false); L.f2?.setVisible(false); return; } this.fl -= dt; const k = this.fl > .20 || this.fl < .12 ? 1 : .25, a = cl(this.fl / .30, 0, 1) * k; this.box('f1', 1.90, 1).setTint(0xb8c8ff).setAlpha(.62 * a * this.fs); this.box('f2', 51.6, 1).setTint(0x90a8ff).setAlpha(.13 * a * this.fs); }
+  bolts(dt, K, v, fight) {
+    const g = this.g, h = g.hero; if (v < .5) return; if ((this.bt -= dt) <= 0) { this.bt = K.bolt * R(.6, 1.5); const x = g.cx + R(30, g.view.w - 30), y = this.gy - R(20, 70); g.fx.bolt(x, g.cy - 20, y, 0xc8d8ff, 6); const B = g.fx.bo?.at(-1); if (B) { B.G.setDepth(1.98); B.t = .26; } this.fl = .30; this.fs = R(.5, 1); const d = R(.4, 1.5); g.time.delayedCall(d * 1000, () => this.u > .2 && sfx('thund0')); }
+    // близкая молния: ударит рядом. Поднятый клинок ловит её
+    if (fight || g.ui.tl || g.region === 'gate' && h.y > WD.gy(cl(Math.round(h.x / TS), 2, WD.W - 3)) + 40) return; const home = h.x > 1080 * TS && h.x < 1192 * TS; if (this.near) { const q = this.near; if (h.st === 'charge' && Math.abs(h.x - q.x) < 210 && h.gr) { q.x += (h.x - q.x) * Math.min(1, dt * 6); if (Math.random() < dt * 60) g.fx.gather(h.x, h.y - 80, 'gold'); } if ((q.t -= dt) <= 0) { this.near = null; this.strike(q); } return; }
+    if (!home && (this.nt -= dt) <= 0) { this.nt = R(11, 19); if (h.st === 'dead' || h.st === 'ride' || h.y > WD.gy(cl(Math.round(h.x / TS), 2, WD.W - 3)) + 40) return; const x = h.x + (Math.random() < .5 ? -1 : 1) * R(60, 190), y = WD.gy(cl(Math.round(x / TS), 2, WD.W - 3)); this.near = { x, y, t: 1.25 }; g.fx.warn(x, y, 46, 1.25); sfx('glim'); }
+  }
+  strike(q) {
+    const g = this.g, h = g.hero, hit = h.st === 'charge' && Math.abs(h.x - q.x) < 60, y = hit ? h.y - 84 : q.y; g.fx.bolt(hit ? h.x : q.x, g.cy - 30, y, 0xffe890, 11); this.fl = .32; this.fs = 1; g.shake(7); sfx('thund1'); if (hit) { h.en = 100; h.bz = 12; h.inv = Math.max(h.inv, .6); h.cT = Math.max(h.cT, .56); g.fx.boom('gold', h.x, h.y - 70, 1); g.fx.ring(h.x, h.y - 2, 'gold', 1, 'gring'); g.ui.say('Гром в клинке', 1); g.time.delayedCall(1500, () => g.vox?.ev('bolt', 90)); return; }
+    g.fx.boom('gold', q.x, q.y - 14, .5); g.fx.pillar('gold', q.x, q.y); for (const a of g.actors) if (a.mob && !a.dead && !a.hidden && Math.abs(a.x - q.x) < 46 && Math.abs(a.y - q.y) < 90) a.hurt(h.stat.atk * 5, { dir: Math.sign(a.x - q.x) || 1, el: 'gold', big: 1, push: 160, launch: 220 }); if (Math.abs(h.x - q.x) < 24 && Math.abs(h.y - q.y) < 90 && h.st !== 'dead') h.hurt(h.maxHp * .12, { dir: Math.sign(h.x - q.x) || 1, heavy: 1 });
+  }
+  // ── туман: по холму ходят те, кто здесь лежит, а сторож с фонарём знает, где что спрятано ──
+  ghosts(dt) {
+    const g = this.g, h = g.hero, v = this.v, on = v > .55 && ['tomb', 'bamboo', 'city'].includes(g.region);
+    if (on && (this.sh -= dt) <= 0 && this.S.filter(s => !s.lamp).length < 4) { this.sh = R(3, 8); const x = h.x + (Math.random() < .5 ? -1 : 1) * R(170, 380), X = Math.round(x / TS); if (X > 40 && X < WD.W - 40 && !(X > 1080 && X < 1192) && WD.get(X, Math.floor(WD.gy(X) / TS) - 2) === WD.AIR) this.add(SHADE[Math.floor(R(0, SHADE.length))] + '_walk', 'mobs', x, Math.random() < .5 ? -1 : 1); }
+    if (on && !this.lamp && (this.lm -= dt) <= 0) { this.lm = 25; const E = this.goal(); if (E) g.need('b_old', () => { if (this.k === 'fog' && !this.lamp) this.guide(E); }); }
+    this.S = this.S.filter(s => { const near = Math.abs(s.x - h.x) < (s.lamp ? 34 : 96) && Math.abs(s.y - h.y) < 120; if (!s.bye && (s.off || !on || !s.lamp && (near || (s.t -= dt) <= 0) || Math.abs(s.x - h.x) > 900)) { s.bye = 1; if (near && !s.lamp) { for (let i = 0; i < 26; i++) { const q = g.fx.dot(s.x + R(-12, 12), s.y - R(4, 72), R(-14, 14), R(-46, -10), i % 3 ? 0xb8b0c8 : 0xe8e0f0, R(.5, 1.3), -14, 1); if (q) q.wv = 1; } } }
+      s.a = cl(s.a + (s.bye ? -1.4 : .5) * dt, 0, 1); if (s.bye && s.a <= 0) { s.im.destroy(); s.gl && (s.gl.destroy(), g.lights = g.lights.filter(q => q !== s.gl)); if (this.lamp === s) this.lamp = null; return false; }
+      if (s.lamp) this.lead(s, dt); else s.x += s.dir * 24 * dt; const X = cl(Math.round(s.x / TS), 2, WD.W - 3), y = WD.gy(X); s.y += (y - s.y) * Math.min(1, dt * 5); s.ft += dt * 1000 * (s.sp ?? 1); while (s.ft >= s.c.d[s.fi]) { s.ft -= s.c.d[s.fi]; s.fi = (s.fi + 1) % s.c.f.length; } const f = s.c.f[s.fi]; s.im.setFrame(s.k + '_' + s.fi); pin(s.im, f, s.dir); s.im.setPosition(Math.round(s.x), Math.round(s.y)).setAlpha((s.lamp ? .66 : .62) * s.a); if (s.gl) s.gl.setPosition(Math.round(s.x + s.dir * 15), Math.round(s.y - 34)).setAlpha(.75 * s.a * (.9 + .1 * Math.sin(this.t * 9))); return true; });
+  }
+  add(k, at, x, dir, o = {}) { const g = this.g, c = ATL[at]?.c[k]; if (!c) return; const im = g.add.image(x, 0, at, k + '_0').setDepth(o.lamp ? 37 : 7.5).setTint(o.lamp ? 0xffd8a0 : 0x1a1426).setTintMode(o.lamp ? 0 : 1).setAlpha(0), s = { im, c, k, x, y: WD.gy(cl(Math.round(x / TS), 2, WD.W - 3)), dir, a: 0, t: R(12, 24), fi: 0, ft: 0, ...o }; this.S.push(s); return s; }
+  /** ближайшее ненайденное на поверхности: тайник, вещь или трава */
+  goal() { const g = this.g, h = g.hero, S = ST.S; let b = 170 * TS, r = null; for (const e of g.ents) { if (!(e.k === 'find' ? !S.fnd?.[e.id] : e.k === 'secret' ? !S.secrets[e.id] : e.k === 'chest' ? !S.chests[e.id] : 0) || WD.REG[WD.regAt(e.x, e.y)].id !== g.region) continue; const s = e.k === 'secret' && WD.secrets.find(q => q.id === e.id), x = s ? (s.wx - s.dir * 2) * TS : e.x, y = s ? s.y * TS : e.y, X = Math.round(x / TS), d = Math.abs(x - h.x); if (Math.abs(y - WD.gy(cl(X, 2, WD.W - 3))) > 90 || d < 180) continue; if (d < b) { b = d; r = { x, e }; } } return r; }
+  guide(E) { const g = this.g, h = g.hero, d = Math.sign(E.x - h.x) || 1, s = this.add('walk', 'b_old', h.x + d * 130, d, { lamp: 1, E, w: 0 }); if (!s) return; this.lamp = s; s.gl = g.add.image(0, 0, 'glow').setTint(0xffa040).setBlendMode(1).setDepth(38).setScale(.42).setAlpha(0); s.gl.L = { r: 130, c: 0xffb050 }; g.lights.push(s.gl); sfx('shrine'); g.time.delayedCall(2200, () => { if (g.vox && !g.vox.once('lamp', 'Огонёк. Это ты, двести лет назад. Холм помнит, как ты ходил в обход. Пойдём за ним.', 1)) g.vox.ev('lamp', 200); }); }
+  /** ведёт: идёт впереди, ждёт, у места гаснет */
+  lead(s, dt) { const g = this.g, h = g.hero, D = s.E.x - s.x; if (s.bye) return; if (Math.abs(D) < 10) { s.sp = 0; s.w += dt; s.dir = Math.sign(h.x - s.x) || s.dir; if (Math.abs(h.x - s.x) < 90) { s.bye = 1; g.fx.ring(s.x, s.y - 2, 'gold', 1, 'gring'); g.fx.pillar('gold', s.x, s.y); sfx('secret'); g.vox?.ev('lampend', 60); this.lm = 40; } return; } const d = Math.sign(D), gap = (s.x - h.x) * d, go = gap < 190; s.sp = go ? 1.5 : 0; s.dir = go ? d : -d; if (go) s.x += d * Math.min(Math.abs(D), (gap < 90 ? 232 : gap < 140 ? 170 : 96) * dt); this.T = Math.max(this.T, 14); if (Math.abs(h.x - s.x) > 620) s.bye = 1; }
+}

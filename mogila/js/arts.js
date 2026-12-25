@@ -1,5 +1,5 @@
 // Приёмы: общие для клинков и трактатов. c — поза, at — кадр срабатывания
-import { Shot } from './actors.js?v=2612252131'; import { floorAt } from './world.js?v=2612252131'; import { sfx } from './audio.js?v=2612252131';
+import { Shot } from './actors.js?v=2612252318'; import { floorAt } from './world.js?v=2612252318'; import { sfx } from './audio.js?v=2612252318';
 const el = h => h.art?.el || h.W.el, COLR = { steel: 0xa8c8f0, blood: 0xff4040, flame: 0xff9030, ice: 0x80d8ff, dark: 0xb070ff, gold: 0xffd050, jade: 0x60f0a0 };
 const later = (g, t, f) => { g.time.delayedCall(t * 1000, f); }; const gr = (x, y) => floorAt(x, y - 120, y + 160, y - 120, false) ?? y;
 const shot = (g, h, o) => new Shot(g, { x: h.x + h.dir * 30, y: h.y - 46, vx: h.dir * 420, vy: 0, own: 'h', at: 'fx_' + el(h), col: COLR[el(h)], life: 1.1, ...o });
@@ -14,7 +14,7 @@ export const ARTS = {
   fan: { n: 'Веер игл', d: 'Семь снарядов веером', c: 'palm', at: 2, en: 20, cd: 3, f(g, h, l) { const n = 5 + Math.floor(l / 5) * 2; for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * .13; shot(g, h, { clip: 'orb', dm: .55 + l * .03, vx: h.dir * 480 * Math.cos(a), vy: 480 * Math.sin(a), r: 9, life: .7 }); } } },
   tide: { n: 'Гнев прилива', d: 'Три волны одна за другой уносят врагов', c: 'palm', at: 2, en: 32, cd: 8, f(g, h, l) { const E = 'ice', d = h.dir, Y = h.y; for (let i = 0; i < 3; i++) later(g, i * .20, () => { const s = new Shot(g, { x: h.x + d * 26, y: Y - 46, vx: d * (330 + i * 40), vy: 0, own: 'h', at: 'fx_ice', clip: 'wave', col: COLR.ice, life: 1.25, pierce: 1, r: 34, gs: 2, dm: .95 + l * .06, push: 300, ghost: 1 }); s.trail = 1; g.shake(3); sfx('splash'); }); } },
   dragon: { n: 'Голос дракона', d: 'Дракон из ци проносится сквозь врагов', c: 'cast', at: 2, en: 40, cd: 11, f(g, h, l) { g.wear.serpent(h, 2.4 + l * .16); g.shake(6); sfx('roar'); } },
-  leap: { n: 'Падение звезды', d: 'Взлёт и удар с неба', c: 'jump', at: 0, en: 26, cd: 5, f(g, h, l) { h.vy = -560; h.gr = false; h.inv = Math.max(h.inv, .5); later(g, .30, () => { if (h.st === 'dead') return; h.st = 'plunge'; h.play('plunge', { re: 1 }); h.plT = 0; h.vx = h.dir * 120; h.starL = l; }); h.onStar = 1; } },
+  leap: { n: 'Падение звезды', d: 'Взлёт и удар с неба', c: 'jump', at: 0, en: 26, cd: 5, f(g, h, l) { h.vy = -560; h.gr = false; h.inv = Math.max(h.inv, .5); later(g, .30, () => { if (['dead', 'ride', 'hurt', 'dash'].includes(h.st) || g.ui.paused) return; h.st = 'plunge'; h.play('plunge', { re: 1 }); h.plT = 0; h.vx = h.dir * 120; h.starL = l; }); h.onStar = 1; } },
   drain: { n: 'Глоток крови', d: 'Бьёт и возвращает здоровье', c: 'palm', at: 2, en: 28, cd: 8, f(g, h, l) { const n = h.strike([6, -80, 120, 80], 2.0 + l * .12, { push: 60, big: 1, el: el(h), noair: 1 }); g.fx.slash(el(h), 'sw3', h.x, h.y, h.dir); if (n) h.heal(h.maxHp * (.10 + .004 * l) * Math.min(2, n)); } },
 };
 for (const [k, a] of Object.entries(ARTS)) a.k = k;
