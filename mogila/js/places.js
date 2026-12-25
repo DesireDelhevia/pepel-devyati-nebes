@@ -1,5 +1,5 @@
 // Что где стоит: пять земель, небо и бездна
-import { NY, TS, W, H, T, BG, HL, HR, SOL, AIR, ONE, SLO, WAT, BRK, ROOF, surf, ents, places, secrets, lib, setBuild, set, get, gy } from './world.js?v=2612251956';
+import { NY, TS, W, H, T, BG, HL, HR, SOL, AIR, ONE, SLO, WAT, BRK, ROOF, surf, ents, places, secrets, lib, setBuild, set, get, gy } from './world.js?v=2612252131'; import { buildAsh } from './ashw.js?v=2612252131';
 const { R, RI, pick, ent, fillSurface, gt, carve, room, plat, tunnel, secret, spawn, prop, flat, I } = lib;
 const note = (x, t) => ent('note', x * TS, gy(x), { t });
 const grave = (id, x) => { flat(x - 3, x + 3); ent('past', x * TS, gy(x), { id }); };
@@ -37,6 +37,7 @@ setBuild(() => {
   for (const [a, b, y] of [[2578, 2644, 178], [2665, 2687, 177], [2707, 2741, 178], [2761, 2775, 176], [2793, 2835, 178], [2857, 2871, 177], [2889, 2935, 178], [2957, 3060, 178]]) flat(a, b, y * TS); late.push(pond(2558, 2576, 4)); for (const [a, b, d] of [[2646, 2664, 4], [2688, 2706, 4], [2742, 2760, 5], [2776, 2792, 3], [2836, 2856, 5], [2872, 2888, 4], [2936, 2956, 5]]) late.push(pond(a, b, d)); late.push(bridge(2644, 2666), bridge(2870, 2890));
   late.push(...gorge(2984, 3030, 26)); for (let x = 3066; x <= 3264; x++) surf[x] = (178 - 3 * Math.min(4, 1 + Math.floor((x - 3066) / 20))) * TS; keep(3140, 3264);
   for (const q of [[1398], [790], [718, 6, 4], [514], [272], [1618, 4, 6], [1872, 3, 7], [2114], [2298], [2396]]) hatch(...q);
+  /* вход в Пепельную гору */ flat(1499, 1505, Math.round(gy(1502) / TS) * TS);
   for (let x = 1; x < W; x++) surf[x] = Math.round(surf[x]); fillSurface(0, W);
   // ══ МОГИЛА ══
   for (const [p, x] of [['forge', 1120], ['hut', 1153]]) prop(p, x, { z: -1 }); late.push(house('houseA', 1104), house('houseB', 1137), house('houseA', 1168)); prop('well', 1129); for (const x of [1098, 1112, 1128.5, 1145, 1161, 1176]) prop('lantern', x); npc('gu', 1121); npc('ran', 1154.5); npc('mouse', 1141); npc('elder', 1131.5); prop('cart', 1174); note(1182, 'Сторожка. Направо холм, поле и дорога в Город Фонарей. Налево бамбук, за ним снег. Вверх тоже можно, но сначала научись прыгать дважды.'); S(1186, 'village', 'Сторожка');
@@ -119,4 +120,5 @@ setBuild(() => {
     fi('woodsw', 1323, 91); fi('hpin', 1423, 79); fi('lamp0', 1514, 75); fi('melted', 1683, 71); fi('kite', 1400, 89); fi('jar', 1605, 77);
     rid('smith', 1122.4); rid('rainy', 641); rid('crane', 770.2, gt(766) - 13); for (const x of [300, 276, 252, 228, 204, 186]) rid('mute', x); [2084, 2108, 2132, 2156, 2180].forEach((x, j) => rid('clay', x, undefined, { j })); [1878, 1882.5, 1887, 1891.5, 1896].forEach((x, j) => rid('faces', x, undefined, { j })); { const y = Math.round(gt(2590) - 5); rid('venom', 2590, y, { j: -1 }); [[2585.3, 4], [2586.9, 2], [2588.5, 5], [2591.5, 0], [2593.1, 3], [2594.7, 1]].forEach(([x, j]) => rid('venom', x, y, { j })); } rid('scribe', 1129); rid('scribe', 278); rid('tenth', 1238.5, hy + 1); }
   for (const e of ents) if (e.k === 'chest' && e.y > 238 * TS) { const tx = Math.floor(e.x / TS); let ty = Math.floor(e.y / TS) - 7; for (let i = 0; i < 16; i++) if (get(tx, ty) === AIR && get(tx, ty + 1) === SOL) break; else ty++; e.y = (ty + 1) * TS; } for (const e of ents) if (e.k === 'deco') { e.k = 'prop'; const tx = Math.floor(e.x / TS); let ty = Math.floor(e.y / TS) - 6; for (let i = 0; i < 16; i++) if (get(tx, ty) === AIR && get(tx, ty + 1) === SOL) break; else ty++; e.y = (ty + 1) * TS; if (get(tx, ty + 1) !== SOL) e.k = 'none'; }
+  buildAsh();
 });

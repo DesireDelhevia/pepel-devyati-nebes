@@ -3,7 +3,7 @@ export const TS = 16, W = 3320, H = 330;
 /** с 20 декабря по 14 января в деревне Новый год */
 export const NY = () => { const d = new Date(), m = d.getMonth(), q = d.getDate(); return m === 11 && q >= 20 || m === 0 && q <= 14; };
 export const T = new Uint8Array(W * H), HL = new Uint8Array(W * H), HR = new Uint8Array(W * H), BG = new Uint8Array(W * H);
-export const AIR = 0, SOL = 1, ONE = 2, SLO = 3, BRK = 4, WAT = 5, SPK = 6, ROOF = 7, THO = 8; export const ghost = { v: 0 };   // ghost: герой сейчас проходит сквозь терновник
+export const AIR = 0, SOL = 1, ONE = 2, SLO = 3, BRK = 4, WAT = 5, SPK = 6, LAV = 6, ROOF = 7, THO = 8, DOR = 9; export const ghost = { v: 0 };   // ghost: герой сейчас проходит сквозь терновник
 export const ents = [], places = [], secrets = [];
 export const REG = [
   { id: 'snow', n: 'Снежный монастырь', a: 30, b: 560, lv: [18, 30], y: 150 },
@@ -13,21 +13,25 @@ export const REG = [
   { id: 'canyon', n: 'Алый каньон', a: 1980, b: 2490, lv: [40, 56], y: 170 },
   { id: 'gate', n: 'Небесные врата', a: 1130, b: 1720, lv: [58, 75], y: 60, sky: 1 },
   { id: 'abyss', n: 'Бездна', a: 1060, b: 1500, lv: [10, 80], y: 270, deep: 1 },
-  { id: 'sea', n: 'Драконье море', a: 2520, b: 3290, lv: [14, 90], y: 178, deep: 1 }];
+  { id: 'sea', n: 'Драконье море', a: 2520, b: 3290, lv: [14, 90], y: 178, deep: 1 },
+  { id: 'ash', n: 'Пепельная гора', a: 1494, b: 1975, lv: [12, 90], y: 284, deep: 1 }];
+/** бадьи и всё, что ездит с героем на спине: { x, y, w } середина и верх в px */
+export const movers = [];
 const BIDX = Object.fromEntries(REG.map((r, i) => [r.id, i]));
 let sd = 7; export const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }; export const seed = s => { sd = (s % 2147483646) + 1; }; const R = (a, b) => a + rnd() * (b - a), RI = (a, b) => Math.floor(R(a, b + 1)), pick = a => a[Math.floor(rnd() * a.length)];
 const I = (x, y) => y * W + x;
 export const surf = new Float32Array(W + 1), SA = new Float32Array(W), SB = new Float32Array(W), SP = new Uint8Array(W);   // высота поверхности в px на границах тайлов
-export function regAt(x, y) { const tx = x / TS, ty = y / TS; if (tx >= 2520) return BIDX.sea; if (ty < 112 && tx > 1080 && tx < 1760) return BIDX.gate; if (ty > 238 && tx > 1040 && tx < 1520) return BIDX.abyss; for (let i = 0; i < 5; i++) if (tx < REG[i].b) return i; return 4; }
+export function regAt(x, y) { const tx = x / TS, ty = y / TS; if (tx >= 2520) return BIDX.sea; if (tx >= 1493 && tx < 1976 && (ty > 214 || ty > 188 && tx >= 1498 && tx < 1507)) return BIDX.ash; if (ty < 112 && tx > 1080 && tx < 1760) return BIDX.gate; if (ty > 238 && tx > 1040 && tx < 1520) return BIDX.abyss; for (let i = 0; i < 5; i++) if (tx < REG[i].b) return i; return 4; }
 export function set(x, y, t, hl = 0, hr = 0) { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = I(x, y); T[i] = t; HL[i] = hl; HR[i] = hr; }
 export const get = (x, y) => x < 0 || x >= W || y >= H ? SOL : y < 0 ? AIR : T[I(x, y)];
-export function solid(px, py) { const x = Math.floor(px / TS), y = Math.floor(py / TS), t = get(x, y); if (t === SOL || t === BRK || t === THO && !ghost.v) return true; if (t === SLO) { const i = I(x, y), f = (px - x * TS) / TS; if (steep(x, y)) return py >= SA[x] + (SB[x] - SA[x]) * f; return py >= (y + 1) * TS - (HL[i] + (HR[i] - HL[i]) * f); } return false; }
+export function solid(px, py) { const x = Math.floor(px / TS), y = Math.floor(py / TS), t = get(x, y); if (t === SOL || t === BRK || t === DOR || t === THO && !ghost.v) return true; if (t === SLO) { const i = I(x, y), f = (px - x * TS) / TS; if (steep(x, y)) return py >= SA[x] + (SB[x] - SA[x]) * f; return py >= (y + 1) * TS - (HL[i] + (HR[i] - HL[i]) * f); } return false; }
 /** крутой склон: столбец круче тайла считаем по точной линии, иначе ноги цепляются за обрезки тайлов */
 const steep = (x, y) => SP[x] && y * TS < Math.max(SA[x], SB[x]) && (y + 1) * TS > Math.min(SA[x], SB[x]);
 /** первый пол по столбцу px в диапазоне y0..y1; ps — считать тонкие площадки, если ступни были выше */
-export function floorAt(px, y0, y1, feet, thru) {
+function floorT(px, y0, y1, feet, thru) {
   const x = Math.floor(px / TS); let y = Math.floor(y0 / TS); const ye = Math.floor(y1 / TS);
   for (; y <= ye; y++) { const t = get(x, y), top = y * TS; if (t === SOL || t === BRK) { if (top >= y0 - 1 && top <= y1) { const u = get(x, y - 1); if (u !== SOL && u !== BRK) return top; } else if (top < y0 - 1) continue; } else if (t === SLO) { const i = I(x, y), f = (px - x * TS) / TS, st = steep(x, y), s = st ? SA[x] + (SB[x] - SA[x]) * f : top + TS - (HL[i] + (HR[i] - HL[i]) * f); if (s >= y0 - 1 && s <= y1 && (!st || s < top + TS)) return s; } else if ((t === ONE || t === ROOF) && !thru) { if (top >= y0 - 1 && top <= y1 && feet <= top + 3) return top; } } return null; }
+export function floorAt(px, y0, y1, feet, thru) { const f = floorT(px, y0, y1, feet, thru); if (!movers.length || thru) return f; let r = f; for (const m of movers) if (Math.abs(px - m.x) < m.w / 2 && m.y >= y0 - 1 && m.y <= y1 && feet <= m.y + 5 && (r === null || m.y < r)) r = m.y; return r; }
 export const water = (px, py) => get(Math.floor(px / TS), Math.floor(py / TS)) === WAT;
 // ── помощники ──
 const ent = (k, x, y, o = {}) => { const e = { k, x, y, ...o }; ents.push(e); return e; };
@@ -63,7 +67,7 @@ export function gen() {
   for (let k = 0; k < 2; k++) for (let x = 1; x < W; x++) { const d = surf[x] - surf[x - 1]; if (Math.abs(d) > 15) surf[x] = surf[x - 1] + Math.sign(d) * 15; }
   for (let x = 0; x <= W; x++) surf[x] = Math.round(surf[x]);
   build();
-  for (const r of [[1060, 170, 1500, 232], [560, 150, 1060, 240], [60, 100, 560, 240], [1500, 170, 1980, 240], [1980, 150, 2490, 240], [1050, 238, 1512, 326], [2560, 150, 3270, 300]]) slopes(...r);
+  for (const r of [[1060, 170, 1500, 232], [560, 150, 1060, 240], [60, 100, 560, 240], [1500, 170, 1980, 240], [1980, 150, 2490, 240], [1050, 238, 1512, 326], [2560, 150, 3270, 300], [1507, 244, 1968, 322]]) slopes(...r);
 }
 let build = () => { };
 export const setBuild = f => { build = f; };

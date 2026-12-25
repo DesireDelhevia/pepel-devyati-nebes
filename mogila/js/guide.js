@@ -1,12 +1,12 @@
 // Дорога: путь к цели по настоящему миру с учётом того, что герой умеет, искра-проводник и подсказки «что сейчас можно»
-import * as WD from './world.js?v=2612251956'; import * as ST from './state.js?v=2612251956'; import { WEAPONS, TOMES } from './data.js?v=2612251956'; import { sfx } from './audio.js?v=2612251956';
-const { W, H, TS, AIR, SOL, ONE, SLO, BRK, WAT, ROOF, THO, get } = WD, abs = Math.abs;
-const hard = t => t === SOL || t === BRK || t === SLO, flo = t => hard(t) || t === ONE || t === ROOF;
+import * as WD from './world.js?v=2612252131'; import * as ST from './state.js?v=2612252131'; import { WEAPONS, TOMES } from './data.js?v=2612252131'; import { sfx } from './audio.js?v=2612252131'; import { FERRY } from './ashw.js?v=2612252131'; import { calls } from './ash.js?v=2612252131';
+const { W, H, TS, AIR, SOL, ONE, SLO, BRK, WAT, ROOF, THO, LAV, DOR, get } = WD, abs = Math.abs;
+const hard = t => t === SOL || t === BRK || t === SLO || t === DOR, flo = t => hard(t) || t === ONE || t === ROOF;
 let F = null, fk = '';
 /** полы по столбцам: где герой может стоять. Строка = ряд, на котором ступни */
 export function floors() {
-  const k = Object.keys(ST.S.secrets).length + '_' + ST.has('shadow'); if (F && fk === k) return F; fk = k; F = new Array(W); const T = WD.T, no = t => hard(t) || t === THO && !ST.has('shadow');
-  for (let x = 0; x < W; x++) { const L = []; for (let y = 5; y < H - 1; y++) { const t = T[y * W + x]; if (!flo(t)) continue; const u = T[(y - 1) * W + x]; if (hard(u) || no(T[(y - 2) * W + x]) || no(T[(y - 3) * W + x]) || no(T[(y - 4) * W + x]) || t === ONE && u === ONE) continue; L.push(y); } F[x] = L; } return F;
+  const k = Object.keys(ST.S.secrets).length + '_' + ST.has('shadow') + '_' + (ST.S.ash?.v || 0); if (F && fk === k) return F; fk = k; F = new Array(W); const T = WD.T, no = t => hard(t) || t === THO && !ST.has('shadow');
+  for (let x = 0; x < W; x++) { const L = []; for (let y = 5; y < H - 1; y++) { const t = T[y * W + x]; if (!flo(t)) continue; const u = T[(y - 1) * W + x]; if (u === LAV || hard(u) || no(T[(y - 2) * W + x]) || no(T[(y - 3) * W + x]) || no(T[(y - 4) * W + x]) || t === ONE && u === ONE) continue; L.push(y); } F[x] = L; } return F;
 }
 /** пол под точкой: ближайший к ступням */
 export function foot(x, y) { floors(); let b = null, d = 9; for (let k = 0; k < 4 && b === null; k++) for (const s of k ? [-k, k] : [0]) for (const f of F[Math.max(0, Math.min(W - 1, x + s))]) { const q = f >= y ? f - y : (y - f) * 2; if (q < d) { d = q; b = [x + s, f]; } } if (b) return b; for (const f of F[x] || []) if (f >= y) return [x, f]; return null; }
@@ -14,12 +14,13 @@ export function foot(x, y) { floors(); let b = null, d = 9; for (let k = 0; k < 
 export const able = () => ({ dj: ST.has('double'), wl: ST.has('wall'), sh: ST.has('shadow') });
 /** куда можно попасть из клетки: to(X, Y, цена, способ) ; способы: 0 идти, 1 прыжок, 2 упасть, 3 сквозь доски, 4 по стене */
 export function edges(x, y, { dj, wl, sh }, to) {
-  const T = WD.T, bad = (x, y) => { const t = T[y * W + x]; return hard(t) || t === THO && !sh; }, wet = T[(y - 2) * W + x] === WAT || T[(y - 1) * W + x] === WAT;
+  const T = WD.T, bad = (x, y) => { const t = T[y * W + x]; return hard(t) || t === LAV || t === THO && !sh; }, wet = T[(y - 2) * W + x] === WAT || T[(y - 1) * W + x] === WAT;
   for (const d of [-1, 1]) { const X = x + d; if (X < 2 || X > W - 3) continue; let low = null; for (const f of F[X]) { const v = f - y; if (v >= -2 && v <= 3) { if (v < -1 && !(T[f * W + X] === SLO && T[y * W + x] === SLO && WD.gy(X) < (f + 1) * TS + 4 && WD.gy(X) > (f - 2) * TS)) { to(X, f, 5, 1); continue; } to(X, f, 1 + abs(v) * .2, 0); } else if (v > 3 && low === null) low = f; }
     if (low !== null) { let ok = 1; for (let q = y - 4; q < low && ok; q++) if (bad(X, q)) ok = 0; if (ok) to(X, low, 2 + (low - y) * .35, 2); } }
   const u = T[y * W + x]; if (u === ONE || u === ROOF) for (const f of F[x]) if (f > y) { let ok = 1; for (let q = y + 1; q < f && ok; q++) if (bad(x, q)) ok = 0; if (ok) to(x, f, 3 + (f - y) * .35, 3); break; }
   const U = wet ? dj ? 14 : 10 : dj ? 8 : 4, R = dj ? 12 : 7; let cl = 0; while (cl < U && !bad(x, y - 5 - cl)) cl++;                       // cl: на сколько есть куда прыгать вверх
   for (let dx = -R; dx <= R; dx++) { const X = x + dx; if (X < 2 || X > W - 3) continue; for (const f of F[X]) { const up = y - f; if (up > U) continue; if (up < -5) break; if (up <= 0 && abs(dx) < 2 || up > cl || abs(dx) > (dj ? 13 : 7.4) - Math.max(0, up) * (dj ? .7 : .85)) continue; const t = Math.min(y, f), sg = Math.sign(dx); let ok = 1; for (let q = x; ok; q += sg) { if (bad(q, t - 1) || bad(q, t - 2) || bad(q, t - 3) || bad(q, t - 4)) ok = 0; if (q === X) break; } if (ok) for (let q = t; q < f && ok; q++) if (bad(X, q)) ok = 0; if (ok) to(X, f, 4 + abs(dx) * 1.1 + Math.max(0, up) * 1.5, 1); } }
+  if (x > 1580 && x < 1706) for (const [a, b, c, d] of FERRY) { if (abs(x - a) < 2 && abs(y - b) < 2) to(c, d, 14, 5); if (abs(x - c) < 2 && abs(y - d) < 2) to(a, b, 14, 5); }
   if (wl) for (const d of [-1, 1]) for (let o = 1; o <= 3; o++) { const cx = x + d * (o - 1); if (bad(cx, y - 2)) break; let r = 3; while (r <= U + 1 && !bad(cx, y - r) && !hard(T[(y - r) * W + cx + d])) r++; if (r > U + 1 || bad(cx, y - r)) continue; let q = y - r; while (q > 6 && y - q < 70 && hard(T[q * W + cx + d]) && !bad(cx, q - 4)) q--; if (y - q < 5 || hard(T[q * W + cx + d])) continue; for (let X = cx + d, k = 0; k < 3; k++, X += d) for (const f of F[X] || []) if (f >= q - 1 && f <= q + 3) to(X, f, 6 + (y - f) * 1.2, 4); break; }
 }
 /** путь от a до b (тайлы). Возвращает { p: [[x, y, как], …], ok }; как: w идти, j прыжок, f упасть, d сквозь доски, c по стене */
@@ -27,14 +28,14 @@ export function route(a, b, lim = 60000) {
   floors(); const s = foot(Math.round(a[0]), Math.round(a[1])), e = foot(Math.round(b[0]), Math.round(b[1])); if (!s || !e) return null; const ab = able();
   const g = new Float32Array(W * H).fill(1e9), cm = new Int32Array(W * H).fill(-1), how = new Uint8Array(W * H), done = new Uint8Array(W * H), Q = [], id = (x, y) => y * W + x, [ex, ey] = e, hh = (x, y) => abs(x - ex) + abs(y - ey) * .35;
   const push = (f, i) => { let n = Q.length; Q.push([f, i]); while (n) { const p = n - 1 >> 1; if (Q[p][0] <= Q[n][0]) break; [Q[p], Q[n]] = [Q[n], Q[p]]; n = p; } }, pop = () => { const r = Q[0], l = Q.pop(); if (Q.length) { Q[0] = l; let n = 0; for (; ;) { let m = n, a = 2 * n + 1; if (a < Q.length && Q[a][0] < Q[m][0]) m = a; if (a + 1 < Q.length && Q[a + 1][0] < Q[m][0]) m = a + 1; if (m === n) break; [Q[m], Q[n]] = [Q[n], Q[m]]; n = m; } } return r; };
-  const S = id(...s); g[S] = 0; push(hh(...s), S); let best = S, bh = hh(...s), end = -1, n = 0; const E = 'wjfdc';
+  const S = id(...s); g[S] = 0; push(hh(...s), S); let best = S, bh = hh(...s), end = -1, n = 0; const E = 'wjfdcb';
   while (Q.length && n < lim) {
     const [, i] = pop(); if (done[i]) continue; done[i] = 1; n++; const x = i % W, y = (i - x) / W, c = g[i], h = hh(x, y); if (h < bh) { bh = h; best = i; } if (abs(x - ex) <= 1 && abs(y - ey) <= 2) { end = i; break; }
     edges(x, y, ab, (X, Y, k, q) => { const j = id(X, Y), v = c + k; if (v < g[j]) { g[j] = v; cm[j] = i; how[j] = q; push(v + hh(X, Y), j); } });
   }
   let i = end >= 0 ? end : best; const p = []; while (i >= 0 && p.length < 9000) { const x = i % W; p.push([x, (i - x) / W, E[how[i]]]); i = cm[i]; } p.reverse(); return { p, ok: end >= 0, n };
 }
-const HOW = { j: '▲ прыжок', d: '▼ сквозь доски', f: '▼ вниз', c: '▲ по стене' };
+const HOW = { j: '▲ прыжок', d: '▼ сквозь доски', f: '▼ вниз', c: '▲ по стене', b: 'жди бадью' };
 export class Guide {
   constructor(g) { this.g = g; this.on = 0; this.P = null; this.i = 0; this.x = 0; this.y = 0; this.t = 0; this.cd = 0; this.up = 0; this.mut = {}; this.qt = 0; }
   /** куда сейчас идти, в тайлах */
@@ -65,7 +66,7 @@ export class Guide {
     const S = ST.S, M = this.mut, t = this.up, ok = (k, v = 0) => !(M[k] && M[k].t > t && M[k].v >= v), T = Object.values(S.tomes).length && Object.keys(S.tomes).find(k => !S.tomes[k].l), E = Object.keys(S.elix).find(k => S.elix[k] === 0), w = S.eq[S.sl], o = S.w[w], c = ST.wcost(w);
     if (ST.canRise()?.ok && ok('rise')) return { k: 'rise', t: 'Прорыв готов', tab: 'hero' }; if (T && ok('tome')) return { k: 'tome', t: `Прочти: ${TOMES[T].n}`, tab: 'tomes', sel: { t: T } }; if (E && ok('elix')) return { k: 'elix', t: 'Выпей эликсир', tab: 'elix', sel: { e: E } };
     for (const id of S.eq) if (id && S.w[id]?.n > 0 && S.w[id].s < 5 && ok('wake' + id, S.w[id].s)) return { k: 'wake' + id, v: S.w[id].s, t: `Пробуди: ${WEAPONS[id].n}`, tab: 'blades', sel: { w: id, f: '' } };
-    if (S.tears >= 10 && ok('call', Math.floor(S.tears / 30))) return { k: 'call', v: Math.floor(S.tears / 30), t: `Зов: хватит на ${Math.floor(S.tears / 10)}`, tab: 'call' }; if (o && o.l < ST.wmax() && o.l < S.lvl && S.silver >= c.silver * 3 && S.ore >= c.ore * 3 && ok('up', o.l)) return { k: 'up', v: o.l, t: `Закали: ${WEAPONS[w].n}`, tab: 'blades', sel: { w, f: '' } };
+    if (calls() && !S.ash.q && ok('ash')) return { k: 'ash', t: 'Кузнец Гу хочет поговорить', tab: 'todo' }; if (S.tears >= 10 && ok('call', Math.floor(S.tears / 30))) return { k: 'call', v: Math.floor(S.tears / 30), t: `Зов: хватит на ${Math.floor(S.tears / 10)}`, tab: 'call' }; if (o && o.l < ST.wmax() && o.l < S.lvl && S.silver >= c.silver * 3 && S.ore >= c.ore * 3 && ok('up', o.l)) return { k: 'up', v: o.l, t: `Закали: ${WEAPONS[w].n}`, tab: 'blades', sel: { w, f: '' } };
     const D = Object.keys(S.tomes).find(k => S.tomes[k].l > 0 && S.tomes[k].l < 10 && S.pages >= ST.tcost(S.tomes[k].l)); if (D && ok('deep', S.pages >> 4)) return { k: 'deep', v: S.pages >> 4, t: 'Углуби трактат', tab: 'tomes', sel: { t: D } }; return null;
   }
   /** подсказку увидели или нажали: молчим о ней десять минут */

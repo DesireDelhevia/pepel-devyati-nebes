@@ -42,6 +42,23 @@ def _():
     im = grad([(0, '#08050a'), (.45, '#1c0a10'), (.8, '#5a1a12'), (1, '#c04a18')], W_, H_); glowb(im, 640, 300, 330, '#ff6a18', .85, sy=.8); glowb(im, 420, 310, 200, '#a02810', .5); X = np.arange(W_)
     for i in range(9): stick(im, 'sw_iron', 92 + 5 * (i % 3), 300 + i * 50, 300, 90 + (i - 4) * 1.5, '#0a0508 #1c0a0c #4a140c #c04a14 #ffb040', .72, '#ffd070')
     ground(im, '#060308 #120810 #240e12 #4a1a12 #a04818', 296, 2); glowb(im, 500, 306, 260, '#ff7a20', .35, sy=.25); put(im, 'smith', rc=('#ffd080', '#ff7030')); embers(im, 150, ['#ff8a2a', '#ffc050', '#fff0a0', '#ff5018'], 5, (260, 20, W_, 310)); return im
+def crowd(im, rows, seed=5, P='#16284c #2c5488 #5c98cc #b0dcf4 #f4feff'):
+    """те, кто был клинками: ряды бледных людей, у каждого свой огонёк"""
+    import json; J = json.load(open(WEB + 'mobs.json'))['c']; A = np.array(Image.open(WEB + 'mobs.png').convert('RGBA')); rg = np.random.RandomState(seed); C_ = pal(P); K = ['soldier', 'husk', 'collector', 'archer', 'monk', 'deserter', 'soldier', 'pirate', 'fox', 'elder', 'gu', 'ran', 'ho', 'husk']
+    for y, sc, al, x0, x1, st in rows:
+        x = x0 + rg.uniform(0, st)
+        while x < x1:
+            k = K[rg.randint(len(K))]; c = J[k + '_idle']['f']; f = c[rg.randint(len(c))]; q = A[f[1]:f[1] + f[3], f[0]:f[0] + f[2]].copy(); w, h = max(2, int(f[2] * sc)), max(2, int(f[3] * sc)); q = cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA if sc < 1 else 0); m = q[..., 3] > 110; l = q[..., :3].astype(float).mean(-1) / 255; i = np.clip((l * 1.35 * 4 + bay(h, w) * .8).astype(int), 0, 4); o = np.zeros_like(q); o[..., :3] = C_[i]; fade = np.clip((h - np.arange(h)) / (h * .55), 0, 1)[:, None]; d = al * (.35 + .65 * fade); o[..., 3] = np.where(m, np.where(d > bay(h, w) * .34, np.clip(d * 1.05, 0, 1) * 255, 0), 0).astype(np.uint8)
+            X, Y = int(x - f[4] * sc), int(y - h + rg.uniform(-2, 2)); g = o[..., 3:] / 255.; y0, y1, X0, X1 = max(0, Y), min(H_, Y + h), max(0, X), min(W_, X + w)
+            if y1 > y0 and X1 > X0: a = g[y0 - Y:y1 - Y, X0 - X:X1 - X]; im[y0:y1, X0:X1] = (im[y0:y1, X0:X1] * (1 - a) + o[y0 - Y:y1 - Y, X0 - X:X1 - X, :3] * a).astype(np.uint8)
+            if rg.rand() < .8: lx, ly = x + 9 * sc, Y + h * .42; glowb(im, lx, ly, 13 * sc + 5, '#ffb860', .55); dots(im, [(lx, ly, 2 if sc > .7 else 1)], '#fff2c0')
+            x += st * rg.uniform(.75, 1.25)
+@A_('melt')
+def _():   # Перекличка: Большая печь погасла, три тысячи человек называют себя по очереди
+    im = back_('ash', 640, '#5a7cc0', .74, dark=.62, skip=('cloud',)); glowb(im, 330, -10, 330, '#ffd9a0', .55, sy=1.25); glowb(im, 330, 150, 300, '#6090d0', .28, sy=.7); rg = np.random.RandomState(8)
+    crowd(im, ((214, .34, .46, 40, 470, 11), (232, .46, .60, 24, 470, 17), (254, .62, .74, 8, 450, 25)), 5); top = ground(im, '#07070d #14151f #282c3c #454c60 #7c8698', 292, 3, 9)
+    for x, p, a, k in ((70, 74, 97, 'sw_iron'), (188, 60, 84, 'sw_crane'), (286, 82, 92, 'hv_moon'), (650, 88, 86, 'sw_dawn'), (694, 64, 99, 'sw_iron'), (600, 54, 94, 'sp_ember')): stick(im, k, p, x, top[int(x)] + 6, a, '#0a0c16 #1c2234 #38445e #6c809c #b8d0e4', .72, '#d8ecff')
+    crowd(im, ((292, .92, .86, -4, 400, 44),), 11); put(im, 'melt', None, ppm=118, rc=('#ffe0b0', '#ff8a40'), wind=(-1.4, .3, .5)); glowb(im, FX, 300, 150, '#ff8a30', .28, sy=.22); embers(im, 60, ['#ff9a3a', '#ffc860', '#fff0b0'], 6, (430, 90, 620, 300)); embers(im, 90, ['#cfe6ff', '#ffd89a', '#9cc4ec'], 7, (0, 40, 470, 240)); return im
 @A_('rainy')
 def _():
     im = back_('bamboo', 420, '#5a78c8', .72, dark=.8); glowb(im, FX, 150, 210, '#5080c0', .45); top = ground(im, '#04060e #0a1020 #14203a #24406a #4a7ab0', 294, 3, 6, .02, ('#1c3050', '#3a6a98')); put(im, 'rainy', rc=('#c8e8ff', '#6aa8e8'), wind=(-1.2, .2, .4)); rg = np.random.RandomState(3)

@@ -4,7 +4,7 @@ A = '/home/claude/blade/web/a/'; O = '/home/claude/blade/art/out/'; W, H, Z = 33
 JS = r'''async () => {
   const G = __g.g, WD = __g.WD, H = G.hero, v = __v, gm = G.sys.game, TS = 16, VW = 2048, VH = 1024; for (let i = 0; i < 100 && !document.querySelector('#boot.rdy'); i++) await new Promise(r => setTimeout(r, 100));
   gm.loop.stop(); v.hold = 1; v.w = VW; v.h = VH; gm.scale.resize(VW, VH); G.onSize(); for (const [, o] of G.live) o.destroy(); G.live.clear(); for (const a of G.actors) a.gone(); G.actors = [];
-  const keep = ['prop', 'npc', 'water', 'fall', 'shrine', 'stone']; G.ents = G.ents.filter(e => keep.includes(e.k)); G.ents.forEach((e, i) => { e.i = i; }); G.cine = { update() { } }; G.lt.setVisible(false);
+  const keep = ['prop', 'npc', 'water', 'fall', 'shrine', 'stone', 'lava', 'lfall', 'buck', 'valve', 'shut', 'press', 'vent']; G.ents = G.ents.filter(e => keep.includes(e.k)); G.ents.forEach((e, i) => { e.i = i; }); G.cine = { update() { } }; G.lt.setVisible(false);
   const hid = () => { for (const s of [G.sky, G.old]) s?.o.forEach(q => { q.i.setVisible(false); q.b?.setVisible(false); }); for (const k of ['sp', 'gl', 'wp']) H[k]?.setVisible?.(false); };
   const c = document.createElement('canvas'); c.width = VW; c.height = VH; const x = c.getContext('2d', { willReadFrequently: true }); const MW = WD.W * 2, MH = WD.H * 2, out = new Float32Array(MW * MH * 4); let t = 1e6; const base = new Set(G.children.list);
   const reg = (tx, ty) => WD.REG[WD.regAt(tx * TS + 8, ty * TS + 8)].id; const log = [];
@@ -34,7 +34,7 @@ def shot():
 if __name__ == '__main__' and sys.argv[1:] == ['shot']: shot()
 # ── сборка: пейзажи земель, порода, пещеры ──
 REG = [('snow', 30, 560, 140), ('bamboo', 560, 1060, 176), ('tomb', 1060, 1500, 178), ('city', 1500, 1980, 179), ('canyon', 1980, 2520, 172), ('sea', 2520, 3320, 178)]
-ROCK = dict(snow=(58, 78, 122), bamboo=(34, 62, 56), tomb=(74, 44, 74), city=(76, 56, 52), canyon=(112, 48, 42), sea=(36, 62, 92), abyss=(44, 28, 84), gate=(150, 130, 180))
+ROCK = dict(snow=(58, 78, 122), bamboo=(34, 62, 56), tomb=(74, 44, 74), city=(76, 56, 52), canyon=(112, 48, 42), sea=(36, 62, 92), abyss=(44, 28, 84), gate=(150, 130, 180), ash=(84, 50, 38))
 def lay(r):
     """пейзаж земли целиком, как его видит герой: 1024×360"""
     im = np.zeros((420, 1024, 3), np.float32); rd = lambda n: cv2.imread(A + f'l_{r}_{n}.png', -1).astype(np.float32)
@@ -43,7 +43,7 @@ def lay(r):
         h, w = q.shape[:2]; y0, x0 = max(0, y), max(0, x); y1, x1 = min(420, y + h), min(1024, x + w)
         if y1 <= y0 or x1 <= x0: return
         s = q[y0 - y:y1 - y, x0 - x:x1 - x]; k = s[..., 3:] / 255 * a; im[y0:y1, x0:x1] = im[y0:y1, x0:x1] * (1 - k) + s[..., :3] * k
-    im[0] = sk[0, 0]; MX = dict(tomb=(.52, -6), bamboo=(.30, -6), snow=(.66, -6), city=(.58, 60), canyon=(.34, 10), gate=(.44, 0), sea=(.50, -6))[r]
+    im[0] = sk[0, 0]; MX = dict(tomb=(.52, -6), bamboo=(.30, -6), snow=(.66, -6), city=(.58, 60), canyon=(.34, 10), gate=(.44, 0), sea=(.50, -6), ash=(.40, 2))[r]
     put(rd('moon'), int(MX[0] * 900), MX[1] + 20); put(rd('cloud'), 0, 6)
     for n, oy in (('far', -14), ('mid', -14), ('hill', -14)):
         q = rd(n); q[:, :, 3] *= np.clip((np.arange(q.shape[0]) - 22) / 74, 0, 1)[:, None] ** 1.3; put(q, 0, oy); b = q[-2:-1, :, :3].mean(1, keepdims=True); im[oy + 360:] = b
@@ -62,10 +62,13 @@ def build():
     sky /= np.maximum(wt, 1e-3)
     # небесные врата: своё небо над могилой и городом
     L = lay('gate'); x0, x1 = 1060 * Z, 1790 * Z; n = x1 - x0; T = np.tile(L, (1, n // 1024 + 2, 1))[:, :n]; g = 84 * Z - 238 - 14; S = np.stack([T[min(max(y - g, 0), 419)] for y in range(HH)]) * .86; m = np.clip((240 - yy[:, x0:x1]) / 70, 0, 1) * np.clip((xx[:, x0:x1] - x0) / 150, 0, 1) * np.clip((x1 - xx[:, x0:x1]) / 150, 0, 1); m = (m * m * (3 - 2 * m))[..., None]; sky[:, x0:x1] = sky[:, x0:x1] * (1 - m) + S * m
+    # Пепельная гора: зал великой кузни под городом
+    L = lay('ash'); x0, x1 = 1493 * Z, 1976 * Z; n = x1 - x0; T = np.tile(L, (1, n // 1024 + 2, 1))[:, :n]
+    for y0, y1, base in ((214, 266, 264), (266, 330, 300)): g = base * Z - 238 - 14; S = np.stack([T[min(max(y - g, 0), 419)] for y in range(y0 * Z, min(HH, y1 * Z))]); sky[y0 * Z:y1 * Z, x0:x1] = S[:sky[y0 * Z:y1 * Z].shape[0]]
     # мир
     al = a[..., 3:] / 255; col = a[..., :3]; ty, tx = (yy / Z), (xx / Z); reg = np.zeros((HH, WW, 3), np.float32)
     for r, x0, x1, _ in REG: reg[:, x0 * Z if x0 > 30 else 0:x1 * Z] = ROCK[r]
-    ab = np.clip((ty - 214) / 30, 0, 1) * np.clip((tx - 1010) / 60, 0, 1) * np.clip((1550 - tx) / 60, 0, 1); reg = reg * (1 - ab[..., None]) + np.array(ROCK['abyss'], np.float32) * ab[..., None]; gm = ((ty < 112) & (tx > 1080) & (tx < 1760))[..., None]; reg = np.where(gm, np.array(ROCK['gate'], np.float32), reg); reg = cv2.GaussianBlur(reg, (0, 0), 46)
+    ab = np.clip((ty - 214) / 30, 0, 1) * np.clip((tx - 1010) / 60, 0, 1) * np.clip((1550 - tx) / 60, 0, 1); reg = reg * (1 - ab[..., None]) + np.array(ROCK['abyss'], np.float32) * ab[..., None]; am = np.clip((ty - 200) / 26, 0, 1) * np.clip((tx - 1486) / 14, 0, 1) * np.clip((2000 - tx) / 50, 0, 1); reg = reg * (1 - am[..., None]) + np.array(ROCK['ash'], np.float32) * am[..., None]; gm = ((ty < 112) & (tx > 1080) & (tx < 1760))[..., None]; reg = np.where(gm, np.array(ROCK['gate'], np.float32), reg); reg = cv2.GaussianBlur(reg, (0, 0), 46)
     lum = col.mean(2); dep = np.clip((yy - surf[None]) / 300, 0, 1); rng = np.random.default_rng(5); n1 = cv2.resize(rng.random((HH // 3 + 1, WW // 5 + 1)).astype(np.float32), (WW, HH), interpolation=0); n2 = cv2.resize(rng.random((HH // 14 + 1, WW // 40 + 1)).astype(np.float32), (WW, HH), interpolation=cv2.INTER_CUBIC); st = .5 + .5 * np.sin((yy + n2 * 26 + 6 * np.sin(xx / 47)) / 7.5)
     rock = reg * ((.62 - .34 * dep) * (.82 + .10 * n1 + .16 * n2 + .12 * (st > .72)))[..., None]
     solid = np.clip(1 - (lum - 9) / 26, 0, 1)[..., None] * (al > .9); dark = cv2.GaussianBlur(solid[..., 0] if solid.ndim == 3 else solid, (0, 0), 1.2)[..., None]   # где порода почти чёрная, рисуем слои земли

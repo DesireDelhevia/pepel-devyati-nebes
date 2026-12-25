@@ -1,5 +1,5 @@
 // Рисовальщик земли: куски 256×256 по текстурам биома, с кромками и темнотой в глубине
-import { TS, W, H, T, HL, HR, BG, SOL, SLO, BRK, ONE, WAT, AIR, SPK, regAt, REG, surf } from './world.js?v=2612251956';
+import { TS, W, H, T, HL, HR, BG, SOL, SLO, BRK, ONE, WAT, AIR, SPK, regAt, REG, surf } from './world.js?v=2612252131';
 export const CH = 256; const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
 export const tex = {};   // биом -> {fill,wall,side,top,ceil} по Uint32
 export function addBiome(id, img) {
@@ -9,7 +9,7 @@ export function addBiome(id, img) {
 // глубина от воздуха (в тайлах, 0..7) считается один раз по запросу для окна
 const dist = new Uint8Array(W * H).fill(255); const isS = t => t === SOL || t === BRK;
 export function calcDist() { dist.fill(255); const q = new Int32Array(W * H); let h = 0, n = 0; for (let i = 0; i < W * H; i++) if (!isS(T[i])) { dist[i] = 0; } for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (dist[i]) continue; for (const j of [i - 1, i + 1, i - W, i + W]) if (j >= 0 && j < W * H && dist[j] === 255) { dist[j] = 1; q[n++] = j; } } while (h < n) { const i = q[h++], d = dist[i]; if (d >= 8) continue; for (const j of [i - 1, i + 1, i - W, i + W]) if (j >= 0 && j < W * H && dist[j] === 255) { dist[j] = d + 1; q[n++] = j; } } }
-const DK = { tomb: [10, 6, 16], bamboo: [5, 10, 12], snow: [9, 14, 28], city: [12, 8, 10], canyon: [18, 6, 10], gate: [30, 24, 52], abyss: [4, 3, 10], sea: [4, 8, 18] };
+const DK = { tomb: [10, 6, 16], bamboo: [5, 10, 12], snow: [9, 14, 28], city: [12, 8, 10], canyon: [18, 6, 10], gate: [30, 24, 52], abyss: [4, 3, 10], sea: [4, 8, 18], ash: [8, 5, 7] };
 const dim = (c, k) => 0xff000000 | (c >> 16 & 255) * k << 16 | (c >> 8 & 255) * k << 8 | (c & 255) * k;
 /** back: стена пещер, front: земля. Возвращает [есть стена, есть земля] */
 export function bake(cx, cy, back, front) {

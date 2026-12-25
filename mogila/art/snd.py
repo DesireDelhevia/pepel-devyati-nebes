@@ -105,6 +105,7 @@ def track(name, bpm, root, sc, bars, seed, prog, lead=1., pluck=1., dr=None, pad
                 if c == 'x': put(drum(84, .35, .5), t0 + k * bt / 4, .26, .2, D)
                 if c == 't': put(bp(N(.05), 1500, 4500) * env(int(.05 * SR), .001, .015), t0 + k * bt / 4, .15, -.3, D)
                 if c == 'c': put(metal(3100, .4, 5), t0 + k * bt / 4, .07, .3, D)
+                if c == 'a': put(mix((metal(1320 + (k % 8) * 40, .5, 61), 0, .8), (metal(2600, .25, 63), 0, .35), (drum(120, .12, .6, 1.5), 0, .5)), t0 + k * bt / 4, .13, .25 if k % 8 else -.2, D)
                 if c == 'g': put(bell(82, 4., 1.02), t0 + k * bt / 4, .20, 0, D)
     if wind: w = lp(rg.normal(0, 1, n), 500); w = w * (1 + .7 * np.sin(2 * np.pi * np.arange(n) / SR / (T / 5))) ; L += np.column_stack([w, np.roll(w, 900)]) * wind
     y = rev(L, 3., .42) + rev(D, 1.6, .20); m = int(T * SR); y[:n - m] += 0; f = int(2. * SR); y = y[:m + f]; k = np.linspace(0, 1, f)[:, None]; head = y[:f].copy(); tail = y[m:m + f].copy(); y[:f] = head + tail; y[m:m + f] = y[:f]; y = y / np.abs(y).max() * lv; y = np.tanh(y * 1.25) / np.tanh(1.25); wv(f'/tmp/{name}.wav', y); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'/tmp/{name}.wav', '-c:a', 'libmp3lame', '-b:a', '96k', f'{OUT}/{name}.mp3'], check=True); return round(T, 4)
@@ -118,11 +119,14 @@ def music():
     J['gate'] = track('gate', 72, 57, 'yo', 16, 63, [0, 2, 3, 1], lead=1.1, pluck=.9, arp=True, padc=1100, bellz=.7, dr=['g...............', '................', 'X...............', '........x.......'])
     J['abyss'] = track('abyss', 54, 43, 'insen', 13, 71, [0, 1, 0, 3], lead=.55, pluck=.7, dens=.3, padc=380, wind=.08, bellz=.45, dr=['X...............', '........X.......', '................', 'g...............'])
     J['boss'] = track('boss', 148, 45, 'hira', 32, 85, [0, 0, 3, 3, 4, 4, 0, 1], lead=1.1, pluck=1.1, arp=True, padc=900, bass=1.3, dr=['X.x.X.x.X.xxX.x.', 'X.x.X.xxX.x.XxXc'], lv=.95)
-    sea(J); song(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
+    sea(J); ash(J); song(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
 def sea(J):
     """Драконье море: прибой, вёсла, далёкий колокол; Старый Дракон: барабаны бури и низкие трубы"""
     J['sea'] = track('sea', 70, 48, 'kumoi', 16, 97, [0, 3, 1, 4, 0, 2, 3, 1], lead=1.05, pluck=.85, dens=.40, padc=640, wind=.13, bellz=.5, dr=['X.........x.....', '....t...........', 'X.........x...x.', '....t.......g...'])
     J['lung'] = track('lung', 138, 43, 'hira', 32, 103, [0, 0, 1, 1, 3, 3, 4, 2], lead=1.25, pluck=1.0, arp=True, padc=1250, bass=1.6, wind=.03, bellz=.18, dr=['X..xX..xX.X.XxXx', 'X..xX.xxX.X.XXXc', 'X..xX..xX.xxX.Xx', 'XxXxX.xxX.XxXXXc'], lv=.96)
+def ash(J):
+    """Пепельная гора: молоты по наковальне, глухой барабан печи, низкие мехи"""
+    J['ash'] = track('ash', 82, 41, 'hira', 16, 121, [0, 0, 3, 1, 0, 4, 3, 1], lead=.75, pluck=.75, dens=.34, padc=520, wind=.07, bellz=.22, bass=1.35, dr=['X...a.....x.a...', 'X...a...x...a.a.', 'X...a.....x.a...', 'X..xa...X...a...'], lv=.92)
 def song(J):
     """слепая Хэ играет на цитре: одна мелодия, щипки с подтяжкой, переборы, без барабанов"""
     bt = 60 / 58; T = bt * 4 * 8; n = int((T + 3) * SR); L = np.zeros((n, 2))
@@ -144,5 +148,6 @@ if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'he': J = json.load(open(f'{OUT}/music.json')); song(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
     if len(sys.argv) < 2 or sys.argv[1] == 's': sfxs()
     if len(sys.argv) < 2 or sys.argv[1] == 'm': music()
+    if len(sys.argv) > 1 and sys.argv[1] == 'ash': J = json.load(open(f'{OUT}/music.json')); ash(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
     if len(sys.argv) > 1 and sys.argv[1] == 'sea': J = json.load(open(f'{OUT}/music.json')); sea(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
     os.system(f'du -ch {OUT}/* | tail -12')
