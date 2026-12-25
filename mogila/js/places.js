@@ -1,5 +1,5 @@
 // Что где стоит: пять земель, небо и бездна
-import { NY, TS, W, H, T, BG, HL, HR, SOL, AIR, ONE, SLO, WAT, BRK, ROOF, surf, ents, places, secrets, lib, setBuild, set, get, gy } from './world.js?v=12251011';
+import { NY, TS, W, H, T, BG, HL, HR, SOL, AIR, ONE, SLO, WAT, BRK, ROOF, surf, ents, places, secrets, lib, setBuild, set, get, gy } from './world.js?v=12251012';
 const { R, RI, pick, ent, fillSurface, gt, carve, room, plat, tunnel, secret, spawn, prop, flat, I } = lib;
 const note = (x, t) => ent('note', x * TS, gy(x), { t });
 const grave = (id, x) => { flat(x - 3, x + 3); ent('past', x * TS, gy(x), { id }); };
