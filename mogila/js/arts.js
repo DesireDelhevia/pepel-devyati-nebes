@@ -1,5 +1,5 @@
 // Приёмы: общие для клинков и трактатов. c — поза, at — кадр срабатывания
-import { Shot } from './actors.js?v=12251630'; import { floorAt } from './world.js?v=12251630'; import { sfx } from './audio.js?v=12251630';
+import { Shot } from './actors.js?v=2612251654'; import { floorAt } from './world.js?v=2612251654'; import { sfx } from './audio.js?v=2612251654';
 const el = h => h.art?.el || h.W.el, COLR = { steel: 0xa8c8f0, blood: 0xff4040, flame: 0xff9030, ice: 0x80d8ff, dark: 0xb070ff, gold: 0xffd050, jade: 0x60f0a0 };
 const later = (g, t, f) => { g.time.delayedCall(t * 1000, f); }; const gr = (x, y) => floorAt(x, y - 120, y + 160, y - 120, false) ?? y;
 const shot = (g, h, o) => new Shot(g, { x: h.x + h.dir * 30, y: h.y - 46, vx: h.dir * 420, vy: 0, own: 'h', at: 'fx_' + el(h), col: COLR[el(h)], life: 1.1, ...o });

@@ -108,15 +108,6 @@ begin
 exception when unique_violation then return '{"e":"name"}';
 end $$;
 
--- удалить аккаунт вместе с путём и отчётами
-create or replace function public.mg_del(p_name text, p_key text) returns jsonb
-language plpgsql security definer set search_path = '' as $$
-declare r mogila.players;
-begin
-  r := mogila.who(p_name, p_key); if r.id is null then return jsonb_build_object('e', r.name); end if;
-  delete from mogila.reports where nn = r.nn; delete from mogila.players where id = r.id; return '{"ok":1}';
-end $$;
-
 -- доска сторожей
 create or replace function public.mg_who() returns jsonb
 language sql stable security definer set search_path = '' as $$
@@ -132,12 +123,11 @@ begin
   if not exists (select 1 from mogila.reports where id = p_id) and (select count(*) from mogila.reports where made > now() - interval '1 hour') >= 600 then return '{"e":"busy"}'; end if;
   insert into mogila.reports (id, nn, r) values (p_id, left(mogila.norm(coalesce(p_name, '')), 40), p_r)
     on conflict (id) do update set r = excluded.r, nn = excluded.nn, seen = now();
-  if random() < .02 then delete from mogila.reports where seen < now() - interval '45 days'; end if;
   return '{"ok":1}';
 end $$;
 
 revoke all on all functions in schema mogila from public, anon, authenticated;
 revoke all on function public.mg_new(text, text, text, text, jsonb), public.mg_in(text, text, int), public.mg_put(text, text, int, text, text, jsonb),
-  public.mg_name(text, text, text, text), public.mg_del(text, text), public.mg_who(), public.mg_rep(text, text, jsonb) from public;
+  public.mg_name(text, text, text, text), public.mg_who(), public.mg_rep(text, text, jsonb) from public;
 grant execute on function public.mg_new(text, text, text, text, jsonb), public.mg_in(text, text, int), public.mg_put(text, text, int, text, text, jsonb),
-  public.mg_name(text, text, text, text), public.mg_del(text, text), public.mg_who(), public.mg_rep(text, text, jsonb) to anon, authenticated;
+  public.mg_name(text, text, text, text), public.mg_who(), public.mg_rep(text, text, jsonb) to anon, authenticated;

@@ -1,10 +1,10 @@
 // Окна аккаунта: завести имя, войти, выбрать путь, сообщить об ошибке. Стоят прямо, а не повёрнуто: печатать удобнее
-import * as C from './cloud.js?v=12251630'; import * as ST from './state.js?v=12251630'; import * as T from './trace.js?v=12251630'; import { view, layout } from './main.js?v=12251630'; import { REALM } from './data.js?v=12251630'; import { sfx } from './audio.js?v=12251630';
+import * as C from './cloud.js?v=2612251654'; import * as ST from './state.js?v=2612251654'; import * as T from './trace.js?v=2612251654'; import { view, layout } from './main.js?v=2612251654'; import { REALM } from './data.js?v=2612251654'; import { sfx } from './audio.js?v=2612251654';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), LINK = 'https://desiredelhevia.github.io/pepel-devyati-nebes/mogila/', SKIP = 'mogila-noacc';
 let e = null, ui = null, back = null;
 const ago = t => { const m = Math.max(0, (Date.now() - t) / 6e4); return m < 2 ? 'только что' : m < 60 ? Math.round(m) + ' мин назад' : m < 1440 ? Math.round(m / 60) + ' ч назад' : m < 2880 ? 'вчера' : Math.round(m / 1440) + ' дн. назад'; };
 const dur = m => m < 60 ? Math.round(m) + ' мин' : Math.floor(m / 60) + ' ч ' + Math.round(m % 60) + ' мин';
-const SAY = { net: 'Нет связи. Проверь интернет и попробуй ещё раз.', busy: 'Хранилище занято. Попробуй через минуту.', name: 'Это имя уже занято. Возьми другое или войди, если оно твоё.', no: 'Нет такого имени с таким паролем. Проверь раскладку и большие буквы.', wait: 'Слишком много попыток. Подожди десять минут.', bad: 'Не получилось. Имя от 2 до 20 букв, без знаков < > & \" \\ /' };
+const SAY = { net: 'Нет связи. Проверь интернет и попробуй ещё раз.', busy: 'Хранилище занято. Попробуй через минуту.', name: 'Этот логин уже занят. Возьми другой или войди, если он твой.', no: 'Нет такого логина с таким паролем. Проверь раскладку и большие буквы.', wait: 'Слишком много попыток. Подожди десять минут.', bad: 'Не получилось. Логин от 2 до 20 букв, без знаков < > & \" \\ /' };
 const word = x => SAY[x?.k] || 'Не получилось. Попробуй ещё раз.';
 /** окно поверх всего; клавиши из него до игры не доходят */
 function win(h, on = {}) {
@@ -15,20 +15,20 @@ export function shut() { if (!e) return; const q = e; e = null; document.activeE
 const fail = t => { const p = e?.querySelector('.a-er'); if (p) { p.textContent = t; p.classList.remove('a-sh'); void p.offsetWidth; p.classList.add('a-sh'); } };
 /** пока считает и ждёт сеть, кнопка занята */
 async function hold(b, t, f) { const w = b.textContent; b.disabled = true; b.textContent = t; try { return await f(); } finally { b.disabled = false; b.textContent = w; } }
-const pair = (n, neu) => `<div class="a-rw"><label>Имя<input name="username" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="20" value="${esc(n)}" required></label><label>Пароль<span class="a-pw"><input name="password" type="password" autocomplete="${neu ? 'new' : 'current'}-password" maxlength="64" required><button type="button" data-q="eye">показать</button></span></label>`;
+const pair = (n, neu) => `<div class="a-rw"><label>Логин<input name="username" autocomplete="username" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="20" value="${esc(n)}" required></label><label>Пароль<span class="a-pw"><input name="password" type="password" autocomplete="${neu ? 'new' : 'current'}-password" maxlength="64" required><button type="button" data-q="eye">показать</button></span></label>`;
 const eye = b => { const i = e.querySelector('[name=password]'), s = i.type === 'password'; i.type = s ? 'text' : 'password'; b.textContent = s ? 'скрыть' : 'показать'; };
-const RULE = 'Имя видят другие игроки, настоящее писать не нужно. Пароль придумай новый, не от почты. Автору приходит отчёт об игре: имя, модель телефона, где был и какие ошибки случились. Выключить его можно в сумке, «Ещё».';
-const read = f => { const n = f.username.value.trim(), p = f.password.value; if (n.length < 2) { fail('Имя короткое. Нужно хотя бы две буквы.'); return null; } if (p.length < 6) { fail('Пароль короткий. Нужно хотя бы шесть знаков.'); return null; } return [n, p]; };
+const RULE = 'Логин видят другие игроки, настоящее имя писать не нужно. Пароль придумай новый, не от почты. Автору приходит отчёт об игре: логин, модель телефона, где был и какие ошибки случились. Выключить его можно в сумке, «Ещё».';
+const read = f => { const n = f.username.value.trim(), p = f.password.value; if (n.length < 2) { fail('Логин короткий. Нужно хотя бы две буквы.'); return null; } if (p.length < 6) { fail('Пароль короткий. Нужно хотя бы шесть знаков.'); return null; } return [n, p]; };
 
 /** завести имя. first: новый игрок, ещё до пролога */
 function make(first, n = '') {
-  win(`<form><h2>${first ? 'Как тебя звать, сторож?' : 'Заведи имя, сторож'}</h2><p>${first ? 'По имени и паролю твой путь откроется на любом телефоне.' : 'Путь будет храниться в облаке: не потеряется и откроется на любом телефоне.'}</p>${pair(n, 1)}<button class="b r">${first ? 'Начать путь' : 'Сохранить путь'}</button></div><p class="a-er"></p><div class="bs"><button type="button" class="b" data-q="in">У меня уже есть имя</button><button type="button" class="b dim" data-q="no">${first ? 'Играть без имени' : 'Не сейчас'}</button></div><small>${RULE}</small></form>`, {
+  win(`<form><h2>${first ? 'Как тебя звать, сторож?' : 'Регистрация'}</h2><p>Придумай логин и пароль. Почта не нужна. ${first ? 'Путь сохранится и откроется на любом телефоне.' : 'Твой путь уйдёт в облако и откроется на любом телефоне.'}</p>${pair(n, 1)}<button class="b r">Зарегистрироваться</button></div><p class="a-er"></p><div class="bs"><button type="button" class="b" data-q="in">Уже есть логин? Войти</button><button type="button" class="b dim" data-q="no">${first ? 'Играть без регистрации' : 'Не сейчас'}</button></div><small>${RULE}</small></form>`, {
     eye, in: () => enter(first, e.querySelector('[name=username]').value), no: () => { try { localStorage.setItem(SKIP, '1'); } catch { } shut(); },
-    go: f => { const v = read(f); if (v) hold(f.querySelector('.b.r'), 'Записываю…', async () => { try { await C.create(...v); T.ev('аккаунт', 'завёл'); try { localStorage.removeItem(SKIP); } catch { } sfx('quest'); shut(); ui.dirty = 1; ui.toast(`Имя записано: ${esc(C.acc.n)}. Путь сохраняется сам`); } catch (x) { if (x.k === 'mine') return join(first, v); fail(word(x)); } }); }
+    go: f => { const v = read(f); if (v) hold(f.querySelector('.b.r'), 'Записываю…', async () => { try { await C.create(...v); T.ev('аккаунт', 'завёл'); try { localStorage.removeItem(SKIP); } catch { } sfx('quest'); shut(); ui.dirty = 1; ui.toast(`Готово, ${esc(C.acc.n)}. Путь теперь сохраняется в облако сам`); } catch (x) { if (x.k === 'mine') return join(first, v); fail(word(x)); } }); }
   });
 }
 function enter(first, n = '') {
-  win(`<form><h2>С возвращением</h2><p>Имя и пароль с прошлого телефона.</p>${pair(n)}<button class="b r">Войти</button></div><p class="a-er"></p><div class="bs"><button type="button" class="b" data-q="new">Завести новое имя</button><button type="button" class="b dim" data-q="no">${first ? 'Играть без имени' : 'Назад'}</button></div><small>Забыл пароль? Напиши тому, кто дал ссылку: он попросит сбросить.</small></form>`, {
+  win(`<form><h2>Вход</h2><p>Логин и пароль, которые ты придумал при регистрации.</p>${pair(n)}<button class="b r">Войти</button></div><p class="a-er"></p><div class="bs"><button type="button" class="b" data-q="new">Регистрация</button><button type="button" class="b dim" data-q="no">${first ? 'Играть без регистрации' : 'Назад'}</button></div><small>Забыл пароль? Напиши тому, кто дал ссылку: он попросит сбросить.</small></form>`, {
     eye, new: () => make(first, e.querySelector('[name=username]').value), no: () => { try { localStorage.setItem(SKIP, '1'); } catch { } shut(); }, go: f => { const v = read(f); if (v) hold(f.querySelector('.b.r'), 'Ищу…', () => join(first, v)); }
   });
 }
@@ -45,7 +45,7 @@ function two(R, f) {
 /** разошлись во время игры или на старте */
 C.on.two = R => { if (e || !ui) return; const p = ui.paused; ui.pause(1); two(R, async cloud => { if (cloud) { if (C.take(R)) return go(); fail('Путь из облака не открылся.'); return; } if (await C.mine(R)) { back = () => { if (!p) ui.pause(0); }; shut(); } else fail(word({ k: C.st.e })); }); };
 
-C.on.no = () => ui?.toast('Имя или пароль сменили с другого телефона. Войди заново: сумка, «Ещё»');
+C.on.no = () => ui?.toast('Логин или пароль сменили с другого телефона. Войди заново: сумка, «Ещё»');
 
 // ── начало игры ──
 export function setup(u) { ui = u; }
@@ -54,10 +54,10 @@ export function ask(first, then) { let no = 0; try { no = localStorage.getItem(S
 /** открыть из заставки или из «Ещё» */
 export function show(k) { const p = ui.paused; if (!p) ui.pause(1); back = () => { if (!p) ui.pause(0); if (ui.menu.on && ui.menu.tab === 'opts') ui.menu.draw(1); boot(); }; if (k === 'in') enter(0); else if (k === 'bug') bug(); else if (k === 'ren') ren(); else make(0); }
 /** строка под «Начать»: кто играет */
-export function boot() { const b = document.querySelector('#boot .who'); if (!b) return; b.hidden = !C.able; b.textContent = C.acc ? `${C.acc.n}: путь в облаке` : 'Войти или завести имя'; b.disabled = !!C.acc; }
+export function boot() { const b = document.querySelector('#boot .who'); if (!b) return; b.hidden = !C.able; b.textContent = C.acc ? `${C.acc.n}: путь в облаке` : 'Вход и регистрация'; b.disabled = !!C.acc; }
 
 // ── имя, ошибка, сбой ──
-function ren() { win(`<form><h2>Новое имя или пароль</h2><p>Путь останется тем же. На других телефонах нужно будет войти заново.</p>${pair(C.acc.n, 1)}<button class="b r">Сменить</button></div><p class="a-er"></p><div class="bs"><button type="button" class="b dim" data-q="no">Назад</button></div></form>`, { eye, no: shut, go: f => { const v = read(f); if (v) hold(f.querySelector('.b.r'), 'Меняю…', async () => { try { await C.rename(...v); shut(); ui.dirty = 1; ui.toast('Готово. Запомни новые имя и пароль'); } catch (x) { fail(word(x)); } }); } }); }
+function ren() { win(`<form><h2>Новый логин или пароль</h2><p>Путь останется тем же. На других телефонах нужно будет войти заново.</p>${pair(C.acc.n, 1)}<button class="b r">Сменить</button></div><p class="a-er"></p><div class="bs"><button type="button" class="b dim" data-q="no">Назад</button></div></form>`, { eye, no: shut, go: f => { const v = read(f); if (v) hold(f.querySelector('.b.r'), 'Меняю…', async () => { try { await C.rename(...v); shut(); ui.dirty = 1; ui.toast('Готово. Запомни новые логин и пароль'); } catch (x) { fail(word(x)); } }); } }); }
 function bug() { win(`<form><h2>Что случилось?</h2><p>Напиши как есть. Место, телефон и что было перед этим, приложится само.</p><textarea name="m" maxlength="600" placeholder="Например: застрял под мостом, пропал звук, не нажимается рывок"></textarea><p class="a-er"></p><div class="bs"><button class="b r">Отправить</button><button type="button" class="b dim" data-q="no">Назад</button></div></form>`, { no: shut, go: f => { const t = f.m.value.trim(); if (t.length < 3) return fail('Напиши хотя бы пару слов.'); hold(f.querySelector('.b.r'), 'Отправляю…', async () => { const ok = await T.say(t); shut(); ui.toast(ok ? 'Отправлено. Спасибо, посмотрю' : 'Связи нет. Отправлю, когда появится'); }); } }); }
 /** кадры валятся подряд: путь сохранён, предложить перезапуск */
 export function fell() { win(`<h2>Игра споткнулась</h2><p>Путь сохранён, отчёт об ошибке отправлен. Перезапусти, и продолжишь с того же места.</p><div class="bs"><button class="b r" data-q="r">Перезапустить</button></div>`, { r: () => location.reload() }); }
@@ -67,7 +67,7 @@ const btn = (a, t, c = '') => `<button class="b ${c}" data-a="${a}">${t}</button
 const state = () => C.st.e === 'net' || C.st.e === 'busy' ? 'нет связи, сохраню позже' : C.st.e === 'no' ? 'пароль сменили, войди заново' : C.st.e === 'two' ? 'с другого телефона ушли дальше' : C.st.t ? 'сохранён в облаке ' + ago(C.st.t) : 'ещё не в облаке';
 export function block() {
   const o = ST.S.opt, inv = `${btn('acc:inv', 'Позвать друга', 'r')}`; if (!C.able) return `<div class="ak"><div class="bs">${inv}</div></div>`; const a = C.acc;
-  return `<div class="ak"><h2>${a ? esc(a.n) : 'Аккаунт'}</h2><p class="dm">${a ? `Путь ${state()}. Имя и пароль откроют его на любом телефоне.` : 'Заведи имя, и путь не потеряется: откроется на любом телефоне.'}</p><div class="bs">${a ? C.st.e === 'no' ? btn('acc:again', 'Войти заново', 'g') : btn('acc:save', 'Сохранить сейчас') + btn('acc:ren', 'Имя и пароль') + btn('acc:out', outs ? 'Точно выйти?' : 'Выйти') : btn('acc:new', 'Завести имя', 'g') + btn('acc:in', 'Войти')}${inv}</div><h3>Сторожа</h3><div class="pls"><span class="dm">Смотрю, кто играет…</span></div><div class="bs">${btn('acc:bug', 'Сообщить об ошибке')}${btn('tog:rep', `Отчёты автору: ${o.rep !== 0 ? 'да' : 'нет'}`)}</div></div>`;
+  return `<div class="ak"><h2>${a ? esc(a.n) : 'Аккаунт'}</h2><p class="dm">${a ? `Путь ${state()}. Логин и пароль откроют его на любом телефоне.` : 'Придумай логин и пароль, почта не нужна. Путь не потеряется и откроется на любом телефоне.'}</p><div class="bs">${a ? C.st.e === 'no' ? btn('acc:again', 'Войти заново', 'g') : btn('acc:save', 'Сохранить сейчас') + btn('acc:ren', 'Сменить логин или пароль') + btn('acc:out', outs ? 'Точно выйти?' : 'Выйти') : btn('acc:new', 'Регистрация', 'g') + btn('acc:in', 'Войти')}${inv}</div><h3>Сторожа</h3><div class="pls"><span class="dm">Смотрю, кто играет…</span></div><div class="bs">${btn('acc:bug', 'Сообщить об ошибке')}${btn('tog:rep', `Отчёты автору: ${o.rep !== 0 ? 'да' : 'нет'}`)}</div></div>`;
 }
 let outs = 0;
 /** нажатие в разделе */
