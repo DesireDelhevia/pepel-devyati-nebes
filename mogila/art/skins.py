@@ -119,15 +119,21 @@ INKR = np.array([hexc(c) for c in '#08080c #23232b #56565e #a19d98 #dcd7cc #fbf7
 def inky(im):
     """тушь на бумаге: всё серое, красной остаётся только печать"""
     o = im.copy(); c = im[..., :3].astype(float); l = (c @ [.30, .56, .14]) / 255; r, g, b = c[..., 0], c[..., 1], c[..., 2]; red = (r > 1.8 * g) & (r > 1.7 * b) & (r > 90); h, w = l.shape; i = np.clip(np.round(np.clip(l * 1.12, 0, 1) * 5 + (bay(h, w) - .5) * .35), 0, 5).astype(int); o[..., :3] = INKR[i]; o[red, :3] = np.clip(c[red] * 1.05, 0, 255); return o
+def tidy(im, k=64):
+    """убрать обрывки лент, что оторвались от тела"""
+    n, lb, st, _c = cv2.connectedComponentsWithStats((im[..., 3] > 0).astype(np.uint8), connectivity=8); o = im
+    for q in range(1, n):
+        if st[q, 4] < k: o = o.copy() if o is im else o; o[lb == q] = 0
+    return o
 POST = dict(ink=inky)
 def sbuild(n):
-    import mkhero; rec, H_, look = SK[n]; mkhero.build(Char(rec, H_, look), 'k_' + n, post=POST.get(n)); return n
-if __name__ == '__main__':
+    import mkhero, skins2; rec, H_, look = SK[n]; f = POST.get(n); mkhero.build(Char(rec, H_, look), 'k_' + n, post=(lambda i: tidy(f(i))) if f else tidy); return n
+def main():
     a = sys.argv[1] if len(sys.argv) > 1 else 'build'
     if a == 'look':
         import mkhero; sel = sys.argv[2].split(',') if len(sys.argv) > 2 and sys.argv[2] != '-' else list(SK); cl = sys.argv[3].split(',') if len(sys.argv) > 3 else ['sw_idle', 'run', 'sw_a3']; z = int(sys.argv[4]) if len(sys.argv) > 4 else 2; L = []
         for n in sel:
-            rec, H_, look = SK[n]; A = mkhero.frames(Char(rec, H_, look), only=cl, post=POST.get(n)); L += [A[c]['f'][min(3, len(A[c]['f']) - 1)] for c in cl if c in A]
+            rec, H_, look = SK[n]; A = mkhero.frames(Char(rec, H_, look), only=cl, post=lambda i, f=POST.get(n): tidy(f(i) if f else i)); L += [A[c]['f'][min(3, len(A[c]['f']) - 1)] for c in cl if c in A]
         print(sheet(L, len(cl) * (4 if len(sel) > 3 else 1), z))
     elif a == 'face':
         sel = list(SK); from mobs import LK as L2; import dragon; r = Rel(); dragon.head(r, dragon.PAL['lord'], .22); r.L = r.L[:-1]; E = {k: dict(f=[bust(*L2[k][:3], ppm=196 * 1.84 / L2[k][1])], anchor=(0, 0)) for k in ('yue', 'ho', 'lin')}; E['lung'] = dict(f=[r.draw(104, 104, 62, (42, 56), 0, 4)], anchor=(0, 0)); atlas('fskin', {**{k: dict(f=[(POST.get(k) or (lambda i: i))(bust(*SK[k], ppm=196 * 1.84 / SK[k][1] * .92))], anchor=(0, 0)) for k in sel}, **E}, (0, 0), 512); print(sheet([E[k]['f'][0] for k in E], 4, 3))
@@ -135,3 +141,5 @@ if __name__ == '__main__':
         from multiprocessing import Pool; sel = sys.argv[2].split(',') if len(sys.argv) > 2 else list(SK)
         with Pool(2) as p:
             for n in p.imap_unordered(sbuild, sel): print('готов', n, flush=True)
+if __name__ == '__main__':
+    import skins, skins2; skins.main()

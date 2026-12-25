@@ -1,5 +1,5 @@
 // Что где стоит: пять земель, небо и бездна
-import { NY, TS, W, H, T, BG, HL, HR, SOL, AIR, ONE, SLO, WAT, BRK, ROOF, surf, ents, places, secrets, lib, setBuild, set, get, gy } from './world.js?v=2612251654';
+import { NY, TS, W, H, T, BG, HL, HR, SOL, AIR, ONE, SLO, WAT, BRK, ROOF, surf, ents, places, secrets, lib, setBuild, set, get, gy } from './world.js?v=2612251807';
 const { R, RI, pick, ent, fillSurface, gt, carve, room, plat, tunnel, secret, spawn, prop, flat, I } = lib;
 const note = (x, t) => ent('note', x * TS, gy(x), { t });
 const grave = (id, x) => { flat(x - 3, x + 3); ent('past', x * TS, gy(x), { id }); };
@@ -105,5 +105,17 @@ setBuild(() => {
   prop('dummy', 1164.4); prop('rolls', 1178.8); npc('yue', 1168.6); if (NY()) { prop('nytree', 1147, { z: -1 }); ent('gift', 1149.6 * TS, gy(1149.6), {}); prop('snowm', 1101.5); prop('garl', 1110, { z: -1 }); prop('garl', 1159, { z: -1 }); }
   const ff = (id, x, y) => ent('foxf', x * TS, (y ?? gt(x)) * TS, { id }); ff('step', 1259.5, 145); ff('roof', 1137, Math.round(gt(1137) - 13.6)); ff('gorge', 815, gt(810)); ff('poet', 566); ff('monk', 246, gt(246) - 28); ff('canal', 1737.5, gt(1737)); ff('red', 2055, gt(2060)); ff('isle', 1612, 78); ff('abyss', 1466, 257);
   // вода и дома, потом мелочи на полу
-  for (const f of late) f(); for (const e of ents) if (e.k === 'chest' && e.y > 238 * TS) { const tx = Math.floor(e.x / TS); let ty = Math.floor(e.y / TS) - 7; for (let i = 0; i < 16; i++) if (get(tx, ty) === AIR && get(tx, ty + 1) === SOL) break; else ty++; e.y = (ty + 1) * TS; } for (const e of ents) if (e.k === 'deco') { e.k = 'prop'; const tx = Math.floor(e.x / TS); let ty = Math.floor(e.y / TS) - 6; for (let i = 0; i < 16; i++) if (get(tx, ty) === AIR && get(tx, ty + 1) === SOL) break; else ty++; e.y = (ty + 1) * TS; if (get(tx, ty + 1) !== SOL) e.k = 'none'; }
+  for (const f of late) f();
+  // ══ ВЕЩИ ДЕВЯТЕРЫХ, МЕЛОЧИ И ЗАГАДКИ (js/nine.js) ══ y: откуда искать пол вниз, без y лежит на земле
+  { const hard = t => t === SOL || t === ONE || t === ROOF || t === BRK, fi = (id, x, y) => { if (y === undefined) return ent('find', x * TS, gy(x), { id }); const X = Math.floor(x); let j = Math.round(y) - 3; while (j < H - 2 && hard(get(X, j))) j++; while (j < H - 2 && !hard(get(X, j + 1))) j++; ent('find', x * TS, (j + 1) * TS, { id }); }, rid = (id, x, y, o = {}) => ent('rid', x * TS, y === undefined ? gy(x) : y * TS, { id, ...o });
+    fi('hammer', 1484); fi('tongs', 1228, hy); fi('apron', 1410, gt(1398) + 8); fi('pay', 1104, gt(1104) - 8); fi('bootl', 1079); fi('duck', 1207.5); fi('spoon', 1187.5, hy + 14);
+    fi('comb', 903.5, gt(885) - 5); fi('shoe', 955.5, gt(962) + 6); fi('letter', 901.5); fi('bowlr', 836); fi('feather', 785.5, gt(766) - 10); fi('glove', 773, gt(766) + 8); fi('whistle', 579); fi('bamsw', 699, gt(690) + 8); fi('verse', 570); fi('sling', 753); fi('catbell', 1046);
+    fi('bead', 503, gt(514) + 12); fi('bowlm', 422, gt(436) + 2); fi('flute0', 285, gt(272) + 34); fi('slate', 209, gt(208) + 8); fi('mitten', 464); fi('icicle', 264.5, gt(264) - 22);
+    fi('mask0', 1884, gt(1870) + 8); fi('paint', 1977); fi('ticket', 1671, gt(1672) - 15); fi('mirror', 1690, gt(1620) + 9); fi('lantf', 1606); fi('fcoin', 1561); fi('debt', 1516); fi('pick', 1675.5, gt(1620) + 25);
+    fi('tally', 2146, gt(2120) + 10); fi('clayh', 2401.5, gt(2395) + 6); fi('drumst', 2216); fi('bootg', 2327.5); fi('shoeh', 2290); fi('homel', 2478); fi('flask3', 2036);
+    fi('vial0', 2722, gt(2712) + 8); fi('mortar', 3012, 202); fi('skinz', 2960, 200); fi('recipe', 2906, gt(2912) - 11); fi('bottle', 2641); fi('shellv', 2846); fi('dolld', 2616, gt(2619) - 12);
+    fi('inkst', 1300, 252); fi('hbrush', 1172, 282); fi('page9', 1292, 309); fi('wrongs', 1107, 274); fi('shroom', 1441, 249); fi('geye', 1132, 306);
+    fi('woodsw', 1323, 91); fi('hpin', 1423, 79); fi('lamp0', 1514, 75); fi('melted', 1683, 71); fi('kite', 1400, 89); fi('jar', 1605, 77);
+    rid('smith', 1122.4); rid('rainy', 641); rid('crane', 770.2, gt(766) - 13); for (const x of [300, 276, 252, 228, 204, 186]) rid('mute', x); [2084, 2108, 2132, 2156, 2180].forEach((x, j) => rid('clay', x, undefined, { j })); [1878, 1882.5, 1887, 1891.5, 1896].forEach((x, j) => rid('faces', x, undefined, { j })); { const y = Math.round(gt(2590) - 5); rid('venom', 2590, y, { j: -1 }); [[2585.3, 4], [2586.9, 2], [2588.5, 5], [2591.5, 0], [2593.1, 3], [2594.7, 1]].forEach(([x, j]) => rid('venom', x, y, { j })); } rid('scribe', 1129); rid('scribe', 278); rid('tenth', 1238.5, hy + 1); }
+  for (const e of ents) if (e.k === 'chest' && e.y > 238 * TS) { const tx = Math.floor(e.x / TS); let ty = Math.floor(e.y / TS) - 7; for (let i = 0; i < 16; i++) if (get(tx, ty) === AIR && get(tx, ty + 1) === SOL) break; else ty++; e.y = (ty + 1) * TS; } for (const e of ents) if (e.k === 'deco') { e.k = 'prop'; const tx = Math.floor(e.x / TS); let ty = Math.floor(e.y / TS) - 6; for (let i = 0; i < 16; i++) if (get(tx, ty) === AIR && get(tx, ty + 1) === SOL) break; else ty++; e.y = (ty + 1) * TS; if (get(tx, ty + 1) !== SOL) e.k = 'none'; }
 });

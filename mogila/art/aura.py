@@ -99,6 +99,22 @@ put('str', [star(r) for r in (3, 7, 12, 16, 12, 7, 3)], 50)
 # огненное колесо под ногами, для полёта на клинке
 def disc_(i, F=6, w=92, h=22): y, x = np.mgrid[0:h, 0:w].astype(float); x -= w / 2 - .5; y -= h / 2 - .5; r = np.hypot(x / 42, y / 8.5); a = np.arctan2(y / 8.5, x / 42) / (2 * math.pi) + i / F / 6; n = np.sin(a * 6 * 2 * math.pi + r * 7); return gray(np.where((r < 1) & (r > .42), np.clip(.35 + .5 * (r - .4) + .35 * n, 0, 1), 0), .7)
 put('dsk', [disc_(i) for i in range(6)], 60, (46, 11), 1)
+# ── облики девяти: знаки, бабочки, круги дождя и звука, паучки, чаши, лица ──
+def glyph7(sd): rg = np.random.RandomState(sd); b = np.zeros((9, 9), np.float32); [b.__setitem__((slice(y, y + 1), slice(1, 8)), 1) for y in rg.choice([1, 3, 4, 6, 7], 2, False)]; [b.__setitem__((slice(1, 8), slice(x, x + 1)), 1) for x in rg.choice([2, 4, 6], 1 + sd % 2, False)]; b[rg.randint(1, 8), rg.randint(1, 8)] = 1; return gray(b, 0)
+put('gly', [glyph7(i) for i in (2, 5, 9, 12, 17, 23)], 200)
+def butter(i):
+    w = [5.2, 4.2, 2.2, 1.0, 2.2, 4.2][i]; y, x = np.mgrid[0:11, 0:13].astype(float); x -= 6; y -= 5; X = np.abs(x) / w; v = np.where((np.hypot((X - .55) / .5, (y + 1.6) / 2.6) < 1) | (np.hypot((X - .45) / .36, (y - 1.8) / 1.9) < 1), np.where(X > .82, .45, .85), 0); v = np.where((np.abs(x) < .6) & (np.abs(y) < 3), .25, v); return gray(v, .1)
+put('btf', [butter(i) for i in range(6)], 60, None, 1)
+def ripp(t, w=40, h=12, k=1.): y, x = np.mgrid[0:h, 0:w].astype(float); x -= w / 2 - .5; y -= h / 2 - .5; r = np.hypot(x / (w * .46), y / (h * .42)); R0 = .18 + .80 * t; return gray(np.where(np.abs(r - R0) < .11 * (1 - t * .5), (1 - t * .75) * k, np.where((t > .3) & (np.abs(r - R0 * .5) < .09), .45 * (1 - t), 0)), .5)
+put('rip', [ripp(i / 7) for i in range(8)], 60)
+def sound(t, s=120): y, x = np.mgrid[0:s, 0:s].astype(float) - s / 2 + .5; r = np.hypot(x, y); a = np.arctan2(y, x) / (2 * math.pi); R0 = 12 + 44 * (1 - (1 - t) ** 2); return gray(np.where((np.abs(r - R0) < 1.3 * (1.2 - t)) & (((a * 24 + t) % 1) < 1.1 - t), 1 - t * .7, np.where((np.abs(r - R0 * .72) < .8) & (((a * 16) % 1) < .8 - t), .55 * (1 - t), 0)), .4)
+put('son', [sound(i / 8) for i in range(9)], 55)
+def spid(i): b = [bits('0100000100 1010001010 1011111010 0111111100 1011111010 1010001001 0100000010'), bits('1000000010 0100000100 1011111010 0111111100 0111111100 1100000110 1000000010')][i]; b[..., :3] = 255; return b
+put('spi', [spid(i) for i in range(2)], 180, None, 1)
+def cupo(i): r = Rel(); r.add(bez((-.42, .30, 1), (-.34, -.10), (-.18, -.30), (.18, -.30), (.34, -.10), (.42, .30, 1), n=6), 'milk', .20, 'round', None, 0, lambda u, v, d, I: np.where(np.abs(v - .10) < .06, ID['blue'], I)); r.add(circ((0, .30), (.42, .11), 18), 'ggold', .05, 'round', None, .14); return r.draw(12, 11, 12, (6, 6), (-.12, 0, .12, 0)[i], 6)
+put('cuo', [cupo(i) for i in range(4)], 160, None, 1)
+import riddle_masks as RM
+put('fac', [RM.small(k) for k in ('joy', 'rage', 'woe', 'fear', 'calm')], 200)
 if __name__ == '__main__':
     atlas('wfx', A, (0, 0), 1024); L = [A['auo']['f'][0], A['auo']['f'][3], A['aui']['f'][0], A['wng']['f'][0], A['wng']['f'][3], A['wnf']['f'][7], A['lot']['f'][3], A['frs']['f'][3], A['ikp']['f'][3], A['brs']['f'][1], A['brs']['f'][4], A['blt']['f'][1], A['hal']['f'][0], A['wsp']['f'][1], A['smk']['f'][2], A['flx']['f'][1], A['str']['f'][3], A['dsk']['f'][0], A['shd']['f'][2], A['pet']['f'][1]]
     print(sheet(L, 10, 2))

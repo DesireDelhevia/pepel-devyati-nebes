@@ -57,6 +57,11 @@ def sfxs():
     add('meow', voice(.52, ([0, .25, .6, 1], [470, 690, 600, 400]), ((500, 1100, 1), (1500, 2500, .5)), .06, 0, 1.1) * np.interp(np.arange(int(.52 * SR)) / SR, [0, .06, .32, .52], [0, 1, .8, 0]), .16)
     add('squeak', mix(*[(swp(6900 - i * 500, 4700, .036) * np.sin(np.linspace(0, np.pi, int(.036 * SR))), o_, g_) for i, (o_, g_) in enumerate(((0, 1), (.055, .8), (.13, .6)))]), .07)
     add('crane', np.tanh(1.3 * voice(.95, ([0, .1, .45, .5, 1], [700, 930, 880, 960, 760]), ((700, 1500, 1), (1900, 3200, .5)), .15, .95, .8)) * np.interp(np.arange(int(.95 * SR)) / SR, [0, .05, .42, .47, .54, .95], [0, 1, .7, .15, .9, 0]), .15)
+    # находки и загадки: блеск вещи, наковальня, большой колокол, бумага
+    add('glim', mix((bell(1568, .7), 0, .5), (bell(2093, .8), .09, .45), (bell(2637, .9), .19, .3)), .20)
+    add('anv', mix((metal(1650, .8, 71), 0, 1), (bell(1244, .9, 1.02), 0, .5), (hp(N(.05), 4000) * env(int(.05 * SR), .0008, .012), 0, .8)), .42)
+    add('gong', mix((bell(98, 4.4, .97), 0, 1), (bell(147, 3.6, .99), .01, .5), (bell(196, 2.8), .02, .35), (drum(52, .8, .5), 0, .6)), .85)
+    add('paper', mix(*[(bp(N(.07 + .02 * (i % 3)), 1800 + 500 * (i % 4), 7000) * np.sin(np.linspace(0, np.pi, int((.07 + .02 * (i % 3)) * SR))) ** 1.4, i * .055, .9 - .1 * (i % 3)) for i in range(5)]), .16)
     x = []; J = {}; o = 0
     for k, v in S.items(): J[k] = [round(o / SR, 4), round(len(v) / SR, 4)]; x += [v, np.zeros(int(.03 * SR))]; o += len(v) + int(.03 * SR)
     x = np.concatenate(x); wv('/tmp/sfx.wav', x[:, None]); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/sfx.wav', '-c:a', 'flac', '-compression_level', '12', f'{OUT}/sfx.flac'], check=True); json.dump(J, open(f'{OUT}/sfx.json', 'w'), separators=(',', ':')); print('звуков', len(J), round(o / SR, 1), 'с', os.path.getsize(f'{OUT}/sfx.flac') // 1024, 'КБ')

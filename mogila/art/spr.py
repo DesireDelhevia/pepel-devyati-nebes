@@ -63,7 +63,7 @@ def _quant(I, a, K, thr, soft):
     return q, line
 class Scene:
     """накапливает сетки одного кадра"""
-    def __init__(s, w=176, h=136, cx=0., foot=12, ppm=PPM, ss=SS, el=0.06): s.w, s.h, s.cx, s.foot, s.ppm, s.ss, s.el = w, h, cx, foot, ppm, ss, el; s.V = []; s.N = []; s.T = []; s.A = []; s.M = []; s.D = []; s.n = 0; s.fx = []
+    def __init__(s, w=176, h=136, cx=0., foot=12, ppm=PPM, ss=SS, el=0.06): s.w, s.h, s.cx, s.foot, s.ppm, s.ss, s.el = w, h, cx, foot, ppm, ss, el; s.V = []; s.N = []; s.T = []; s.A = []; s.M = []; s.D = []; s.n = 0; s.fx = []; s.pt = {}
     def add(s, V, T, m, two=False, A=None, N=None):
         V = np.asarray(V, float); T = np.asarray(T, np.int32); N = normals(V, T) if N is None else N; s.V.append(V); s.N.append(N); s.T.append(T + s.n); s.A.append(np.zeros((len(V), 2)) if A is None else np.asarray(A, float)); s.M.append(np.full(len(T), ID[m], np.int32) if isinstance(m, str) else np.asarray(m, np.int32)); s.D.append(np.full(len(T), 1 if two else 0, np.uint8)); s.n += len(V)
     def px(s, P):
@@ -75,6 +75,9 @@ class Scene:
         _c.raster(W, H, fp(vw), fp(nv), fp(A), len(T), fp(T), fp(M), fp(D), fp(Z), fp(No), fp(At), fp(I), fp(Bk))
         l = nz(np.array([key[0], key[1], key[2]])); S = 512; X = nz(np.cross([0, 1, .01], l)); Y = np.cross(l, X); LR = np.array([X, Y, -l]); ctr = np.array([W / 2, H * .55, 0.]); sc = S / (1.25 * max(W, H)); LM = np.zeros((3, 4), np.float32); LM[0, :3] = X * sc; LM[1, :3] = Y * sc; LM[2, :3] = -l; LM[0, 3] = S / 2 - X @ ctr * sc; LM[1, 3] = S / 2 - Y @ ctr * sc; lv = np.ascontiguousarray((vw @ LM[:, :3].T + LM[:, 3]).astype(np.float32)); SZ = np.full((S, S), 1e9, np.float32); two = np.ones(len(T), np.uint8); _c.raster(S, S, fp(lv), None, None, len(T), fp(T), fp(M), fp(two), fp(SZ), None, None, None, None)
         L = np.zeros((H, W), np.float32); O = np.zeros((H, W), np.float32); lf = np.array([l[0], l[1], l[2]], np.float32); LMf = LM.ravel().astype(np.float32); _c.shade(W, H, fp(Z), fp(No), fp(I), fp(lf), S, fp(SZ), fp(LMf), fl(2.2), fl(.10 * k), fp(L), fp(O))
+        for q_, fn_ in s.pt.items():   # вышивка: мнимый материал заменяется узором по координатам ткани, точка в точку
+            m_ = I == q_
+            if m_.any(): I[m_] = fn_(At[..., 0][m_], At[..., 1][m_])
         if post: I = post(I, At, Bk, No).astype(np.int32)
         up = .5 - .5 * No[..., 1]; sh = (amb + kd * L + hem * up) * (.40 + .60 * O); r = nz(np.array(rim)); rm = np.clip(No @ r.astype(np.float32), 0, 1) * np.clip(1.15 - No[..., 2] * 1.35, 0, 1); hv = nz(l + np.array([0, 0, 1.])).astype(np.float32); gl = np.clip(No @ hv, 0, 1); g = np.zeros_like(gl); u = I == ID['skin']; sh[u] = np.clip(sh[u] * 1.0 + .16, 0, .93)
         for m_, p_, a_ in (('gold', 14, .9), ('steel', 16, .46), ('hair', 26, .42), ('leather', 12, .3), ('bone', 10, .3)): u = I == ID[m_]; g[u] = gl[u] ** p_ * a_ * (L[u] > .02)

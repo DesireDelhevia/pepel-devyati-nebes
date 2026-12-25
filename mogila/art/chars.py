@@ -75,6 +75,8 @@ class Char:
             for d in 'LR': a, b = h.H['lowerarm01.' + d], h.H['wrist.' + d]; t = ((c - a) @ (b - a)) / ((b - a) @ (b - a)); sd = (c[:, 0] > 0) == (d == 'L'); M[(fg == 5) & sd & ((np.abs(t - .97) < .05) | (np.abs(t - .28) < .045))] = ID[g('cuff')]; M[(fg == 5) & sd & (t < .23)] = ID[mc['uarm']]
         if g('glove'): M[fg == 6] = ID[g('glove')]
         if g('paint'): g('paint')(s, c, fg, M)
+        s.vt = {}; th_ = np.abs(np.arctan2(V[:, 0], -(V[:, 1] - h.H['spine01'][1]))) / np.pi; s.BA = np.column_stack([th_, V[:, 2] / k])
+        for part, fn in g('bp', []): i_ = 200 + len(s.vt); u_ = np.isin(fg, part) & (M == ID[mc[GN[part[0]]]]); M[u_] = i_; s.vt[i_] = lambda u, v, fn=fn, m0=ID[mc[GN[part[0]]]]: (lambda o: np.where(o == 0, m0, o))(fn(u, v))   # узор на теле: u = угол от груди (0) к спине (1), v = высота в метрах
         s.hs = g('headk', 1.12); s.hc = h.H['neck03']; q = s.gw[:, 0:1]; s.VC = s.VC + (s.VC - s.hc) * (s.hs - 1) * q; s.sim = Sim(); s.sm = {}; s.build()
     def wt(s, P, bone=None):
         if bone: W = np.zeros((len(P), len(ORD)), np.float32); W[:, ORD.index(bone)] = 1; return W
@@ -115,7 +117,7 @@ class Char:
         for d in 'LR': c(H('upperleg01.' + d) + (m - H('upperleg01.' + d)) * .22, H('lowerleg01.' + d), .084, .064); c(H('lowerleg01.' + d), H('foot.' + d), .070, .052)
         return np.array(o, np.float32)
     def scene(s, ps, sc, extra=None):
-        h = s.h; g = s.L.get; k = h.k; V = ps.verts(s.VC, s.W); sc.add(V, s.T, s.M)
+        h = s.h; g = s.L.get; k = h.k; V = ps.verts(s.VC, s.W); sc.add(V, s.T, s.M, A=s.BA); sc.pt.update(s.vt)
         J = h.H; RH = lambda P: (np.asarray(P, float) @ ps.R['head'].T + ps.t['head'])
         if not g('noeye'):
             for sd, e in zip((1, -1), s.eyeP):
@@ -127,6 +129,17 @@ class Char:
             if nm == 'coat': T = T[:, ::-1]
             c = g('coat') if nm == 'coat' else g('strips', {}).get(nm) or g('sleeves', {}).get(nm); X = s.sim.X[I.ravel()]; m = ID[c['m']]; mb = ID[c.get('mb', c['m'])]; tr = c.get('trim'); M = np.full(len(T), m)
             if tr: vv = A[T].mean(1); M[vv[:, 1] > 1 - c.get('tw', .1)] = ID[tr]; e = c.get('te', 0); M[(vv[:, 0] < e) | (vv[:, 0] > 1 - e)] = ID[tr]
+            if c.get('pat'):
+                i_ = 230 + len([q for q in sc.pt if q >= 230]); M[:] = i_; loop = nm in g('sleeves', {})
+                if loop: nu_ = I.shape[0]; A = A.copy(); A[:, 0] = np.abs(2 * np.repeat(np.arange(nu_), I.shape[1]) / nu_ - 1)
+                W_ = c.get('pw') or (c['w'] if 'w' in c else 2 * np.pi * (.176 + .55 * c.get('flare', .16)) if nm == 'coat' else np.pi * c['r'] * .8); L_ = c.get('len', .30)
+                def pf(u, v, c=c, m=m, tr=tr, W_=W_, L_=L_, loop=loop):
+                    o = c['pat'](u * W_, v * L_, W_, L_); o = np.where(o == 0, m, o)
+                    if tr:
+                        tw, te = c.get('tw', .1), c.get('te', 0) if not loop else 0; e = np.minimum(u, 1 - u); o = np.where((v > 1 - tw) | (e < te), ID[tr], o)
+                        if c.get('tr2'): g_ = c.get('tg', .022) / L_; o = np.where((v > 1 - tw - 2.1 * g_) & (v < 1 - tw - g_) & (e > te) | (e > te + .9 * te) & (e < te + 1.5 * te) & (v < 1 - tw - g_), ID[c['tr2']], o)
+                    return o
+                sc.pt[i_] = pf
             if mb != m: N = normals(X, T); sc.add(X, T, M, A=A, N=N); sc.add(X - N * .002, T[:, ::-1], np.full(len(T), mb), A=A, N=-N)
             else: sc.add(X, T, M, two=True, A=A)
         for i, (P, c) in enumerate(s.locks):

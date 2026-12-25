@@ -1,5 +1,5 @@
 // Эффекты: удары, частицы, числа, погода, распад врага в пепел
-import { ATL } from './game.js?v=2612251654'; import { SKY } from './data.js?v=2612251654'; import { solid } from './world.js?v=2612251654';
+import { ATL } from './game.js?v=2612251807'; import { SKY } from './data.js?v=2612251807'; import { solid } from './world.js?v=2612251807';
 const R = (a, b) => a + Math.random() * (b - a);
 export const COL = { steel: [0x5a7ab8, 0xa8c8f0, 0xffffff], blood: [0xa01020, 0xf03038, 0xff9080], flame: [0xd04010, 0xff8c1c, 0xffd860], ice: [0x2a78c8, 0x6cc8f8, 0xc8f4ff], dark: [0x5a20b0, 0xa058ff, 0xdcb0ff], gold: [0xc07810, 0xffc02c, 0xfff090], jade: [0x108a50, 0x40d890, 0xb0ffd0] };
 /** поставить кадр на точку опоры; при развороте зеркалится и сама точка, иначе тело, рука и клинок разъезжаются */
@@ -49,4 +49,10 @@ export class Fx {
     this.nums = this.nums.filter(q => { q.t -= dt; if (q.t <= 0) { q.L.forEach(i => { i.setVisible(false); this.nf.push(i); }); return false; } q.y += q.vy * dt; q.vy *= Math.pow(.12, dt); const x = q.f ? q.f.x - 3 : q.x; for (const i of q.L) { i.x = Math.round(x + (i.ox || 0)); i.y = Math.round(q.y); i.setAlpha(q.t < .2 ? q.t / .2 : 1); } return true; });
     this.lp = this.lp.filter(q => (q.t -= dt) > 0); this.lamps = this.lp.map(q => ({ ...q, a: q.a * q.t / q.T })); if (this.fires.length && g.dark > .05) for (const e of this.fires) this.lamps.push({ x: e.x, y: e.y - 14, r: 170 + Math.sin(g.t * 11) * 6, c: 0xff8a40, a: .8 });
   }
+}
+/** дождь над одним местом: свои капли, круги на земле. o = {x, w полуширина, gap сухая середина, gy(x) земля, k сила 0..1, h высота, rip доля кругов} */
+export class Rain {
+  constructor(g, n = 60, z = 48) { this.g = g; this.L = Array.from({ length: n }, () => ({ im: g.add.image(0, 0, 'px').setOrigin(0).setDepth(z).setVisible(false), on: 0, t: Math.random() * .5 })); }
+  update(dt, o) { const n = this.L.length * o.k; this.L.forEach((q, i) => { if (q.on) { q.y += 540 * dt; q.x -= 30 * dt; if (q.y + 13 >= q.gy) { q.on = 0; q.t = Math.random() * .12; q.im.setVisible(false); if (Math.random() < (o.rip ?? .5)) this.g.wear?.p('rip', q.x, q.gy, { tint: 0xa8d4f8, z: 47, al: .75 }); } else q.im.setPosition(Math.round(q.x), Math.round(q.y)); return; } if ((q.t -= dt) > 0 || i >= n) return; let d = R(-o.w, o.w); if (Math.abs(d) < o.gap) d = (d < 0 ? -1 : 1) * R(o.gap, o.w); q.on = 1; q.x = o.x + d + 12; q.gy = o.gy(o.x + d); q.y = q.gy - R(o.h * .7, o.h); q.im.setVisible(true).setScale(i % 5 ? 1 : 2, i % 3 ? 13 : 17).setTint(i % 3 ? 0x9cc8f4 : 0xe0f4ff).setAlpha(i % 3 ? .72 : .92).setPosition(Math.round(q.x), Math.round(q.y)); }); }
+  hide() { for (const q of this.L) { q.on = 0; q.im.setVisible(false); } } destroy() { for (const q of this.L) q.im.destroy(); this.L = []; }
 }
