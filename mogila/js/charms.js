@@ -35,7 +35,7 @@ export function wear(id) { const q = get(id); if (!q) return; const s = CH[q.k][
 /** положить в сумку; пустое место занимается само */
 export function take(q, g) {
   const S = ST.S, s = CH[q.k][0], B = bag(), old = worn(s); let note = ''; if (B.length >= BAG) { const w = B.filter(z => !isOn(z)).sort((a, b) => a.r - b.r || score(a) - score(b))[0]; if (w) melt(w.i); } S.bag.push(q); if (q.r >= 4) S.cf = (S.cf || 0) + 1; if (!old) { on()[s] = q.i; q.n = 0; reset(); note = 'надет'; g.hero.refresh(); } else note = score(q) > score(old) * 1.02 ? 'лучше надетого' : '';
-  if (S.cid === 1) g.ui.toast('Талисман надевается сам. Сменить и усилить: сумка, «Герой», «Талисманы»'); g.ui.charm(q, note); sfx(q.r >= 4 ? 'secret' : q.r === 3 ? 'chest' : 'pick'); if (q.r >= 4) { g.ui.say(`${RN[q.r]} талисман`, 1); g.fx.pillar('gold', g.hero.x, g.hero.y); } g.ui.dirty = 1; return note;
+  if (!S.cht) S.cht = 1, g.ui.toast('Талисман надевается сам. Сменить и усилить: сумка, «Герой», «Талисманы»'); g.ui.charm(q, note); sfx(q.r >= 4 ? 'secret' : q.r === 3 ? 'chest' : 'pick'); if (q.r >= 4) { g.ui.say(`${RN[q.r]} талисман`, 1); g.fx.pillar('gold', g.hero.x, g.hero.y); } g.ui.dirty = 1; return note;
 }
 /** добыча с врага: накопленный счётчик не даёт долго ходить пустым */
 export function loot(g, m) { const S = ST.S, w = m.boss ? 99 : m.e.nm ? 99 : m.elite ? 7 : 1; S.cq = (S.cq || 0) + w; if (S.cq < (S.cid ? 46 : 8) && Math.random() > .026 * w) return; S.cq = 0; const src = m.kind === 'B_lung' ? 'dragon' : m.boss || m.e.nm ? 'boss' : m.elite ? 'elite' : 'mob'; new Drop(g, roll(m.lv, src), m.x, m.y - 40); if (m.kind === 'B_lung') new Drop(g, roll(m.lv, src), m.x - 30, m.y - 40); }
