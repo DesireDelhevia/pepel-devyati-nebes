@@ -1,5 +1,5 @@
 // Герой, враги, жители, снаряды
-import { solid, floorAt, water, TS, get, BRK, THO, ghost } from './world.js?v=2612252322'; import { ATL, clamp, lerp } from './game.js?v=2612252322'; import { pin, COL } from './fx.js?v=2612252322'; import * as ST from './state.js?v=2612252322'; import { MOBS, CHAIN, WEAPONS, NPCS, RARE } from './data.js?v=2612252322'; import { ARTS } from './arts.js?v=2612252322'; import { sfx } from './audio.js?v=2612252322'; import * as CM from './charms.js?v=2612252322'; import * as CUT from './cut.js?v=2612252322'; import * as PG from './page.js?v=2612252322';
+import { solid, floorAt, water, TS, get, BRK, THO, ghost } from './world.js?v=2612252337'; import { ATL, clamp, lerp } from './game.js?v=2612252337'; import { pin, COL } from './fx.js?v=2612252337'; import * as ST from './state.js?v=2612252337'; import { MOBS, CHAIN, WEAPONS, NPCS, RARE } from './data.js?v=2612252337'; import { ARTS } from './arts.js?v=2612252337'; import { sfx } from './audio.js?v=2612252337'; import * as CM from './charms.js?v=2612252337'; import * as CUT from './cut.js?v=2612252337'; import * as PG from './page.js?v=2612252337';
 const RIM = { void: 0x9a58ff, shade: 0x6a58d8, reaper: 0x2fae6c, spider: 0x8a4cd0 };
 const G = 1700, ADD = 2, MUL = 0; let ids = 1; export const resetIds = () => { ids = 1; };
 export class Body {

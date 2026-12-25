@@ -1,5 +1,5 @@
 // Комикс: лента кадров, листается пальцем сверху вниз, как манхва. Касание ведёт к следующему кадру
-import { toApp, view } from './main.js?v=2612252322'; import { sfx } from './audio.js?v=2612252322';
+import { toApp, view } from './main.js?v=2612252337'; import { sfx } from './audio.js?v=2612252337';
 const $ = s => document.querySelector(s);
 /** ряд: h высота (арт-px), p кадры [имя, ширина, высота, x, y], b реплики [кто, x, y, ширина, текст, хвост], s звук, k тряска. x от середины экрана */
 export const INTRO = [
@@ -50,7 +50,7 @@ export function comic(R, cb, end = 'Проснуться') {
   e.onpointerdown = q => { if (q.target.closest('button')) return; id = q.pointerId; p0 = lt = toApp(q).y; s0 = s; v = 0; mv = 0; to = null; idle = 0; try { e.setPointerCapture(id); } catch { } e.tt = performance.now(); };
   e.onpointermove = q => { if (q.pointerId !== id) return; const p = toApp(q).y, now = performance.now(); if (Math.abs(p - p0) > 8) mv = 1; if (mv) { s = s0 - (p - p0); v = v * .5 + (p - lt) / Math.max(4, now - e.tt) * 1000 * .5; } lt = p; e.tt = now; };
   e.onpointerup = e.onpointercancel = q => { if (q.pointerId !== id) return; id = null; if (performance.now() - e.tt > 90) v = 0; if (!mv) next(); };
-  e.onwheel = q => { to = null; v = 0; s += q.deltaY; idle = 0; }; e.querySelector('.skp').onclick = () => { sfx('ui'); fin(); }; e.querySelector('.go').onclick = () => { sfx('demon'); fin(); }; const key = q => { if (!run) { removeEventListener('keydown', key, true); return; } if (['Space', 'Enter', 'KeyE', 'ArrowDown', 'KeyS'].includes(q.code)) { q.preventDefault(); q.stopImmediatePropagation(); if (e.classList.contains('fin')) fin(); else next(); } if (q.code === 'Escape') { q.stopImmediatePropagation(); fin(); } }; addEventListener('keydown', key, true);
+  e.onwheel = q => { to = null; v = 0; s += q.deltaY; idle = 0; }; for (const [k, n] of [['.skp', 'ui'], ['.go', 'demon']]) { const b = e.querySelector(k), f = () => { if (!run) return; sfx(n); fin(); }; b.onpointerdown = f; b.ontouchstart = q => q.preventDefault(); b.onclick = f; } const key = q => { if (!run) { removeEventListener('keydown', key, true); return; } if (['Space', 'Enter', 'KeyE', 'ArrowDown', 'KeyS'].includes(q.code)) { q.preventDefault(); q.stopImmediatePropagation(); if (e.classList.contains('fin')) fin(); else next(); } if (q.code === 'Escape') { q.stopImmediatePropagation(); fin(); } }; addEventListener('keydown', key, true);
   return { fin, next, get s() { return s; }, set s(q) { s = q; } };
 }
 /** заставка главы */
