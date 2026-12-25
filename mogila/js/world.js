@@ -1,5 +1,7 @@
 // Цельный мир: тайлы 16 px, профили склонов, пещеры, тайники, места. Детерминирован
 export const TS = 16, W = 2520, H = 330;
+/** с 20 декабря по 14 января в деревне Новый год */
+export const NY = () => { const d = new Date(), m = d.getMonth(), q = d.getDate(); return m === 11 && q >= 20 || m === 0 && q <= 14; };
 export const T = new Uint8Array(W * H), HL = new Uint8Array(W * H), HR = new Uint8Array(W * H), BG = new Uint8Array(W * H);
 export const AIR = 0, SOL = 1, ONE = 2, SLO = 3, BRK = 4, WAT = 5, SPK = 6, ROOF = 7, THO = 8; export const ghost = { v: 0 };   // ghost: герой сейчас проходит сквозь терновник
 export const ents = [], places = [], secrets = [];

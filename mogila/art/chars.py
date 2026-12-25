@@ -95,8 +95,8 @@ class Char:
             pin = np.zeros((nu, nv)); pin[:, :2] = 1; S.grid(nm, P, pin, .008, bend=1e-4, loop=True, dr=1.2); reg(P, s.wt(P.reshape(-1, 3)))
         s.locks = []
         for c in g('locks', []):
-            P = J['head'] + np.array(c['p'], float) * k; P = s.hc + (P - s.hc) * s.hs; I = None
-            if c.get('sim', 1): S.chain('lock%d' % len(s.locks), P, .012, bend=c.get('bend', 3e-4), npin=c.get('np', 2), dr=c.get('dr', 2.4)); reg(P, s.wt(P, 'head'))
+            bn = c.get('bone'); P = J[bn or 'head'] + np.array(c['p'], float) * k; P = P if bn else s.hc + (P - s.hc) * s.hs; I = None
+            if c.get('sim', 1): S.chain('lock%d' % len(s.locks), P, .012, bend=c.get('bend', 3e-4), npin=c.get('np', 2), dr=c.get('dr', 2.4)); reg(P, s.wt(P, bn or 'head'))
             s.locks.append((P, c))
         s.hs_ = []
         for i in range(len(s.locks) - 1):
@@ -130,7 +130,7 @@ class Char:
             if mb != m: N = normals(X, T); sc.add(X, T, M, A=A, N=N); sc.add(X - N * .002, T[:, ::-1], np.full(len(T), mb), A=A, N=-N)
             else: sc.add(X, T, M, two=True, A=A)
         for i, (P, c) in enumerate(s.locks):
-            X = s.sim.X[s.sim.parts['lock%d' % i][0]] if c.get('sim', 1) else RH(P); n = len(X); t = np.linspace(0, 1, n); r = c['r'] * k * np.clip(1 - t ** c.get('e', 2.2), .12, 1); V, T = tube(X, r, 6, up=(.3, 1, .2)); sc.add(V, T, c.get('m', g('hair', 'hair')))
+            X = s.sim.X[s.sim.parts['lock%d' % i][0]] if c.get('sim', 1) else (np.asarray(P) @ ps.R[c['bone']].T + ps.t[c['bone']] if c.get('bone') else RH(P)); n = len(X); t = np.linspace(0, 1, n); r = c['r'] * k * (np.interp(t, np.linspace(0, 1, len(c['prof'])), c['prof']) if 'prof' in c else np.clip(1 - t ** c.get('e', 2.2), .12, 1)); V, T = tube(X, r, c.get('kk', 6), up=(.3, 1, .2)); m_ = c.get('m', g('hair', 'hair')); sc.add(V, T, m_ if 'm2' not in c else np.where(np.arange(len(T)) // (2 * c.get('kk', 6)) >= (n - 1) * c.get('t2', .7), ID[c['m2']], ID[m_]))
         for A, Bq in s.hs_:
             n = len(A); X = np.vstack([s.sim.X[A], s.sim.X[Bq]]); T = np.array([t for j in range(n - 1) for t in ((j, n + j, n + j + 1), (j, n + j + 1, j + 1))]); sc.add(X, T, g('hair', 'hair'), two=True)
         for f in g('gear', []): f(s, ps, sc)
@@ -154,5 +154,5 @@ class Char:
             if t < 0 < nt: nt = 0
             q = sample(clip, nt, loop); wd = wind(nt) if callable(wind) else wind; ps = s.advance(q, max(nt - t, 1e-4), wd, (vf(max(nt, 0)), 0, 0)); t = nt
             if t >= times[ti] - 1e-6:
-                S = Scene(**(sc or {})); s.scene(ps, S, extra); im = S.render(**s.L.get('rk', {})); G, A, n = ps.grip('R'); G2, A2, _ = ps.grip('L'); a = S.px(G); b = S.px(G + A * .5) - a; a2 = S.px(G2); b2 = S.px(G2 + A2 * .5) - a2; meta.append(dict(g=[round(float(v), 1) for v in a], a=round(math.degrees(math.atan2(-b[1], b[0])), 1), l=round(float(np.hypot(*b)) / (.5 * S.ppm), 2), g2=[round(float(v), 1) for v in a2], a2=round(math.degrees(math.atan2(-b2[1], b2[0])), 1), l2=round(float(np.hypot(*b2)) / (.5 * S.ppm), 2))); out.append(im); ti += 1
+                S = Scene(**(sc or {})); s.scene(ps, S, extra); im = S.render(**s.L.get('rk', {})); G, A, n = ps.grip('R'); G2, A2, _ = ps.grip('L'); a = S.px(G); b = S.px(G + A * .5) - a; a2 = S.px(G2); b2 = S.px(G2 + A2 * .5) - a2; meta.append(dict(g=[round(float(v), 1) for v in a], a=round(math.degrees(math.atan2(-b[1], b[0])), 1), l=round(float(np.hypot(*b)) / (.5 * S.ppm), 2), g2=[round(float(v), 1) for v in a2], a2=round(math.degrees(math.atan2(-b2[1], b2[0])), 1), l2=round(float(np.hypot(*b2)) / (.5 * S.ppm), 2), bk=[round(float(v), 1) for v in S.px(ps.p('spine01', s.h.H['spine01'] + np.array([0, .10, .02]) * s.h.k))], ey=[round(float(v), 1) for v in S.px(s.eyeP[1] @ ps.R['head'].T + ps.t['head'])])); out.append(im); ti += 1
         return out, meta

@@ -1,6 +1,6 @@
 // Звук: один лист звуков, музыка по землям. iPhone включает звук после первого касания
 let ac = null, sg, mg, buf = null, tab = {}, mt = null, cur = null, want = null, vol = { vol: .8, mus: .5 }; const cache = {}; const last = {};
-const VAR = { step: 3, swing: 3, hit: 3 }; const get = u => fetch(u + '?v=12250831');
+const VAR = { step: 3, swing: 3, hit: 3 }; const get = u => fetch(VU(u));
 export function unlock() {
   if (ac) { if (ac.state !== 'running') ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { } ac = new C(); sg = ac.createGain(); mg = ac.createGain(); const cp = ac.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; sg.connect(cp); mg.connect(cp); cp.connect(ac.destination); setVol(vol); ac.resume();
   Promise.all([get('s/sfx.json').then(r => r.json()), get('s/sfx.flac').then(r => r.arrayBuffer()).then(b => new Promise((o, x) => ac.decodeAudioData(b, o, x)))]).then(([j, b]) => { tab = j; buf = b; }).catch(e => console.warn('звук', e)); get('s/music.json').then(r => r.json()).then(j => { mt = j; if (want) music(want); });

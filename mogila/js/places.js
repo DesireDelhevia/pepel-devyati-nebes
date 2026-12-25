@@ -1,5 +1,5 @@
 // Что где стоит: пять земель, небо и бездна
-import { TS, W, H, T, BG, HL, HR, SOL, AIR, ONE, SLO, WAT, BRK, ROOF, surf, ents, places, secrets, lib, setBuild, set, get, gy } from './world.js?v=12250831';
+import { NY, TS, W, H, T, BG, HL, HR, SOL, AIR, ONE, SLO, WAT, BRK, ROOF, surf, ents, places, secrets, lib, setBuild, set, get, gy } from './world.js?v=12250914';
 const { R, RI, pick, ent, fillSurface, gt, carve, room, plat, tunnel, secret, spawn, prop, flat, I } = lib;
 const note = (x, t) => ent('note', x * TS, gy(x), { t });
 const grave = (id, x) => { flat(x - 3, x + 3); ent('past', x * TS, gy(x), { id }); };
@@ -88,6 +88,9 @@ setBuild(() => {
   mobu('husk', 1300, 290, 1, { elite: 1, nm: 'falls' });
   secret('third', 1474, 312, 1, 14, 8, { tome: 'blood' }); secret('bottom', 1104, 310, -1, 14, 8, { elix: 'heart', thorn: 1 }); for (let x = 1194; x < 1476; x += R(7, 15)) for (const y of [258, 290, 314]) ent('deco', x * TS, y * TS, { p: pick(['crys1', 'crys2', 'crys3', 'bones']) }); chest(1360, 262, 1); chest(1200, 291, 1); chest(1330, 317, 1);
   room(1070, 262, 44, 14); ent('trial', 1092 * TS, 276 * TS, {});
+  // ══ ЛАВКА ПОРТНИХИ, НОВЫЙ ГОД, ЛИСЬИ ОГНИ ══
+  prop('dummy', 1164.4); prop('rolls', 1178.8); npc('yue', 1168.6); if (NY()) { prop('nytree', 1147, { z: -1 }); ent('gift', 1149.6 * TS, gy(1149.6), {}); prop('snowm', 1101.5); prop('garl', 1110, { z: -1 }); prop('garl', 1159, { z: -1 }); }
+  const ff = (id, x, y) => ent('foxf', x * TS, (y ?? gt(x)) * TS, { id }); ff('step', 1259.5, 145); ff('roof', 1137, Math.round(gt(1137) - 13.6)); ff('gorge', 815, gt(810)); ff('poet', 566); ff('monk', 246, gt(246) - 28); ff('canal', 1737.5, gt(1737)); ff('red', 2055, gt(2060)); ff('isle', 1612, 78); ff('abyss', 1466, 257);
   // вода и дома, потом мелочи на полу
   for (const f of late) f(); for (const e of ents) if (e.k === 'chest' && e.y > 238 * TS) { const tx = Math.floor(e.x / TS); let ty = Math.floor(e.y / TS) - 7; for (let i = 0; i < 16; i++) if (get(tx, ty) === AIR && get(tx, ty + 1) === SOL) break; else ty++; e.y = (ty + 1) * TS; } for (const e of ents) if (e.k === 'deco') { e.k = 'prop'; const tx = Math.floor(e.x / TS); let ty = Math.floor(e.y / TS) - 6; for (let i = 0; i < 16; i++) if (get(tx, ty) === AIR && get(tx, ty + 1) === SOL) break; else ty++; e.y = (ty + 1) * TS; if (get(tx, ty + 1) !== SOL) e.k = 'none'; }
 });

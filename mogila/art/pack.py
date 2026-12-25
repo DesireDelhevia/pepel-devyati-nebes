@@ -5,6 +5,10 @@ OUT = '/home/claude/blade/web/a'
 def savep(path, im):
     """без потерь в палитру, если цветов до 256"""
     h, w = im.shape[:2]; a = im.copy(); a[a[..., 3] == 0] = 0; v = a.reshape(-1, 4).view(np.uint32).ravel(); u, inv = np.unique(v, return_inverse=True)
+    if 256 < len(u) <= 420:   # чуть больше палитры: самые редкие цвета сливаются с ближайшими
+        n = np.bincount(inv.ravel(), minlength=len(u)); c = u.view(np.uint8).reshape(-1, 4).astype(int); o = np.argsort(n); bad = [i for i in o if c[i, 3] > 0][:len(u) - 256]; ok = np.setdiff1d(np.arange(len(u)), bad); mp = np.arange(len(u))
+        for i in bad: mp[i] = ok[np.argmin((np.abs(c[ok] - c[i]) * [3, 4, 2, 9]).sum(1))]
+        v = u[mp[inv.ravel()]]; a = v.view(np.uint8).reshape(h, w, 4).copy(); u, inv = np.unique(v, return_inverse=True)
     if len(u) <= 256:
         c = u.view(np.uint8).reshape(-1, 4); o = np.argsort(c[:, 3], kind='stable'); r = np.empty_like(o); r[o] = np.arange(len(o)); c = c[o]; p = Image.fromarray(r[inv].reshape(h, w).astype(np.uint8), 'P'); p.putpalette(c[:, :3].tobytes()); p.save(path, transparency=bytes(c[:, 3].tolist()), optimize=False, compress_level=9)
     else: Image.fromarray(a, 'RGBA').save(path, compress_level=9)
@@ -37,6 +41,6 @@ def atlas(name, clips, anchor, W=1024, extra=None):
     for (k, i, im, (x, y, w, h)), r in zip(items, ref):
         px, py = pos[r]; A[py:py + h, px:px + w] = im[y:y + h, x:x + w]; c = clips[k]; an = c.get('anchor', anchor); J.setdefault(k, dict(f=[], d=c.get('d', [100] * len(c['f'])), l=int(c.get('loop', 0)))); f = [px, py, w, h, an[0] - x, an[1] - y]
         if c.get('m'): m = c['m'][i]; f += [round(m['g'][0] - an[0], 1), round(m['g'][1] - an[1], 1), round(m['a']), m['l']]; 
-        if c.get('m') and c.get('two'): f += [round(m['g2'][0] - an[0], 1), round(m['g2'][1] - an[1], 1), round(m['a2']), m['l2']]
+        if c.get('m') and c.get('two'): f += [round(m['g2'][0] - an[0], 1), round(m['g2'][1] - an[1], 1), round(m['a2']), m['l2']]; f += [round(m['bk'][0] - an[0]), round(m['bk'][1] - an[1]), round(m['ey'][0] - an[0]), round(m['ey'][1] - an[1])] if 'bk' in m else []
         J[k]['f'].append(f)
     n = savep(f'{OUT}/{name}.png', A); json.dump(dict(c=J, **(extra or {})), open(f'{OUT}/{name}.json', 'w'), separators=(',', ':')); print(name, A.shape[:2], 'цветов', n, os.path.getsize(f'{OUT}/{name}.png') // 1024, 'КБ', len(rs), 'кадров')
