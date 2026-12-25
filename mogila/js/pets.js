@@ -1,5 +1,5 @@
 // Спутники: идут следом и помогают по мелочи. Один за раз
-import { ATL, clamp } from './game.js?v=2612251807'; import * as ST from './state.js?v=2612251807'; import * as WD from './world.js?v=2612251807'; import { pin } from './fx.js?v=2612251807'; import { sfx } from './audio.js?v=2612251807'; import { Chain } from './sea.js?v=2612251807';
+import { ATL, clamp } from './game.js?v=2612251834'; import * as ST from './state.js?v=2612251834'; import * as WD from './world.js?v=2612251834'; import { pin } from './fx.js?v=2612251834'; import { sfx } from './audio.js?v=2612251834'; import { Chain } from './sea.js?v=2612251834';
 const { TS } = WD, R = (a, b) => a + Math.random() * (b - a);
 /** n имя, r редкость, t слова клинка, d что делает, cost шёлк, need чем заслужить, k картинка */
 export const PETS = {

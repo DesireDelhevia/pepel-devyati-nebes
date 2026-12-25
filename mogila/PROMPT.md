@@ -64,6 +64,7 @@ A watchman has wiped dew off ten thousand swords of dead masters for a hundred y
 - One art pixel equals a whole number of device pixels.
 - If the phone is held upright, rotate the canvas, never show a "please rotate" wall.
 - Left half of the screen is a floating stick, buttons sit under the right thumb, at least 44 px.
+- The same page is a proper computer game: on large screens the whole interface is scaled as one piece (the layout keeps thinking it is a phone), every on-screen button shows its key, left mouse button strikes toward the cursor, right one dashes, Space or Enter closes any card, a list of keys and a full-screen button sit in the settings.
 - Respect the safe areas. Start audio on the first touch. Keep 60 frames per second.
 
 ## 8. Done means

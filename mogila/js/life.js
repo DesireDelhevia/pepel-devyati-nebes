@@ -1,5 +1,5 @@
 // Живой мир: звери и птицы. Им есть дело до героя: вороны взлетают и слетаются на поле боя, зайцы удирают, коты ждут, рыба уходит вглубь
-import { TS, W, BG, AIR, SOL, SLO, WAT, get, gy, solid, floorAt, regAt, REG } from './world.js?v=2612251807'; import { ATL, clamp } from './game.js?v=2612251807'; import * as ST from './state.js?v=2612251807'; import { pin } from './fx.js?v=2612251807'; import { sfx } from './audio.js?v=2612251807';
+import { TS, W, BG, AIR, SOL, SLO, WAT, get, gy, solid, floorAt, regAt, REG } from './world.js?v=2612251834'; import { ATL, clamp } from './game.js?v=2612251834'; import * as ST from './state.js?v=2612251834'; import { pin } from './fx.js?v=2612251834'; import { sfx } from './audio.js?v=2612251834';
 const R = (a, b) => a + Math.random() * (b - a), hash = n => { let x = Math.imul(n ^ 0x5bd1e995, 0x27d4eb2d); x ^= x >>> 15; x = Math.imul(x, 0x85ebca6b); return ((x ^ x >>> 13) >>> 0) / 4294967296; }, CELL = 34, CATS = ['cat', 'catg', 'cats'];
 const lite = c => { const f = s => Math.min(255, (c >> s & 255) * .5 + 128) | 0; return f(16) << 16 | f(8) << 8 | f(0); };
 /** на чём любит сидеть ворон: предмет и сдвиг макушки */
