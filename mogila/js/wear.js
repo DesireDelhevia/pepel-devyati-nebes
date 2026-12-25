@@ -1,5 +1,5 @@
 // Облики: внешность, перекраска, следы, ауры, крылья, спутные огни. Всё рисуется поверх обычных движений героя
-import { ATL, clamp } from './game.js?v=12250955'; import * as ST from './state.js?v=12250955'; import { RAMPS } from './ramps.js?v=12250955'; import { WEAPONS } from './data.js?v=12250955'; import { COL, pin } from './fx.js?v=12250955'; import { sfx } from './audio.js?v=12250955'; import { Chain } from './sea.js?v=12250955';
+import { ATL, clamp } from './game.js?v=12251000'; import * as ST from './state.js?v=12251000'; import { RAMPS } from './ramps.js?v=12251000'; import { WEAPONS } from './data.js?v=12251000'; import { COL, pin } from './fx.js?v=12251000'; import { sfx } from './audio.js?v=12251000'; import { Chain } from './sea.js?v=12251000';
 const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
 export const RN = ['', 'Простой', 'Редкий', 'Древний', 'Легендарный', 'Небесный'], RCW = ['', '#9aa6b4', '#5cb0f0', '#c07cf4', '#ffb83c', '#ff6450'];
 /** n имя, r редкость, t слова портнихи, d что видно, cost шёлк, need чем заслужить, c цвета [тень, основа, свет], ch каналы краски */
@@ -37,6 +37,8 @@ export class Wear {
   }
   /** перекрасить: каждая ступень старой палитры меняется на ступень новой */
   dye(b, key, L) { const c = document.createElement('canvas'), s = this.g.textures.get(b).getSourceImage(); c.width = s.width; c.height = s.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(s, 0, 0); const im = x.getImageData(0, 0, c.width, c.height); Wear.map(im.data, L); x.putImageData(im, 0, 0); const t = this.g.textures.addCanvas(key, c); for (const [k, q] of Object.entries(ATL[b].c)) q.f.forEach((f, i) => t.add(k + '_' + i, 0, f[0], f[1], f[2], f[3])); ATL[key] = { c: ATL[b].c }; }
+  /** выгрузить облики, которые мерили и не надели: память телефона не бесконечна */
+  free() { const g = this.g, keep = new Set([this.ka, (this.ka || '').split('~')[0], g.hero.sat, this.ld]); for (const k of Object.keys(ATL)) if (k.startsWith('k_') && !keep.has(k)) { delete ATL[k]; g.textures.remove(k); if (!k.includes('~')) g.cache.json.remove(k); } }
   static map(d, L) { const M = new Map(); for (const [a, r] of L) RAMPS[a].forEach((c, i) => { M.set(c, RAMPS[r][i]); if (!i) { const o = v => [16, 8, 0].reduce((s, q) => s << 8 | Math.floor((v >> q & 255) * .55), 0); M.set(o(c), o(RAMPS[r][0])); } }); const D = new Uint32Array(d.buffer); let la = -1, lb = 0; const C = new Map(); for (const [a, r] of M) C.set((255 << 24 | (a & 255) << 16 | a & 0xff00 | a >> 16) >>> 0, (255 << 24 | (r & 255) << 16 | r & 0xff00 | r >> 16) >>> 0); for (let i = 0; i < D.length; i++) { const v = D[i]; if (v < 0x1000000) continue; if (v !== la) { la = v; lb = C.get(v) ?? v; } D[i] = lb; } }
   c(i = 1) { return this.s.c[i]; }
   el() { return { reaper: 'jade', saint: 'jade', icelord: 'ice', frostman: 'ice', fox: 'ice', void: 'dark', shade: 'dark', dragon: 'gold', wander: 'flame', warlord: 'flame', ink: 'steel' }[this.id] || 'blood'; }

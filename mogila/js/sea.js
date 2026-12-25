@@ -1,5 +1,5 @@
 // Драконье море: цепочка Лин, переправа на лодке Хо и Старый Дракон
-import * as ST from './state.js?v=12250955'; import * as WD from './world.js?v=12250955'; import { ATL, clamp } from './game.js?v=12250955'; import { MOBS, SKY } from './data.js?v=12250955'; import { Shot } from './actors.js?v=12250955'; import { pin } from './fx.js?v=12250955'; import { sfx, music } from './audio.js?v=12250955';
+import * as ST from './state.js?v=12251000'; import * as WD from './world.js?v=12251000'; import { ATL, clamp } from './game.js?v=12251000'; import { MOBS, SKY } from './data.js?v=12251000'; import { Shot } from './actors.js?v=12251000'; import { pin } from './fx.js?v=12251000'; import { sfx, music } from './audio.js?v=12251000';
 const { TS } = WD, R = (a, b) => a + Math.random() * (b - a), P2 = Math.PI * 2, wr = a => ((a + Math.PI) % P2 + P2) % P2 - Math.PI, hyp = Math.hypot, $ = s => document.querySelector(s);
 const pearl = () => (ST.S.elix.pearl || 0) > 0;
 /** цепочка земли идёт рядом с главным сюжетом. k: talk, kill, tome, sec, boss */
@@ -115,7 +115,7 @@ class Lung {
   draw() { if (this.off) return; const G = this.G, k = this.dn, X = this.X; this.c.draw(this.ha, this.open, this.fl > 0 ? 0xffffff : 0xf0f4ff, k > .02 ? (x, y, i) => Math.abs(x - X) < 460 && y < G + 60 ? y + (Math.max(y, G - 20 - 9 * Math.abs(Math.sin(i * .8 + 1))) - y) * k * (i ? 1 : 0) : y : null); for (const im of this.c.im) im.setTintMode(this.fl > 0 ? 2 : 0); if (this.fl > 0) for (const im of this.c.im) im.setTint(0x6a5a40); this.gw.setVisible(this.hy < G).setPosition(Math.round(this.hx), Math.round(this.hy)).setAlpha(.26 + (this.ph ? .12 : 0)).setScale(1.5); }
 }
 export class LungRun {
-  constructor(g, e) { this.g = g; this.e = e; this.id = 'lung'; this.x = e.x; this.gy = e.y; this.w = 352; this.st = 'load'; g.need('lung', () => { if (!this.off) this.st = 'wait'; }); }
+  constructor(g, e) { this.g = g; this.e = e; this.id = 'lung'; this.x = e.x; this.gy = e.y; this.w = 352; this.st = 'load'; g.need('lung', () => { if (!this.off) this.st = 'wait'; }); fetch(VU('s/lung.mp3')).catch(() => { }); }
   update(dt) {
     const g = this.g, h = g.hero; if (this.st === 'wait') { if (Math.abs(h.x - this.x) < 190 && Math.abs(h.y - this.gy) < 170 && h.st !== 'dead') this.begin(); return; }
     if (this.st === 'come') { h.x = clamp(h.x, this.x - this.w + 10, this.x + this.w - 10); h.lookY = Math.max(-34, (h.lookY || 0) - dt * 60); return; }
