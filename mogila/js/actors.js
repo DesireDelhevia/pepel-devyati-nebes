@@ -1,5 +1,6 @@
 // Герой, враги, жители, снаряды
-import { solid, floorAt, water, TS, get, BRK, THO, ghost } from './world.js?v=2612251834'; import { ATL, clamp, lerp } from './game.js?v=2612251834'; import { pin, COL } from './fx.js?v=2612251834'; import * as ST from './state.js?v=2612251834'; import { MOBS, CHAIN, WEAPONS, NPCS, RARE } from './data.js?v=2612251834'; import { ARTS } from './arts.js?v=2612251834'; import { sfx } from './audio.js?v=2612251834'; import * as CM from './charms.js?v=2612251834';
+import { solid, floorAt, water, TS, get, BRK, THO, ghost } from './world.js?v=2612251956'; import { ATL, clamp, lerp } from './game.js?v=2612251956'; import { pin, COL } from './fx.js?v=2612251956'; import * as ST from './state.js?v=2612251956'; import { MOBS, CHAIN, WEAPONS, NPCS, RARE } from './data.js?v=2612251956'; import { ARTS } from './arts.js?v=2612251956'; import { sfx } from './audio.js?v=2612251956'; import * as CM from './charms.js?v=2612251956';
+const RIM = { void: 0x9a58ff, shade: 0x6a58d8, reaper: 0x2fae6c, spider: 0x8a4cd0 };
 const G = 1700, ADD = 2, MUL = 0; let ids = 1; export const resetIds = () => { ids = 1; };
 export class Body {
   constructor(w, h) { this.w = w; this.h = h; this.x = this.y = this.vx = this.vy = 0; this.gr = false; this.wall = 0; this.dir = 1; this.id = ids++; }
@@ -97,9 +98,14 @@ export class Hero extends Body {
   }
   /** атлас внешности: выбранный облик, а без него сторож или Демон */
   look() { const k = this.g.wear?.at?.(); if (k) return k; return (this.demon > 0 || ST.S.realm >= 8) && ATL.herod ? 'herod' : 'hero'; }
+  /** контур в точку толщиной: чёрные облики всегда, остальные под землёй, иначе героя не видно на тёмном */
+  rim(at, f, no) {
+    const g = this.g, c = RIM[g.wear?.id], a = this.st === 'dead' || no ? 0 : c ? .95 : (g.dark || 0) * .42, L = this.rm ||= []; if (a < .04) { for (const i of L) i.setVisible(false); return; }
+    for (let i = 0; i < 4; i++) { const m = L[i] ||= g.add.image(0, 0, 'px').setDepth(44.9); if (m.texture.key !== at) m.setTexture(at); this.put(m, at, this.ck + '_' + this.fi, f, this.x + (i < 2 ? i * 2 - 1 : 0), this.y + (i > 1 ? i * 2 - 5 : 0), this.dir); m.setTint(c || 0xb4bce8).setTintMode(1).setAlpha(a * (i === 3 ? .55 : 1)).setVisible(true); }
+  }
   draw() {
-    if (!this.ck) return; const g = this.g, at = this.look(); if (this.sat !== at) { this.sat = at; this.sp.setTexture(at); } const f = (ATL[at].c[this.ck] || this.cl).f[this.fi], v = g.wt || 0xffffff, dm = this.demon > 0; this.put(this.sp, at, this.ck + '_' + this.fi, f, this.x, this.y, this.dir);
-    const bl = this.inv > 0 && this.st !== 'dash' && !dm && !this.demT && Math.floor(this.inv * 22) % 2, al = bl ? .45 : 1; this.sp.setAlpha(al).setTint(dm ? 0xffe0d8 : lt(v)); this.wp.setVisible(false); this.w2.setVisible(false); this.tip = null;
+    if (!this.ck) return; const g = this.g, at = this.look(); if (this.sat !== at) { this.sat = at; this.sp.setTexture(at); } const f = (ATL[at].c[this.ck] || this.cl).f[this.fi], v = g.wt || 0xffffff, dm = this.demon > 0; this.put(this.sp, at, this.ck + '_' + this.fi, f, this.x, this.y, this.dir); 
+    const bl = this.inv > 0 && this.st !== 'dash' && !dm && !this.demT && Math.floor(this.inv * 22) % 2, al = bl ? .45 : 1; this.sp.setAlpha(al).setTint(dm ? 0xffe0d8 : lt(v)); this.rim(at, f, dm || bl); this.wp.setVisible(false); this.w2.setVisible(false); this.tip = null;
     const n = this.ck === 'swp' && this.fi < 2 && this.wo ? this.wo : this.wn; if (n && ATL[n]) {
       const w = ATL[n].c.r, one = (im, gx, gy, a, l, z) => { const k = ((Math.round(a / 7.5) % 48) + 48) % 48, q = w.f[k]; if (im.texture.key !== n) im.setTexture(n); im.setVisible(true).setDepth(z); this.put(im, n, 'r_' + k, q, this.x + gx * this.dir, this.y + gy, this.dir); im.setScale(l < .55 ? Math.max(.4, l) : 1, 1).setAlpha(al); return q; };
       if (this.st === 'fly') { const L = w.f[0][2], ox = w.f[0][4], tl = clamp(Math.round(-this.vy / 95), -2, 2), a = tl * 7.5, r = a * Math.PI / 180, q = one(this.wp, -Math.cos(r) * (L / 2 - ox), 5 + Math.sin(r) * (L / 2 - ox), a, 1, 44.4); if (this.cls === 'du') one(this.w2, -Math.cos(r) * (L / 2 - ox) - 9, 8 + Math.sin(r) * (L / 2 - ox), a, 1, 44.2); this.tip = [this.x - Math.cos(r) * L / 2 * this.dir, this.y + 5 + Math.sin(r) * L / 2, Math.cos(r) * L * this.dir, -Math.sin(r) * L]; }
