@@ -1,5 +1,5 @@
 // Эффекты: удары, частицы, числа, погода, распад врага в пепел
-import { ATL } from './game.js?v=12251010'; import { SKY } from './data.js?v=12251010'; import { solid } from './world.js?v=12251010';
+import { ATL } from './game.js?v=12251011'; import { SKY } from './data.js?v=12251011'; import { solid } from './world.js?v=12251011';
 const R = (a, b) => a + Math.random() * (b - a);
 export const COL = { steel: [0x5a7ab8, 0xa8c8f0, 0xffffff], blood: [0xa01020, 0xf03038, 0xff9080], flame: [0xd04010, 0xff8c1c, 0xffd860], ice: [0x2a78c8, 0x6cc8f8, 0xc8f4ff], dark: [0x5a20b0, 0xa058ff, 0xdcb0ff], gold: [0xc07810, 0xffc02c, 0xfff090], jade: [0x108a50, 0x40d890, 0xb0ffd0] };
 /** поставить кадр на точку опоры; при развороте зеркалится и сама точка, иначе тело, рука и клинок разъезжаются */
