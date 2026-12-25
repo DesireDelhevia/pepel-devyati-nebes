@@ -1,6 +1,6 @@
 import Phaser from '../lib/phaser.js?v=425fc6d0';
-import * as WD from './world.js?v=12250953'; import './places.js?v=12250953'; import * as TR from './terrain.js?v=12250953';
-import { Game } from './game.js?v=12250953'; import { UI } from './ui.js?v=12250953'; import * as ST from './state.js?v=12250953';
+import * as WD from './world.js?v=12250955'; import './places.js?v=12250955'; import * as TR from './terrain.js?v=12250955';
+import { Game } from './game.js?v=12250955'; import { UI } from './ui.js?v=12250955'; import * as ST from './state.js?v=12250955';
 // ── экран: целое число физических точек на арт-пиксель, в портрете поворот ──
 const app = document.getElementById('app'), q = new URLSearchParams(location.search); export const view = { w: 699, h: 322, p: 1.3333, rot: false };
 export function layout() {
