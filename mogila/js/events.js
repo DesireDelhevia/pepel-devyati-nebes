@@ -1,5 +1,5 @@
 // События открытого мира: кровавая луна и упавшая звезда. Приходят сами, раз в несколько минут, только под открытым небом
-import * as ST from './state.js?v=12250914'; import * as WD from './world.js?v=12250914'; import { sfx } from './audio.js?v=12250914'; const { TS } = WD;
+import * as ST from './state.js?v=12250953'; import * as WD from './world.js?v=12250953'; import { sfx } from './audio.js?v=12250953'; const { TS } = WD;
 const mm = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 export class Events {
   constructor(g) { this.g = g; this.next = 200 + Math.random() * 120; this.bm = 0; this.k = 0; this.st = null; this.el = document.querySelector('#ev'); this.tk = 0; this.last = ''; this.r = g.add.rectangle(0, 0, g.view.w, g.view.h, 0xffffff).setOrigin(0).setScrollFactor(0).setDepth(88).setBlendMode(2).setVisible(false); }
@@ -13,7 +13,7 @@ export class Events {
   }
   moon() { const g = this.g; this.bm = 120; g.ui.shout('', 'Кровавая луна'); g.ui.toast('Кровавая луна: враги злее, слёз и опыта вдвое больше'); sfx('roar'); g.shake(5); }
   star() {
-    const g = this.g, h = g.hero, r = WD.REG.find(r => r.id === g.region); let x = 0; for (let i = 0; i < 40 && !x; i++) { const q = Math.round(h.x / TS + (Math.random() < .5 ? -1 : 1) * (48 + Math.random() * 50)); if (q < Math.max(46, r.a + 8) || q > Math.min(2468, r.b - 8)) continue; const y = Math.floor(WD.gy(q) / TS); if (Math.abs(WD.gy(q - 2) - WD.gy(q + 2)) < 26 && WD.get(q, y + 1) === WD.SOL && WD.get(q, y - 2) === WD.AIR && WD.get(q, y - 4) === WD.AIR) x = q; } if (!x) { this.next = 20; return; }
+    const g = this.g, h = g.hero, r = WD.REG.find(r => r.id === g.region); let x = 0; for (let i = 0; i < 40 && !x; i++) { const q = Math.round(h.x / TS + (Math.random() < .5 ? -1 : 1) * (48 + Math.random() * 50)); if (q < Math.max(46, r.a + 8) || q > (r.id === 'sea' ? 3130 : Math.min(2468, r.b - 8)) || r.id === 'sea' && q < 2582) continue; const y = Math.floor(WD.gy(q) / TS); if (Math.abs(WD.gy(q - 2) - WD.gy(q + 2)) < 26 && WD.get(q, y + 1) === WD.SOL && WD.get(q, y - 2) === WD.AIR && WD.get(q, y - 4) === WD.AIR) x = q; } if (!x) { this.next = 20; return; }
     const X = x * TS, Y = WD.gy(x), im = g.prop('star', X, Y + 3, 0, 0); im.setDepth(14).setTint(0xffffff); const gl = g.add.image(X, Y - 40, 'glow').setTint(0xffd060).setBlendMode(1).setDepth(13).setAlpha(.7), bm = g.add.image(X, Y, 'px').setOrigin(.5, 1).setScale(5, 700).setTint(0xffe090).setBlendMode(1).setDepth(12).setAlpha(.4); gl.L = { r: 160, c: 0xffd060 }; g.lights.push(gl);
     const e = { k: 'star', x: X, y: Y }; const o = this.st = { e, x: X, y: Y, t: 100, im, g: gl, bm, use: 'Взять звезду', destroy: () => { im.destroy(); gl.destroy(); bm.destroy(); g.lights = g.lights.filter(q => q !== gl); g.things.delete(o); this.st = null; this.next = 360 + Math.random() * 300; } }; g.things.add(o); g.fx.boom('gold', X, Y - 30, 1); g.shake(6); sfx('boom'); g.ui.toast(`Упала звезда: ${X > h.x ? 'направо' : 'налево'}, ${Math.round(Math.abs(X - h.x) / TS / 3)} м. Пока не погасла!`);
   }

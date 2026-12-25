@@ -22,7 +22,7 @@ def circ(c, r, n=40, a0=0, a1=2 * np.pi): t = np.linspace(a0, a1, n); r = np.bro
 class Rel:
     def __init__(s): s.L = []
     def add(s, P, m, h=.02, prof='ridge', bev=None, z=0., pat=None, hole=None): s.L.append((np.asarray(P, float), m, h, prof, bev, z, pat, hole)); return s
-    def draw(s, w, h, ppm, org, ang=0., ss=4, sy=1., key=(.42, -.62, .66), rim=(-.80, -.35, .12), outline=True, amb=.16, kd=.66, hem=.24, q=True, flip=1):
+    def draw(s, w, h, ppm, org, ang=0., ss=4, sy=1., key=(.42, -.62, .66), rim=(-.80, -.35, .12), outline=True, amb=.16, kd=.66, hem=.24, q=True, flip=1, olf=None):
         W, H = w * ss, h * ss; k = ppm * ss; HT = np.full((H, W), -9., np.float32); I = np.zeros((H, W), np.int32); N = np.zeros((H, W, 3), np.float32); N[..., 2] = 1; ca, sa = math.cos(ang), math.sin(ang); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); xx = (xx + .5) / ss - org[0]; yy = -((yy + .5) / ss - org[1]); U = (xx * ca + yy * sa) / ppm; Vv = (-xx * sa + yy * ca) / ppm / sy * flip
         for P, m, ht, prof, bev, z, pat, hole in s.L:
             def tr(P): X = P[:, 0] * ca - P[:, 1] * sy * flip * sa; Y = P[:, 0] * sa + P[:, 1] * sy * flip * ca; return np.round(np.column_stack([(X * ppm + org[0]) * ss, (org[1] - Y * ppm) * ss]) * 16 - 8).astype(np.int32)
@@ -34,8 +34,9 @@ class Rel:
             if prof == 'ridge': f = np.minimum(d / b, 1) * ht
             elif prof == 'round': t = np.clip(d / b, 0, 1); f = np.sqrt(np.maximum(1 - (1 - t) ** 2, 0)) * ht
             elif prof == 'flat': f = np.where(d > 0, ht, 0) * 1.
+            elif prof == 'cyl': v0, v1 = P[:, 1].min(), P[:, 1].max(); f = np.sqrt(np.maximum(1 - ((Vv[y0:y1, x0:x1] - (v0 + v1) / 2) / ((v1 - v0) / 2)) ** 2, 0)) * ht   # валик: высота только поперёк, стыки без швов
             else: t = np.clip(d / b, 0, 1); f = (t * t * (3 - 2 * t)) * ht
-            f = cv2.GaussianBlur(f.astype(np.float32), (0, 0), .8 * ss / 4) if prof != 'flat' else f.astype(np.float32); gx = cv2.Sobel(f, cv2.CV_32F, 1, 0, ksize=3) / 8 * k; gy = cv2.Sobel(f, cv2.CV_32F, 0, 1, ksize=3) / 8 * k; n = np.dstack([-gx, -gy, np.ones_like(gx)]); n /= np.linalg.norm(n, axis=2, keepdims=True); tz = f + z; u = (mm > 0) & (tz >= HT[y0:y1, x0:x1] - 1e-6); HT[y0:y1, x0:x1][u] = tz[u]; N[y0:y1, x0:x1][u] = n[u]; idm = np.full(mm.shape, ID[m], np.int32)
+            f = cv2.GaussianBlur(f.astype(np.float32), (0, 0), .8 * ss / 4) if prof not in ('flat', 'cyl') else f.astype(np.float32); gx = cv2.Sobel(f, cv2.CV_32F, 1, 0, ksize=3) / 8 * k; gy = cv2.Sobel(f, cv2.CV_32F, 0, 1, ksize=3) / 8 * k; n = np.dstack([-gx, -gy, np.ones_like(gx)]); n /= np.linalg.norm(n, axis=2, keepdims=True); tz = f + z; u = (mm > 0) & (tz >= HT[y0:y1, x0:x1] - 1e-6); HT[y0:y1, x0:x1][u] = tz[u]; N[y0:y1, x0:x1][u] = n[u]; idm = np.full(mm.shape, ID[m], np.int32)
             if pat: r = pat(U[y0:y1, x0:x1], Vv[y0:y1, x0:x1], d, idm); idm = r if r is not None else idm
             I[y0:y1, x0:x1][u] = idm[u]
         l = nz(np.array(key, float)).astype(np.float32); L = np.clip(N @ l, 0, 1); hz = np.where(I > 0, HT, 0); sh = np.ones((H, W), np.float32)
@@ -50,7 +51,9 @@ class Rel:
         for n_, i_ in ID.items():
             if n_ != '-': LUT[i_] = RAMP[n_]
         m = oi > 0; out[m, :3] = LUT[oi[m], qi[m]]; out[m, 3] = 255; s.oi = oi
-        if outline: outl(out, oi, LUT)
+        if outline:
+            q_ = out.copy() if olf else None; outl(out, oi, LUT)
+            if olf: Y_, X_ = np.mgrid[0:h, 0:w].astype(np.float32); X_ = X_ + .5 - org[0]; Y_ = -(Y_ + .5 - org[1]); no_ = ~olf((X_ * ca + Y_ * sa) / ppm, (-X_ * sa + Y_ * ca) / ppm / sy * flip) & (q_[..., 3] == 0); out[no_] = 0
         return out
 def outl(out, oi, LUT, k=.5):
     h, w = oi.shape; nb4 = np.zeros((h, w), np.int32)

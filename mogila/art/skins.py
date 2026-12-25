@@ -130,7 +130,7 @@ if __name__ == '__main__':
             rec, H_, look = SK[n]; A = mkhero.frames(Char(rec, H_, look), only=cl, post=POST.get(n)); L += [A[c]['f'][min(3, len(A[c]['f']) - 1)] for c in cl if c in A]
         print(sheet(L, len(cl) * (4 if len(sel) > 3 else 1), z))
     elif a == 'face':
-        sel = list(SK); from mobs import LK as L2; import dragon; r = Rel(); dragon.head(r, dragon.PAL['gold'], .22); E = {k: dict(f=[bust(*L2[k][:3], ppm=196 * 1.84 / L2[k][1])], anchor=(0, 0)) for k in ('yue', 'ho', 'lin')}; E['lung'] = dict(f=[r.draw(104, 104, 62, (42, 56), 0, 4)], anchor=(0, 0)); atlas('fskin', {**{k: dict(f=[(POST.get(k) or (lambda i: i))(bust(*SK[k], ppm=196 * 1.84 / SK[k][1] * .92))], anchor=(0, 0)) for k in sel}, **E}, (0, 0), 512); print(sheet([E[k]['f'][0] for k in E], 4, 3))
+        sel = list(SK); from mobs import LK as L2; import dragon; r = Rel(); dragon.head(r, dragon.PAL['lord'], .22); r.L = r.L[:-1]; E = {k: dict(f=[bust(*L2[k][:3], ppm=196 * 1.84 / L2[k][1])], anchor=(0, 0)) for k in ('yue', 'ho', 'lin')}; E['lung'] = dict(f=[r.draw(104, 104, 62, (42, 56), 0, 4)], anchor=(0, 0)); atlas('fskin', {**{k: dict(f=[(POST.get(k) or (lambda i: i))(bust(*SK[k], ppm=196 * 1.84 / SK[k][1] * .92))], anchor=(0, 0)) for k in sel}, **E}, (0, 0), 512); print(sheet([E[k]['f'][0] for k in E], 4, 3))
     else:
         from multiprocessing import Pool; sel = sys.argv[2].split(',') if len(sys.argv) > 2 else list(SK)
         with Pool(2) as p:

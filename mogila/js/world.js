@@ -1,5 +1,5 @@
 // Цельный мир: тайлы 16 px, профили склонов, пещеры, тайники, места. Детерминирован
-export const TS = 16, W = 2520, H = 330;
+export const TS = 16, W = 3320, H = 330;
 /** с 20 декабря по 14 января в деревне Новый год */
 export const NY = () => { const d = new Date(), m = d.getMonth(), q = d.getDate(); return m === 11 && q >= 20 || m === 0 && q <= 14; };
 export const T = new Uint8Array(W * H), HL = new Uint8Array(W * H), HR = new Uint8Array(W * H), BG = new Uint8Array(W * H);
@@ -12,12 +12,13 @@ export const REG = [
   { id: 'city', n: 'Город Фонарей', a: 1500, b: 1980, lv: [28, 42], y: 178 },
   { id: 'canyon', n: 'Алый каньон', a: 1980, b: 2490, lv: [40, 56], y: 170 },
   { id: 'gate', n: 'Небесные врата', a: 1130, b: 1720, lv: [58, 75], y: 60, sky: 1 },
-  { id: 'abyss', n: 'Бездна', a: 1060, b: 1500, lv: [10, 80], y: 270, deep: 1 }];
+  { id: 'abyss', n: 'Бездна', a: 1060, b: 1500, lv: [10, 80], y: 270, deep: 1 },
+  { id: 'sea', n: 'Драконье море', a: 2520, b: 3290, lv: [14, 90], y: 178, deep: 1 }];
 const BIDX = Object.fromEntries(REG.map((r, i) => [r.id, i]));
 let sd = 7; export const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }; export const seed = s => { sd = (s % 2147483646) + 1; }; const R = (a, b) => a + rnd() * (b - a), RI = (a, b) => Math.floor(R(a, b + 1)), pick = a => a[Math.floor(rnd() * a.length)];
 const I = (x, y) => y * W + x;
 export const surf = new Float32Array(W + 1);   // высота поверхности в px на границах тайлов
-export function regAt(x, y) { const tx = x / TS, ty = y / TS; if (ty < 112 && tx > 1080 && tx < 1760) return BIDX.gate; if (ty > 238 && tx > 1040 && tx < 1520) return BIDX.abyss; for (let i = 0; i < 5; i++) if (tx < REG[i].b) return i; return 4; }
+export function regAt(x, y) { const tx = x / TS, ty = y / TS; if (tx >= 2520) return BIDX.sea; if (ty < 112 && tx > 1080 && tx < 1760) return BIDX.gate; if (ty > 238 && tx > 1040 && tx < 1520) return BIDX.abyss; for (let i = 0; i < 5; i++) if (tx < REG[i].b) return i; return 4; }
 export function set(x, y, t, hl = 0, hr = 0) { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = I(x, y); T[i] = t; HL[i] = hl; HR[i] = hr; }
 export const get = (x, y) => x < 0 || x >= W || y >= H ? SOL : y < 0 ? AIR : T[I(x, y)];
 export function solid(px, py) { const x = Math.floor(px / TS), y = Math.floor(py / TS), t = get(x, y); if (t === SOL || t === BRK || t === THO && !ghost.v) return true; if (t === SLO) { const i = I(x, y), f = (px - x * TS) / TS; return py >= (y + 1) * TS - (HL[i] + (HR[i] - HL[i]) * f); } return false; }
@@ -53,13 +54,14 @@ export function gen() {
     else if (x < 1060) y = 176 + oct(x, .036, 2) * 5 + oct(x, .013, 5) * 4;
     else if (x < 1500) y = 178 + oct(x, .05, 3) * 2.2 - 21 * Math.exp(-(((x - 1262) / 62) ** 2)) * 1;
     else if (x < 1980) y = 179 + oct(x, .02, 1) * .8;
-    else y = 172 + oct(x, .03, 7) * 3.4 + (x > 2470 ? -(x - 2470) * 1.6 : 0);
+    else if (x < 2520) y = 172 + oct(x, .03, 7) * 3.4 + (x > 2470 ? -(x - 2470) * 1.6 : 0);
+    else y = 178 - Math.max(0, 2556 - x) * .95 - Math.max(0, x - 3264) * 1.6;
     surf[x] = y * TS; }
   for (const b of [560, 1060, 1500, 1980]) for (let i = -14; i <= 14; i++) { const t = (i + 14) / 28; surf[b + i] = surf[b - 14] * (1 - t) + surf[b + 14] * t; }
   for (let k = 0; k < 2; k++) for (let x = 1; x < W; x++) { const d = surf[x] - surf[x - 1]; if (Math.abs(d) > 15) surf[x] = surf[x - 1] + Math.sign(d) * 15; }
   for (let x = 0; x <= W; x++) surf[x] = Math.round(surf[x]);
   build();
-  for (const r of [[1060, 170, 1500, 232], [560, 150, 1060, 240], [60, 100, 560, 240], [1500, 170, 1980, 240], [1980, 150, 2490, 240], [1050, 238, 1512, 326]]) slopes(...r);
+  for (const r of [[1060, 170, 1500, 232], [560, 150, 1060, 240], [60, 100, 560, 240], [1500, 170, 1980, 240], [1980, 150, 2490, 240], [1050, 238, 1512, 326], [2560, 150, 3270, 300]]) slopes(...r);
 }
 let build = () => { };
 export const setBuild = f => { build = f; };

@@ -100,8 +100,13 @@ def music():
     J['gate'] = track('gate', 72, 57, 'yo', 16, 63, [0, 2, 3, 1], lead=1.1, pluck=.9, arp=True, padc=1100, bellz=.7, dr=['g...............', '................', 'X...............', '........x.......'])
     J['abyss'] = track('abyss', 54, 43, 'insen', 13, 71, [0, 1, 0, 3], lead=.55, pluck=.7, dens=.3, padc=380, wind=.08, bellz=.45, dr=['X...............', '........X.......', '................', 'g...............'])
     J['boss'] = track('boss', 148, 45, 'hira', 32, 85, [0, 0, 3, 3, 4, 4, 0, 1], lead=1.1, pluck=1.1, arp=True, padc=900, bass=1.3, dr=['X.x.X.x.X.xxX.x.', 'X.x.X.xxX.x.XxXc'], lv=.95)
-    json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
+    sea(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
+def sea(J):
+    """Драконье море: прибой, вёсла, далёкий колокол; Старый Дракон: барабаны бури и низкие трубы"""
+    J['sea'] = track('sea', 70, 48, 'kumoi', 16, 97, [0, 3, 1, 4, 0, 2, 3, 1], lead=1.05, pluck=.85, dens=.40, padc=640, wind=.13, bellz=.5, dr=['X.........x.....', '....t...........', 'X.........x...x.', '....t.......g...'])
+    J['lung'] = track('lung', 138, 43, 'hira', 32, 103, [0, 0, 1, 1, 3, 3, 4, 2], lead=1.25, pluck=1.0, arp=True, padc=1250, bass=1.6, wind=.03, bellz=.18, dr=['X..xX..xX.X.XxXx', 'X..xX.xxX.X.XXXc', 'X..xX..xX.xxX.Xx', 'XxXxX.xxX.XxXXXc'], lv=.96)
 if __name__ == '__main__':
     if len(sys.argv) < 2 or sys.argv[1] == 's': sfxs()
     if len(sys.argv) < 2 or sys.argv[1] == 'm': music()
+    if len(sys.argv) > 1 and sys.argv[1] == 'sea': J = json.load(open(f'{OUT}/music.json')); sea(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
     os.system(f'du -ch {OUT}/* | tail -12')

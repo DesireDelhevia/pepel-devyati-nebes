@@ -61,6 +61,7 @@ BIO = dict(
  city=dict(P='#1a1210 #2e1f1a #4a3228 #6e4c3a #96705a #c49e80', gr='stone', style='stone', hmax=0, soil=.9, wall='#110c0e #1c1416 #2a1e1e #3c2c2a', n=0, kind='brick'),
  canyon=dict(P='#1e0c10 #3a1618 #5e2620 #8c3e2a #b8623a #e09a5e', gr='sandr #7a3020 #a84c2a #d0743a #eca054 #fbcc80 #fff0c0', style='sand', hmax=5, soil=.6, wall='#14080c #241012 #361a18 #4c2620', n=22),
  gate=dict(P='#2a2440 #463c60 #6c6088 #9a8eb0 #c8bed0 #f4ecec', gr='marbr #6c6088 #9a8eb0 #c8bed0 #e8dfe2 #f8f2ea #ffffff', style='stone', hmax=0, soil=.9, wall='#1a1630 #282244 #3a325c #50467a', n=0, kind='brick'),
+ sea=dict(P='#0a101c #142034 #22364e #365472 #587e98 #8cb2c2', gr='psand #34384c #5c6072 #8e8c90 #c0b49e #e4d8ba #fbf5de', style='sand', hmax=5, soil=.62, wall='#070c16 #0d1624 #162438 #21344c', n=24),
  abyss=dict(P='#07060e #0e0b1a #1a1430 #2a204a #40326a #64509a', gr='agrass #0a0820 #1a1044 #38207a #6a3ac0 #a870f0 #e0c0ff', style='moss', hmax=8, soil=.55, wall='#050409 #0a0812 #110d1e #1a142c', n=26))
 def biome(k):
     b = BIO[k]; P = pal(b['P']); g = b['gr'].split(); 

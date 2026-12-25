@@ -78,7 +78,28 @@ def abyss_():
     for i in range(7):   # рёбра великана
         x = 300 + i * 34; r = Rel(); r.add(strip(bez((-.1, -.3), (-.5, 1.4), (.0, 2.8), (.75, 3.2)), (.34, .26, .16, .04)), 'bone', .1, 'round'); im = mono(r, 110, 180, 44, (44, 172), 0, pal('#1c1640 #2c2260 #463888 #7864bc')); put(Hh, im, (44, 172), x, 322)
     L['hill'] = Hh; N_, top = cav(340, 50, pal('#040310 #070518 #0d0a26 #161038'), 85, 7, 0, 0, False); L['near'] = N_; return L, dict(moon=-.20, bg='#070418')
-ALL = dict(bamboo=bamboo_, snow=snow_, city=city_, canyon=canyon_, gate=gate_, abyss=abyss_)
+def sea_():
+    import props2; PR.update(props2.P2); rg = np.random.RandomState(21); yy, xx = np.mgrid[0:H1, 0:WL].astype(float)
+    L = dict(sky=grad([(0, '#040814'), (.22, '#0a1a36'), (.44, '#14405e'), (.60, '#2c7486'), (.72, '#74b0a8'), (.80, '#cfe0b4'), (1, '#7ab0ac')])); L['moon'] = sun(38, '#7cb4b8 #a4d0c4 #cce6d0 #e8f6e0 #f8fff0 #ffffff', '#8cd0c4', 19)
+    L['cloud'] = clouds(WL, 200, pal('#081226 #12263e #20445c #3c7480 #8cbcac'), 91, 3, 7, .42, .26, (1, -1), 1.2, (.55, .35))
+    def water(G, y0, P, seed, gl=0.):
+        m = yy >= y0; n = fbm(WL, H1, 14, 90, seed, 4); n2 = fbm(WL, H1, 40, 120, seed + 3, 3); d = np.clip((yy - y0) / 70, 0, 1); v = np.clip(.62 - d * .40 + (n - .5) * .85 + (n2 - .5) * .35, 0, 1); v = np.where(yy < y0 + 1.5, .95, v); C_ = rampd(v, P, .5); G[m, :3] = C_[m]; G[m, 3] = 255
+        if gl: w = 16 + (yy - y0) * .55; s = (np.abs(xx - 512) < w * (.4 + n)) & (np.sin(yy * 1.25 + n * 9) > .15) & m; G[s, :3] = hexc('#d8f0d0')
+        return G
+    def karst(P, n, y0, hr, wr, seed, fog, fy, k=.9):
+        q = np.random.RandomState(seed); top = np.full(WL, 999.); X = np.arange(WL)
+        for i in range(n):
+            x0 = q.uniform(0, WL); h_ = q.uniform(*hr); w = q.uniform(*wr); dx = np.abs((X - x0 + WL / 2) % WL - WL / 2) / w; pr = np.where(dx < 1, 1 - np.minimum(dx, 1) ** q.uniform(2.6, 4.6), -1); top = np.minimum(top, np.where(pr > 0, y0 - h_ * pr, 999))
+        top = top + (fbm(WL, 1, 90, 1, seed + 2, 4)[0] - .5) * 12; G = blank(); st = fbm(WL, H1, 130, 9, seed + 4, 4, .6); tx = fbm(WL, H1, 50, 34, seed + 5, 4); sl = np.gradient(cv2.GaussianBlur(np.where(top > 900, y0, top).astype(np.float32)[None], (0, 0), 2.)[0]); m = (yy >= top[None]) & (top[None] < 900) & (yy < y0 + 4); v = np.clip(.42 + (st - .5) * 1.0 + (tx - .5) * .4 + np.clip(-sl * .06, -.24, .24)[None] + .30 * np.exp(-np.clip(yy - top[None], 0, 400) / 6), 0, 1); C_ = rampd(v, P, .5); G[m, :3] = C_[m]; G[m, 3] = 255; return fogfade(G, fog, *fy, k)
+    F = blank(); over(F, karst(pal('#3a7484 #4c8a94 #66a4a4 #8cc0b4'), 9, 256, (40, 120), (16, 44), 92, '#9cccb8', (150, 262), .85), 0, 0); water(F, 254, pal('#2a6478 #3c8090 #58a0a4 #90c8b8'), 93, 1); L['far'] = F
+    M = blank(); P = pal('#122c40 #1c4256 #2c5e70 #4a8890'); [(lambda ia, x, y: put(M, ia[0], ia[1], x, y))(monoP(k, P, pp, lit='#ffd890'), x, y) for x, k, pp, y in ((210, 'cityC', 25, 226), (985, 'light', 26, 284))]; B2 = pal('#1c4256 #2a5a6c #42808a #6cacaa'); [(lambda ia, x: put(M, ia[0], ia[1], x, 292))(monoP(k, B2, pp, flip=f), x) for x, k, pp, f in ((640, 'ribs', 42, False), (838, 'ribs2', 38, True))]
+    over(M, karst(pal('#14364c #1e4a60 #2e6676 #4c8a90'), 6, 280, (70, 165), (26, 58), 95, '#5c9ca0', (130, 296), .72), 0, 0); water(M, 280, pal('#10344a #1a4a60 #2c6c7c #529a9c'), 96); L['mid'] = M
+    Hh = blank(); P = pal('#0a1e30 #102c42 #1a4258 #2e6474')
+    for x, k, pp, y in ((130, 'wreckA', 44, 330), (520, 'wreckB', 50, 326), (760, 'wreckA', 34, 322), (330, 'basA', 60, 330), (930, 'basA', 50, 330)): im, an = monoP(k, P, pp, ang={130: -7, 760: 6}.get(x, 0), flip=x == 760); put(Hh, im, an, x, y)
+    water(Hh, 312, pal('#0a2034 #0f2e44 #1a465c #347080'), 97); L['hill'] = Hh; G = blank(); tp = line(342, 16, 5, 98); P = pal('#050c18 #081424 #0e2032 #18344a')
+    for i in range(16): x = rg.randint(0, WL); k = ('pierp', 'basB', 'anch', 'weed', 'corA', 'pierp')[rg.randint(6)]; im, an = monoP(k, P, 62); put(G, im, an, x, tp[x] + 6)
+    L['near'] = ground(G, tp, P, 99); return L, dict(moon=-.50, bg='#0a1830')
+ALL = dict(bamboo=bamboo_, snow=snow_, city=city_, canyon=canyon_, gate=gate_, abyss=abyss_, sea=sea_)
 if __name__ == '__main__':
     import sys; O = []
     for k in (sys.argv[1].split(',') if len(sys.argv) > 1 else ALL):
