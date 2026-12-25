@@ -49,6 +49,14 @@ def sfxs():
     T = 1.42; n = int(T * SR); t = np.arange(n) / SR; f0 = np.interp(t, [0, .10, .42, .95, 1.42], [640, 1180, 1040, 640, 350]); w = 2 * np.pi * np.cumsum(10.2 + 2.4 * t) / SR; q = np.clip((t - .10) * 6, 0, 1); ph = 2 * np.pi * np.cumsum(f0 * (1 + .075 * q * np.sin(w))) / SR
     y = sum(a_ * np.sin(k * ph + k) for k, a_ in enumerate((.8, 1, .7, .5, .32, .2, .12, .07), 1)) * (1 - .42 * q * (.5 + .5 * np.sin(w + 1.3))) + bp(N(T), 900, 4200) * .55 * (.6 + .4 * np.sin(w)); y = bp(np.tanh(y * .8), 420, 3600) * np.interp(t, [0, .05, .7, 1.1, 1.42], [0, 1, .9, .55, 0]); add('neigh', y, .34)
     n = int(.5 * SR); t = np.arange(n) / SR; add('snort', (lp(N(.5), 1500) + .5 * bp(N(.5), 1500, 3800)) * (.35 + .65 * np.abs(np.sin(2 * np.pi * 13 * t))) * np.interp(t, [0, .03, .16, .5], [0, 1, .7, 0]), .22)
+    # живность: ворон, крылья, кот, мышь под потолком, журавль
+    def voice(d, F, form, br=.25, am=0, k=1.): n = int(d * SR); t = np.arange(n) / SR; f0 = np.interp(t / d, *F); ph = 2 * np.pi * np.cumsum(f0) / SR; y = sum(np.sin(h * ph + h * h * .7) / h ** k for h in range(1, 14)); y = y + N(d)[:n] * br * 3; y = y * (1 - am * (.5 + .5 * np.sin(2 * np.pi * am * 30 * t))) if am else y; return sum(bp(y, lo, hi) * g for lo, hi, g in form)
+    for i, (a_, b_) in enumerate(((600, 430), (520, 350))): d = .30 + .06 * i; add(f'caw{i}', np.tanh(1.6 * voice(d, ([0, .15, 1], [a_ * .8, a_, b_]), ((900, 1700, 1), (2200, 3400, .7)), .8, .9, .5)) * np.interp(np.arange(int(d * SR)) / SR / d, [0, .08, .6, 1], [0, 1, .8, 0]), .22)
+    add('flap', mix(*[(lp(N(.06), 1500 - i * 90) * np.sin(np.linspace(0, np.pi, int(.06 * SR))) ** 1.5, i * .062 + .004 * (i % 3), .95 - i * .09) for i in range(9)]), .24)
+    n = int(1.7 * SR); t = np.arange(n) / SR; add('purr', lp(N(1.7)[:n], 420) * (.12 + .88 * (np.sin(2 * np.pi * 24.5 * t) > -.1)) * (.55 + .45 * np.sin(2 * np.pi * .62 * t - 1.2)) * np.interp(t, [0, .2, 1.4, 1.7], [0, 1, 1, 0]), .30)
+    add('meow', voice(.52, ([0, .25, .6, 1], [470, 690, 600, 400]), ((500, 1100, 1), (1500, 2500, .5)), .06, 0, 1.1) * np.interp(np.arange(int(.52 * SR)) / SR, [0, .06, .32, .52], [0, 1, .8, 0]), .16)
+    add('squeak', mix(*[(swp(6900 - i * 500, 4700, .036) * np.sin(np.linspace(0, np.pi, int(.036 * SR))), o_, g_) for i, (o_, g_) in enumerate(((0, 1), (.055, .8), (.13, .6)))]), .07)
+    add('crane', np.tanh(1.3 * voice(.95, ([0, .1, .45, .5, 1], [700, 930, 880, 960, 760]), ((700, 1500, 1), (1900, 3200, .5)), .15, .95, .8)) * np.interp(np.arange(int(.95 * SR)) / SR, [0, .05, .42, .47, .54, .95], [0, 1, .7, .15, .9, 0]), .15)
     x = []; J = {}; o = 0
     for k, v in S.items(): J[k] = [round(o / SR, 4), round(len(v) / SR, 4)]; x += [v, np.zeros(int(.03 * SR))]; o += len(v) + int(.03 * SR)
     x = np.concatenate(x); wv('/tmp/sfx.wav', x[:, None]); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/sfx.wav', '-c:a', 'flac', '-compression_level', '12', f'{OUT}/sfx.flac'], check=True); json.dump(J, open(f'{OUT}/sfx.json', 'w'), separators=(',', ':')); print('звуков', len(J), round(o / SR, 1), 'с', os.path.getsize(f'{OUT}/sfx.flac') // 1024, 'КБ')
@@ -105,12 +113,30 @@ def music():
     J['gate'] = track('gate', 72, 57, 'yo', 16, 63, [0, 2, 3, 1], lead=1.1, pluck=.9, arp=True, padc=1100, bellz=.7, dr=['g...............', '................', 'X...............', '........x.......'])
     J['abyss'] = track('abyss', 54, 43, 'insen', 13, 71, [0, 1, 0, 3], lead=.55, pluck=.7, dens=.3, padc=380, wind=.08, bellz=.45, dr=['X...............', '........X.......', '................', 'g...............'])
     J['boss'] = track('boss', 148, 45, 'hira', 32, 85, [0, 0, 3, 3, 4, 4, 0, 1], lead=1.1, pluck=1.1, arp=True, padc=900, bass=1.3, dr=['X.x.X.x.X.xxX.x.', 'X.x.X.xxX.x.XxXc'], lv=.95)
-    sea(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
+    sea(J); song(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
 def sea(J):
     """Драконье море: прибой, вёсла, далёкий колокол; Старый Дракон: барабаны бури и низкие трубы"""
     J['sea'] = track('sea', 70, 48, 'kumoi', 16, 97, [0, 3, 1, 4, 0, 2, 3, 1], lead=1.05, pluck=.85, dens=.40, padc=640, wind=.13, bellz=.5, dr=['X.........x.....', '....t...........', 'X.........x...x.', '....t.......g...'])
     J['lung'] = track('lung', 138, 43, 'hira', 32, 103, [0, 0, 1, 1, 3, 3, 4, 2], lead=1.25, pluck=1.0, arp=True, padc=1250, bass=1.6, wind=.03, bellz=.18, dr=['X..xX..xX.X.XxXx', 'X..xX.xxX.X.XXXc', 'X..xX..xX.xxX.Xx', 'XxXxX.xxX.XxXXXc'], lv=.96)
+def song(J):
+    """слепая Хэ играет на цитре: одна мелодия, щипки с подтяжкой, переборы, без барабанов"""
+    bt = 60 / 58; T = bt * 4 * 8; n = int((T + 3) * SR); L = np.zeros((n, 2))
+    def warp(y, c): k = np.cumsum(2 ** (np.interp(np.arange(len(y)) / SR, *c) / 12)); return np.interp(k, np.arange(len(y)), y)
+    def put(m, t, d, g, pan=0., bend=None, vib=0):
+        y = ks(mt(m), d + .9, .46, .9975, seed=int(t * 7)); y = warp(y, bend) if bend else y
+        if vib: q = np.arange(len(y)) / SR; y = np.interp(np.arange(len(y)) + np.sin(2 * np.pi * 5.4 * q) * np.clip(q - .35, 0, 1) * vib * SR / 1000, np.arange(len(y)), y)
+        i = int(t * SR); e = min(len(y), n - i); L[i:i + e, 0] += y[:e] * g * (1 - max(0, pan)); L[i:i + e, 1] += y[:e] * g * (1 + min(0, pan))
+    M = [[(0, 69, 2, 'v'), (2, 70, .5), (2.5, 69, .5), (3, 65, 1)], [(0, 64, 1.5, 'u'), (1.5, 65, .5), (2, 62, 2, 'v')], [(0, 74, 1.5, 'v'), (1.5, 70, .5), (2, 69, 1), (3, 65, .5), (3.5, 64, .5)], [(0, 69, 2.6, 'uv')], [(0, 77, 1, 'v'), (1, 76, 1), (2, 74, 1, 'u'), (3, 70, 1)], [(0, 69, 2, 'v'), (2, 65, .5), (2.5, 69, .5), (3, 70, 1, 'u')], [(0, 69, 1), (1, 65, 1), (2, 64, 1, 'u'), (3, 65, .5), (3.5, 64, .5)], [(0, 62, 3, 'v')]]
+    B = [(38, 50, 57, 62), (45, 52, 57), (34, 46, 53, 58), (41, 53, 57), (38, 50, 57, 65), (34, 46, 53, 62), (45, 52, 57, 64), (38, 50, 57, 62)]
+    for b in range(8):
+        t0 = b * 4 * bt
+        for i, m in enumerate(B[b]): put(m, t0 + i * .085, 3.4, .30 if i == 0 else .19, -.25 + i * .12)
+        put(B[b][1] + 12, t0 + 2.5 * bt, 1.6, .10, -.3)
+        for q in M[b]: put(q[1], t0 + q[0] * bt + .02, q[2] * bt, .46, .12, ([0, .05, .20], [-2, -2, 0]) if 'u' in (q[3] if len(q) > 3 else '') else None, .34 if 'v' in (q[3] if len(q) > 3 else '') else 0)
+        if b in (3, 7): [put(m, t0 + 2.75 * bt + i * .062, 1.2, .16 + .012 * i, .3 - i * .05) for i, m in enumerate([50, 52, 53, 57, 58, 62, 64, 65, 69, 70, 74, 76, 77] if b == 3 else [81, 77, 76, 74, 70, 69, 65, 64, 62, 58, 57, 53])]
+    y = rev(L, 3.4, .55); m = int(T * SR); f = int(2.5 * SR); y = y[:m + f]; y[:f] += y[m:m + f] * np.linspace(1, 0, f)[:, None] ** .5; y[m:m + f] = y[:f]; y = np.tanh(y / np.abs(y).max() * 1.1) * .8; wv('/tmp/he.wav', y); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/he.wav', '-c:a', 'libmp3lame', '-b:a', '96k', f'{OUT}/he.mp3'], check=True); J['he'] = round(T, 4)
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == 'he': J = json.load(open(f'{OUT}/music.json')); song(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
     if len(sys.argv) < 2 or sys.argv[1] == 's': sfxs()
     if len(sys.argv) < 2 or sys.argv[1] == 'm': music()
     if len(sys.argv) > 1 and sys.argv[1] == 'sea': J = json.load(open(f'{OUT}/music.json')); sea(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)

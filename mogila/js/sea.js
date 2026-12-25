@@ -1,5 +1,5 @@
 // Драконье море: цепочка Лин, переправа на лодке Хо и Старый Дракон
-import * as ST from './state.js?v=12251104'; import * as WD from './world.js?v=12251104'; import { ATL, clamp } from './game.js?v=12251104'; import { MOBS, SKY } from './data.js?v=12251104'; import { Shot } from './actors.js?v=12251104'; import { pin } from './fx.js?v=12251104'; import { sfx, music } from './audio.js?v=12251104';
+import * as ST from './state.js?v=12251427'; import * as WD from './world.js?v=12251427'; import { ATL, clamp } from './game.js?v=12251427'; import { MOBS, SKY } from './data.js?v=12251427'; import { Shot } from './actors.js?v=12251427'; import { pin } from './fx.js?v=12251427'; import { sfx, music } from './audio.js?v=12251427';
 const { TS } = WD, R = (a, b) => a + Math.random() * (b - a), P2 = Math.PI * 2, wr = a => ((a + Math.PI) % P2 + P2) % P2 - Math.PI, hyp = Math.hypot, $ = s => document.querySelector(s);
 const pearl = () => (ST.S.elix.pearl || 0) > 0;
 /** цепочка земли идёт рядом с главным сюжетом. k: talk, kill, tome, sec, boss */
