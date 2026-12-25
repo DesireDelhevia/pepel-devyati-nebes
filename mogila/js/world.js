@@ -17,19 +17,21 @@ export const REG = [
 const BIDX = Object.fromEntries(REG.map((r, i) => [r.id, i]));
 let sd = 7; export const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }; export const seed = s => { sd = (s % 2147483646) + 1; }; const R = (a, b) => a + rnd() * (b - a), RI = (a, b) => Math.floor(R(a, b + 1)), pick = a => a[Math.floor(rnd() * a.length)];
 const I = (x, y) => y * W + x;
-export const surf = new Float32Array(W + 1);   // высота поверхности в px на границах тайлов
+export const surf = new Float32Array(W + 1), SA = new Float32Array(W), SB = new Float32Array(W), SP = new Uint8Array(W);   // высота поверхности в px на границах тайлов
 export function regAt(x, y) { const tx = x / TS, ty = y / TS; if (tx >= 2520) return BIDX.sea; if (ty < 112 && tx > 1080 && tx < 1760) return BIDX.gate; if (ty > 238 && tx > 1040 && tx < 1520) return BIDX.abyss; for (let i = 0; i < 5; i++) if (tx < REG[i].b) return i; return 4; }
 export function set(x, y, t, hl = 0, hr = 0) { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = I(x, y); T[i] = t; HL[i] = hl; HR[i] = hr; }
 export const get = (x, y) => x < 0 || x >= W || y >= H ? SOL : y < 0 ? AIR : T[I(x, y)];
-export function solid(px, py) { const x = Math.floor(px / TS), y = Math.floor(py / TS), t = get(x, y); if (t === SOL || t === BRK || t === THO && !ghost.v) return true; if (t === SLO) { const i = I(x, y), f = (px - x * TS) / TS; return py >= (y + 1) * TS - (HL[i] + (HR[i] - HL[i]) * f); } return false; }
+export function solid(px, py) { const x = Math.floor(px / TS), y = Math.floor(py / TS), t = get(x, y); if (t === SOL || t === BRK || t === THO && !ghost.v) return true; if (t === SLO) { const i = I(x, y), f = (px - x * TS) / TS; if (steep(x, y)) return py >= SA[x] + (SB[x] - SA[x]) * f; return py >= (y + 1) * TS - (HL[i] + (HR[i] - HL[i]) * f); } return false; }
+/** крутой склон: столбец круче тайла считаем по точной линии, иначе ноги цепляются за обрезки тайлов */
+const steep = (x, y) => SP[x] && y * TS < Math.max(SA[x], SB[x]) && (y + 1) * TS > Math.min(SA[x], SB[x]);
 /** первый пол по столбцу px в диапазоне y0..y1; ps — считать тонкие площадки, если ступни были выше */
 export function floorAt(px, y0, y1, feet, thru) {
   const x = Math.floor(px / TS); let y = Math.floor(y0 / TS); const ye = Math.floor(y1 / TS);
-  for (; y <= ye; y++) { const t = get(x, y), top = y * TS; if (t === SOL || t === BRK) { if (top >= y0 - 1 && top <= y1) { const u = get(x, y - 1); if (u !== SOL && u !== BRK) return top; } else if (top < y0 - 1) continue; } else if (t === SLO) { const i = I(x, y), f = (px - x * TS) / TS, s = top + TS - (HL[i] + (HR[i] - HL[i]) * f); if (s >= y0 - 1 && s <= y1) return s; } else if ((t === ONE || t === ROOF) && !thru) { if (top >= y0 - 1 && top <= y1 && feet <= top + 3) return top; } } return null; }
+  for (; y <= ye; y++) { const t = get(x, y), top = y * TS; if (t === SOL || t === BRK) { if (top >= y0 - 1 && top <= y1) { const u = get(x, y - 1); if (u !== SOL && u !== BRK) return top; } else if (top < y0 - 1) continue; } else if (t === SLO) { const i = I(x, y), f = (px - x * TS) / TS, st = steep(x, y), s = st ? SA[x] + (SB[x] - SA[x]) * f : top + TS - (HL[i] + (HR[i] - HL[i]) * f); if (s >= y0 - 1 && s <= y1 && (!st || s < top + TS)) return s; } else if ((t === ONE || t === ROOF) && !thru) { if (top >= y0 - 1 && top <= y1 && feet <= top + 3) return top; } } return null; }
 export const water = (px, py) => get(Math.floor(px / TS), Math.floor(py / TS)) === WAT;
 // ── помощники ──
 const ent = (k, x, y, o = {}) => { const e = { k, x, y, ...o }; ents.push(e); return e; };
-function fillSurface(a, b) { for (let x = a; x < b; x++) { const l = surf[x], r = surf[x + 1], top = Math.floor(Math.min(l, r) / TS), bot = Math.floor((Math.max(l, r) - .01) / TS); for (let y = Math.max(0, top); y < H; y++) { const hl = Math.max(0, Math.min(TS, (y + 1) * TS - l)), hr = Math.max(0, Math.min(TS, (y + 1) * TS - r)); if (hl >= TS && hr >= TS) set(x, y, SOL); else if (hl > 0 || hr > 0) set(x, y, SLO, Math.round(hl), Math.round(hr)); } } }
+function fillSurface(a, b) { for (let x = a; x < b; x++) { const l = surf[x], r = surf[x + 1]; SA[x] = l; SB[x] = r; SP[x] = Math.abs(l - r) > TS && Math.abs(l - r) < 48 ? 1 : 0; const top = Math.floor(Math.min(l, r) / TS), bot = Math.floor((Math.max(l, r) - .01) / TS); for (let y = Math.max(0, top); y < H; y++) { const hl = Math.max(0, Math.min(TS, (y + 1) * TS - l)), hr = Math.max(0, Math.min(TS, (y + 1) * TS - r)); if (hl >= TS && hr >= TS) set(x, y, SOL); else if (hl > 0 || hr > 0) set(x, y, SLO, Math.round(hl), Math.round(hr)); } } }
 export const gy = x => surf[Math.max(0, Math.min(W, Math.round(x)))];  // px
 const gt = x => Math.floor(gy(x) / TS);
 function carve(x, y, r, ry = r) { for (let j = Math.floor(y - ry); j <= y + ry; j++) for (let i = Math.floor(x - r); i <= x + r; i++) if (((i + .5 - x) / r) ** 2 + ((j + .5 - y) / ry) ** 2 <= 1 && i > 1 && i < W - 2 && j < H - 3) { const t = T[I(i, j)]; if (t === SOL || t === SLO || t === BRK) { set(i, j, AIR); BG[I(i, j)] = 1; } } }

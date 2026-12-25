@@ -61,6 +61,12 @@ WIN = T_((0, G0), (.10, P_(G0, z=-.06, lean=-6, tw=-24, hr=(-.02, .42, -.24), wa
 def fly(p):
     """стоя на летящем клинке: боком, колени мягкие, рука за спиной, два пальца ведут клинок"""
     b = S_(p * TAU); return P_(G0, yaw=44, z=-.10 - .016 * b, lean=7 + 1.4 * b, tw=8, side=2 * b, head=(-4, -8), hr=(-.17, -.36, .10), wa=None, er=(-.9, -.4, -.7), cr=.8, hl=(.42, -.05 + .02 * b, .14), el=(-.2, -.8, .5), cl=.5, fl_=(1, 0, .15, 0, 0, -1), fr=(-.27, 0, 0, 0, -.10), fl=(.27, 0, 0, 0, .08), kr=(.8, .1, -.4), kl=(1, .1, 0))
+def ride(p):
+    """верхом во весь опор: корпус вперёд, поводья в левой, клинок опущен назад"""
+    b = S_(p * TAU); c = C_(p * TAU); return P_(G0, yaw=78, z=.0 + .012 * b, x=-.02, lean=27 + 4 * c, tw=-10, head=(-20 - 3 * c, -10), hr=(-.40, -.24 + .03 * b, -.26), wa=200 + 3 * b, er=(-.8, .1, -.6), hl=(.46, -.20 + .03 * c, .06), el=(.1, -.9, .5), cl=.95, fr=(.13, .37 + .01 * b, -8, 0, -.20), fl=(.13, .37 + .01 * b, -8, 0, .16), kr=(1, .35, -.25), kl=(1, .35, .25))
+def ride0(p):
+    """верхом, конь стоит"""
+    b = S_(p * TAU); return P_(G0, yaw=70, z=.0, x=-.03, lean=2 + 1.4 * b, tw=-6, head=(2 - 1.5 * b, -16), hr=(-.10, -.47 + .012 * b, -.32), wa=-120 + 1.5 * b, er=(-.8, -.3, -.5), hl=(.36, -.33 + .01 * b, .08), el=(-.2, -.9, .4), cl=.95, fr=(.12, .36, -8, 0, -.20), fl=(.12, .36, -8, 0, .16), kr=(1, .35, -.25), kl=(1, .35, .25))
 def lathe_ax(prof, c, ax, n=9):
     ax = nz(np.asarray(ax, float)); e = nz(np.cross(ax, [.3, 1, .1])); f = np.cross(ax, e); th = np.arange(n) / n * 2 * np.pi; V = np.vstack([c + ax * z + (np.cos(th)[:, None] * e + np.sin(th)[:, None] * f) * r for r, z in prof]); T = []
     for i in range(len(prof) - 1):
@@ -77,6 +83,7 @@ N = dict(
  rst=(RST, [.03, .07], dict(vel=lambda t: 2.5)), rsp=(RSP, [.03, .07, .13, .20], dict(vel=lambda t: 3.2 * max(0, 1 - t * 5), pre=run(0), wind=(-.5, 0, 0))), turn=(TRN, [.0, .035, .07], dict(vel=lambda t: -2.5 + t * 30)),
  flip=((flip, .36), [.02, .065, .11, .155, .20, .25, .30], dict(vel=lambda t: 2.)), fallL=((fallL, .40), [0, .1, .2, .3], dict(loop=True, wind=flut(8., -1.2), cyc=3)), wsl=((wslide, .40), [0, .1, .2, .3], dict(loop=True, wind=flut(5., -1.6), cyc=3)),
  fly=((fly, .60), [i * .1 for i in range(6)], dict(loop=True, wind=flut(.5, -6.5, .6), cyc=3)), drink=(DRK, [.05, .11, .17, .24, .34, .44, .53], dict(extra=gourd)), swp=(SWP, [.03, .07, .13, .18, .25], {}), pick=(PCK, [.05, .10, .17, .27, .36], {}), sitd=(SITD, [.05, .12, .20, .28, .36], {}),
+ ride=((ride, .48), [i * .06 for i in range(8)], dict(loop=True, wind=flut(.6, -7.5, .48), vel=0, cyc=3)), ride0=((ride0, 2.), [i * .25 for i in range(8)], dict(loop=True, wind=gust)),
  dem=(DEM, [.05, .11, .18, .27, .36, .455, .50, .57, .66, .77, .90], dict(wind=lambda t: (-.5, 0, 3.5 if t < .43 else 15))), fid=(FID, [.10, .22, .36, .48, .60, .72, .86, 1.0, 1.12, 1.25, 1.40, 1.56, 1.90, 2.12], dict(extra=rag, wind=gust)), win=(WIN, [.04, .09, .135, .17, .30, .46, .58, .76], {}))
 CL['com']['fall'] = (CL['com']['fall'][0], [.06, .16, .28], CL['com']['fall'][2])
 CL['com'].update(N)
