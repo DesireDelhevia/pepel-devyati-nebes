@@ -1,5 +1,5 @@
 // Облики: внешность, перекраска, следы, ауры, крылья, спутные огни. Всё рисуется поверх обычных движений героя
-import { ATL, clamp } from './game.js?v=12251427'; import * as ST from './state.js?v=12251427'; import { RAMPS } from './ramps.js?v=12251427'; import { WEAPONS } from './data.js?v=12251427'; import { COL, pin } from './fx.js?v=12251427'; import { sfx } from './audio.js?v=12251427'; import { Chain } from './sea.js?v=12251427';
+import { ATL, clamp } from './game.js?v=12251630'; import * as ST from './state.js?v=12251630'; import { RAMPS } from './ramps.js?v=12251630'; import { WEAPONS } from './data.js?v=12251630'; import { COL, pin } from './fx.js?v=12251630'; import { sfx } from './audio.js?v=12251630'; import { Chain } from './sea.js?v=12251630';
 const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
 export const RN = ['', 'Простой', 'Редкий', 'Древний', 'Легендарный', 'Небесный'], RCW = ['', '#9aa6b4', '#5cb0f0', '#c07cf4', '#ffb83c', '#ff6450'];
 /** n имя, r редкость, t слова портнихи, d что видно, cost шёлк, need чем заслужить, c цвета [тень, основа, свет], ch каналы краски */

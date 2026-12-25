@@ -1,9 +1,10 @@
 import Phaser from '../lib/phaser.js?v=425fc6d0';
-import * as WD from './world.js?v=12251427'; import './places.js?v=12251427'; import * as TR from './terrain.js?v=12251427';
-import { Game } from './game.js?v=12251427'; import { UI } from './ui.js?v=12251427'; import * as ST from './state.js?v=12251427';
+import * as WD from './world.js?v=12251630'; import './places.js?v=12251630'; import * as TR from './terrain.js?v=12251630';
+import { Game } from './game.js?v=12251630'; import { UI } from './ui.js?v=12251630'; import * as ST from './state.js?v=12251630';
 // ── экран: целое число физических точек на арт-пиксель, в портрете поворот ──
 const app = document.getElementById('app'), q = new URLSearchParams(location.search); export const view = { w: 699, h: 322, p: 1.3333, rot: false };
 export function layout() {
+  if (view.hold) return;
   const vw = innerWidth, vh = innerHeight, dpr = devicePixelRatio || 1, rot = vh > vw * 1.05; const cw = rot ? vh : vw, ch = rot ? vw : vh; let s = Math.max(1, Math.min(8, Math.floor(ch * dpr / 268))) || 1; if (ch * dpr / s > 400) s++; const P = s / dpr; view.rot = rot; view.p = P; view.w = Math.ceil(cw / P / 2) * 2; view.h = Math.ceil(ch / P / 2) * 2; view.cw = cw; view.ch = ch;
   app.className = rot ? 'rot' : ''; app.style.width = cw + 'px'; app.style.height = ch + 'px'; app.style.transform = rot ? `translateX(${vw}px) rotate(90deg)` : ''; app.style.setProperty('--p', P + 'px'); app.style.setProperty('--b', (P <= 1.6 ? P : Math.max(1, Math.floor(1.5 * dpr)) / dpr) + 'px');
   if (view.game) { view.game.scale.resize(view.w, view.h); const c = view.game.canvas; c.style.width = view.w * P + 'px'; c.style.height = view.h * P + 'px'; }

@@ -1,5 +1,5 @@
 // Талисманы: кольцо, амулет и печать. Падают с врагов, у каждого свои свойства, у древних и выше — своя сила
-import * as ST from './state.js?v=12251427'; import { ATL } from './game.js?v=12251427'; import * as WD from './world.js?v=12251427'; import { sfx } from './audio.js?v=12251427'; import { RCW, RN } from './wear.js?v=12251427';
+import * as ST from './state.js?v=12251630'; import { ATL } from './game.js?v=12251630'; import * as WD from './world.js?v=12251630'; import { sfx } from './audio.js?v=12251630'; import { RCW, RN } from './wear.js?v=12251630';
 const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
 export const SLOT = { r: 'Кольцо', a: 'Амулет', s: 'Печать' }, BAG = 48, UMAX = 10;
 /** картинка: [место, имя, слова] */

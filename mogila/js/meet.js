@@ -1,5 +1,5 @@
 // Встречи на дороге: слепая музыкантша, птицелов, раненый латник, мечник без имени. Приходят сами и помнят, как ты поступил
-import { TS, SOL, AIR, WAT, get, gy, solid, floorAt, secrets, regAt, REG } from './world.js?v=12251427'; import { ATL } from './game.js?v=12251427'; import { Mob } from './actors.js?v=12251427'; import * as ST from './state.js?v=12251427'; import { pin } from './fx.js?v=12251427'; import { sfx, music } from './audio.js?v=12251427'; import { MOBS } from './data.js?v=12251427';
+import { TS, SOL, AIR, WAT, get, gy, solid, floorAt, secrets, regAt, REG } from './world.js?v=12251630'; import { ATL } from './game.js?v=12251630'; import { Mob } from './actors.js?v=12251630'; import * as ST from './state.js?v=12251630'; import { pin } from './fx.js?v=12251630'; import { sfx, music } from './audio.js?v=12251630'; import { MOBS } from './data.js?v=12251630';
 const R = (a, b) => a + Math.random() * (b - a), lite = c => { const f = s => Math.min(255, (c >> s & 255) * .45 + 145) | 0; return f(16) << 16 | f(8) << 8 | f(0); };
 const OUT = { snow: 1, bamboo: 1, tomb: 1, city: 1, canyon: 1 }, NM = { he: 'Слепая Хэ', bird: 'Птицелов', sold: 'Раненый латник', free: 'Тэ Ун', ron: 'Мечник без имени', bro: 'Брат латника' };
 /** слепая Хэ помнит последний пир Небесного Демона: по вечеру за раз */
