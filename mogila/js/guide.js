@@ -1,5 +1,5 @@
 // Дорога: путь к цели по настоящему миру с учётом того, что герой умеет, искра-проводник и подсказки «что сейчас можно»
-import { asks } from './soul.js?v=2612260621'; import * as WD from './world.js?v=2612260621'; import * as ST from './state.js?v=2612260621'; import { WEAPONS, TOMES } from './data.js?v=2612260621'; import { sfx } from './audio.js?v=2612260621'; import { FERRY } from './ashw.js?v=2612260621'; import { calls } from './ash.js?v=2612260621'; import { waits, NINE } from './nine.js?v=2612260621';
+import { asks } from './soul.js?v=2612260623'; import * as WD from './world.js?v=2612260623'; import * as ST from './state.js?v=2612260623'; import { WEAPONS, TOMES } from './data.js?v=2612260623'; import { sfx } from './audio.js?v=2612260623'; import { FERRY } from './ashw.js?v=2612260623'; import { calls } from './ash.js?v=2612260623'; import { waits, NINE } from './nine.js?v=2612260623';
 const { W, H, TS, AIR, SOL, ONE, SLO, BRK, WAT, ROOF, THO, LAV, DOR, get } = WD, abs = Math.abs;
 const hard = t => t === SOL || t === BRK || t === SLO || t === DOR, flo = t => hard(t) || t === ONE || t === ROOF;
 let F = null, fk = '';

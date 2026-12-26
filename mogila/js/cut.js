@@ -1,5 +1,5 @@
 // Кадры манхвы в бою: взгляд перед обликом демона, взгляды друг против друга, силуэты на решающем ударе
-import * as ST from './state.js?v=2612260621'; import { sfx } from './audio.js?v=2612260621'; import * as PG from './page.js?v=2612260621';
+import * as ST from './state.js?v=2612260623'; import { sfx } from './audio.js?v=2612260623'; import * as PG from './page.js?v=2612260623';
 const $ = s => document.querySelector(s), IM = {}, FILL = 1;
 /** цвет взгляда: им светятся глаза и кромка кадра */
 const C = { demon: '#ff4a10', hero: '#e02818', wander: '#e09030', shade: '#8a50f0', ink: '#c8c8d0', warlord: '#ff4020', saint: '#ffc040', frostman: '#48a8f0', reaper: '#30e080', icelord: '#50e0ff', fox: '#ff7028', emperor: '#ffb028', dragon: '#ff8018', void: '#9a50ff', tiger: '#ff9828', spider: '#ff2848', thunder: '#ffe060', smith: '#ff8028', rainy: '#48a0ff', crane: '#ff3020', mute: '#ffb030', clay: '#30e0e0', faces: '#ffb830', venom: '#38e070', scribe: '#a0b0e0', star: '#5090ff', tenth: '#5088ff', melt: '#ff7a20', teach: '#a060ff',
