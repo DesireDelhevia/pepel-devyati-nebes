@@ -1,5 +1,5 @@
 // Девять учеников: вещи по всему миру, загадки в стихах, воспоминания и десятая чаша
-import { TS, gy, floorAt } from './world.js?v=2612260611'; import { ATL } from './game.js?v=2612260611'; import * as ST from './state.js?v=2612260611'; import { pin, Rain } from './fx.js?v=2612260611'; import { sfx } from './audio.js?v=2612260611'; import { comic, load, recall, TALE } from './comic.js?v=2612260611'; import { pic, ic } from './menu.js?v=2612260611'; import { SKINS } from './wear.js?v=2612260611'; import { Mob } from './actors.js?v=2612260611'; import { route } from './guide.js?v=2612260611';
+import { TS, gy, floorAt } from './world.js?v=2612260621'; import { ATL } from './game.js?v=2612260621'; import * as ST from './state.js?v=2612260621'; import { pin, Rain } from './fx.js?v=2612260621'; import { sfx } from './audio.js?v=2612260621'; import { comic, load, recall, TALE } from './comic.js?v=2612260621'; import { pic, ic } from './menu.js?v=2612260621'; import { SKINS } from './wear.js?v=2612260621'; import { Mob } from './actors.js?v=2612260621'; import { route } from './guide.js?v=2612260621';
 const $ = (s, r = document) => r.querySelector(s), R = (a, b) => a + Math.random() * (b - a), hyp = Math.hypot;
 /** вещь: владелец | id | имя | что это | что скажет Безымянный | где искать */
 export const FIND = {}; for (const l of `smith|hammer|Молот без бойка|Он сбил боёк сам, в утро после пира. Сказал: ковать больше нечего.|Этим молотом он правил мне гарду. Криво.|За печью у Разбитых ворот
@@ -177,7 +177,7 @@ export class Nine {
   s_rainy(e) {
     const g = this.g, X = e.x, Y = e.y; let t = 0, k = 1; const um = ST.S.rid.rainy ? null : this.mk('rid', 'umb', X, Y - 150, 48).setAlpha(0); if (!um) return { destroy() { } }; const rn = new Rain(g, 150), go = x => gy(x / TS);
     const o = { tick: dt => {
-      const h = g.hero, on = !ST.S.rid.rainy, still = on && Math.abs(h.x - X) < 17 && h.gr && h.st === 'free' && Math.abs(h.vx) < 8 && Math.abs(h.y - Y) < 40; t = still ? t + dt : Math.max(0, t - dt * 2); k += ((on ? 1 - Math.min(1, t / 4.2) : 0) - k) * Math.min(1, dt * 4);
+      const h = g.hero, on = !ST.S.rid.rainy, still = on && Math.abs(h.x - X) < 23 && h.gr && h.st === 'free' && Math.abs(h.vx) < 8 && Math.abs(h.y - Y) < 40; t = still ? t + dt : Math.max(0, t - dt * 2); k += ((on ? 1 - Math.min(1, t / 4.2) : 0) - k) * Math.min(1, dt * 4);
       rn.update(dt, { x: X, w: 176, gap: 20, gy: go, k: Math.max(0, k), h: 280 });
       if (still && t > .8) { um.setAlpha(Math.min(1, (t - .8) / 1.6)); um.y = Math.round(Y - 78 - 70 * (1 - Math.min(1, (t - .8) / 3.2))); if (t > 4.4) { sfx('shrine'); this.solve('rainy', X, Y); } } else if (on) um.setAlpha(Math.max(0, um.alpha - dt * 3)); else { um.setAlpha(Math.max(0, um.alpha - dt * .25)); um.y -= dt * 14; }
     }, destroy: () => { um.destroy(); rn.destroy(); g.anims_.delete(o); } }; g.anims_.add(o); return o;
