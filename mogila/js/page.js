@@ -1,5 +1,5 @@
 // Страницы манхвы: игра сама складывает бой с владыкой в страницу. Её можно пересмотреть и отправить друзьям
-import * as ST from './state.js?v=2612260629'; import { img, own, pre, hex, on } from './cut.js?v=2612260629'; import { sfx } from './audio.js?v=2612260629'; import { REG } from './world.js?v=2612260629'; import { KIND } from './storm.js?v=2612260629';
+import * as ST from './state.js?v=2612260630'; import { img, own, pre, hex, on } from './cut.js?v=2612260630'; import { sfx } from './audio.js?v=2612260630'; import { REG } from './world.js?v=2612260630'; import { KIND } from './storm.js?v=2612260630';
 const $ = s => document.querySelector(s), W = 720, R = (a, b) => a + Math.random() * (b - a), any = L => L[Math.floor(Math.random() * L.length)], KEEP = 16;
 const SAY = {
   hit: ['Он бил туда, где меньше всего ждали.', 'Клинок вспомнил дорогу сам.', 'Сто лет он только вытирал росу. Рука запомнила.', 'Удар, от которого замолкают вороны.'],
