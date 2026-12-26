@@ -1,5 +1,5 @@
 // Время суток: закат, ночь, рассвет. Небо у каждой земли своё, меняется светило, загораются звёзды и огни, на рассвете выпадает роса
-import * as WD from './world.js?v=2612260755'; import * as ST from './state.js?v=2612260755'; import { SKY } from './data.js?v=2612260755'; import { sfx, amb } from './audio.js?v=2612260755';
+import * as WD from './world.js?v=2612260828'; import * as ST from './state.js?v=2612260828'; import { SKY } from './data.js?v=2612260828'; import { sfx, amb } from './audio.js?v=2612260828';
 const { TS } = WD, R = (a, b) => a + Math.random() * (b - a), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, sm = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const ch = (c, s) => c >> s & 255, mix = (a, b, k) => [16, 8, 0].reduce((o, s) => o | Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * k) << s, 0);
 /** земли под открытым небом. У Небесных врат всегда закат, под землёй часов нет */
@@ -71,11 +71,11 @@ export class Sun {
   update(dt) {
     const g = this.g, S = ST.S; this.t += dt; const child = (S.tut || 0) < 6 || S.q < 3; if (this.lap) this.lapse(dt); else if (!g.tr) { S.hr += dt / HOUR; if (child && S.hr > 19.6 && S.hr < 21) S.hr = 19.6; if (S.hr >= 24) S.hr -= 24; }
     const p = this.ph(), out = OUT[g.region] ? 1 : 0, h = S.hr, n = out * (h > 12 ? sm(19.7, 21.1, h) : 1 - sm(4.5, 5.7, h)), d = out * (h < 12 ? sm(4.7, 5.6, h) * (1 - sm(6.8, 8.2, h)) : 0), e = Math.min(1, dt * (this.lap ? 9 : 1.6)); this.k += (n - this.k) * e; this.dk += (d - this.dk) * e; if (this.k < .004) this.k = 0; if (this.dk < .004) this.dk = 0;
-    if (p !== this.f) { this.f = p; this.turn(p); } this.stars(); if ((this.tk -= dt) > 0) return; this.tk = .5; /* следующее небо рисуем за час до смены */ if (out && g.sky?.id === g.region) { if (h > 19 && h < NA) this.ready(g.region, 'n'); else if (h > 4 && h < NB) this.ready(g.region, 'd'); else this.free(); } amb('crick', !g.under() && out ? this.k * (1 - .8 * (g.wx?.v || 0)) * ({ snow: 0, sea: 0 }[g.region] ?? 1) : 0);
+    if (p !== this.f) { this.f = p; this.turn(p); } this.stars(); if ((this.tk -= dt) > 0) return; this.tk = .5; if (S.fed && Date.now() > S.fed) { S.fed = 0; g.hero.refresh(); g.ui?.toast('Лапша переварилась. Сила прежняя'); } /* следующее небо рисуем за час до смены */ if (out && g.sky?.id === g.region) { if (h > 19 && h < NA) this.ready(g.region, 'n'); else if (h > 4 && h < NB) this.ready(g.region, 'd'); else this.free(); } amb('crick', !g.under() && out ? this.k * (1 - .8 * (g.wx?.v || 0)) * ({ snow: 0, sea: 0 }[g.region] ?? 1) : 0);
   }
   /** сменилась часть суток: имя на экране и слово клинка */
   turn(p) {
-    const g = this.g, S = ST.S, V = S.vo ||= {}; if (!OUT[g.region] || g.under() || g.tr || !g.ui?.live || [...g.runs].some(r => r.st === 'on')) return; if (p === '') return; const n = p === 'n';
+    if (p === 'n') ST.S.nt = (ST.S.nt || 0) + 1; const g = this.g, S = ST.S, V = S.vo ||= {}; if (!OUT[g.region] || g.under() || g.tr || !g.ui?.live || [...g.runs].some(r => r.st === 'on')) return; if (p === '') return; const n = p === 'n';
     g.ui.place(n ? 'Ночь' : 'Рассвет', n ? 'враги видят хуже' : g.region === 'snow' ? 'снег порозовел' : 'мёртвые расходятся'); if (n) { if (V.dusk1) g.time.delayedCall(3200, () => g.vox?.ev('dusk', 500, 1)); else g.time.delayedCall(3200, () => { if (g.vox?.say('Темнеет. Держись фонарей. А в полночь слушай дорогу.', 1)) V.dusk1 = 1; }); } else g.time.delayedCall(3200, () => g.vox?.ev('dawnw', 500, 1));
   }
   /** словами для карты */

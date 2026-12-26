@@ -344,5 +344,24 @@ def mast(m='bark', z=1.02, x=.07):
 def lett(i, L=.5): a = i * 2.1; return dict(bone='spine05', at=(-.20 + .03 * math.sin(a), .06 + .04 * math.cos(a), -.05), dir=(-.35 + .2 * math.sin(a), 1, -.2 + .35 * math.cos(a)), wd=(.9, .25, .5), w=.15, len=L, n=9, mw=3, m='paperc', dr=4.6, tip=.0, pat=textP('ink', None, .055, .046, 0., .60, i))
 SK['courier'] = (REC, 1.86, dict(hair='silver', eye='gcyan', lapel='silver', inner='steel', belt='leather', beltz='silver', collar='deepb', cuff='silver', glove='leather', boot='leather', bootz=.40, beltw=.045, mat=dict(torso='night', hip='night', uarm='night', larm='leather', thigh='steel', shin='leather', foot='leather'), locks=bangs(1.05), coat=coat(.90, 'night', 'deepb', 'silver', rag=.42, flare=.25, tw=.05, te=.035, seed=4, open=.30, pat=over(low(seig('cobalt', 'azure', .080), .34), lambda x, y, W, L: np.where((np.abs(((x + y * .10) / .19 % 1) - .5) < .035) & (y < L - .40), _('deepb'), 0))), sleeves=slv('night', 'deepb', 'silver', .165),
     strips=dict(cp=cape('deepb', 'night', 'silver', .62, 1.22, rag=.38, seed=2, pat=low(over(lamel('cobalt', 'azure', .11, .10)), .34)), fl=dict(bone='spine01', at=(.105, .275, .94), dir=(.10, 1, -.10), wd=(.05, .10, 1), w=.46, len=1.06, n=14, mw=6, m='milk', trim='crim', tw=.09, te=.07, tip=.38, np=2, dr=3.0, pat=lambda x, y, W, L: np.where(np.abs(np.hypot(x - W * .5 * (np.max(x) > W * .6), y - .30) - .120) < .024, _('crim'), np.where((np.hypot(x - W * .5 * (np.max(x) > W * .6), y - .30) < .056), _('crim'), 0))), l1=lett(1, .40), l2=lett(2, .30), l3=lett(4, .46)), gear=[ghood('deepb', .115), fur('silver', (.165, .142), .036, -.045), satchel(), mast(), arrows(((.09, .13, -.06, .4, .45), (-.06, .15, -.16, -.2, .25), (.12, .12, -.28, .3, .05))), buckle('silver', .036)] + shoulders('leather', 'silver', 1.15)))
+def paperlamp(c, r, k, m='ggold', m2='crim', L=.10, sq=1.10):
+    """бумажный фонарь: рёбра, крышки, кисть, верёвка"""
+    g = lambda u, v: np.where((v < .13) | (v > .87), _('goldb'), np.where(((u * 5) % 1) < .16, _(m2), 0)); o = [latheA([(.004, r * sq), (r * .46, r * sq * .98), (r * .84, r * .62), (r, 0), (r * .84, -r * .62), (r * .46, -r * sq * .98), (.004, -r * sq)], c, 12, k, g, m)]; o.append(stick(c + np.array([0, 0, r * sq]) * k, c + np.array([0, 0, r * sq + L]) * k, .006, 'ink', k, 4)); o.append((*tube(np.array([c + np.array([0, 0, -r * sq]) * k, c + np.array([0, .004, -r * sq - .05]) * k, c + np.array([0, .012, -r * sq - .13]) * k]), np.array([.012, .020, .010]) * k, 5, up=(1, 0, 0)), 'gred', True)); return o
+def lampole():
+    """гнутый шест фонарщика за спиной: три фонаря"""
+    def b(h, s):
+        k = h.k; c = h.H['spine01']; P = np.array([(.10, .17, -.62), (.08, .20, -.10), (.05, .24, .42), (.03, .22, .80), (.02, .10, 1.04), (.01, -.10, 1.12), (.0, -.30, 1.06)]) * k + c; t = np.linspace(0, len(P) - 1, 26); Q = np.array([[np.interp(x, range(len(P)), P[:, i]) for i in range(3)] for x in t]); V, T = tube(Q, np.linspace(.020, .010, 26) * k, 6, up=(1, .1, .1)); o = [(V, T, 'bamb', True)]
+        for q, r, m, m2 in ((25, .115, 'ggold', 'crim'), (20, .085, 'gred', 'goldb'), (14, .095, 'ggold', 'orange')): p = Q[q]; L = .10; o += paperlamp(p + np.array([0, 0, -(r * 1.1 + L)]) * k, r, k, m, m2, L)
+        return o
+    return bone2('spine01', b)
+def brimlamps(n=7, R=.27, z=.115):
+    """огоньки по краю шляпы"""
+    def b(h, s):
+        k = h.k; o = []
+        for i in range(n): a = (i + .5) / n * 2 * np.pi; p = HC(s, h, (math.sin(a) * R, -math.cos(a) * R, z)); q = p + np.array([0, 0, -.075]) * k; o += [stick(p, q, .005, 'ink', k, 4), ball(q, .024, 'ggold' if i % 2 else 'flame', k, 6)]
+        return o
+    return bone2('head', b)
+SK['lampman'] = (REC, 1.86, dict(hair='hair', eye='ggold', lapel='goldb', inner='crim', belt='crim', beltz='goldb', collar='leather', wrap='wrap', wrap2='goldb', beltw=.05, mat=dict(torso='leather', hip='leather', uarm='leather', larm='wrap', thigh='bark', shin='wrap', foot='leather'), locks=back_locks(9, .52, .019, 3) + bangs(.6), coat=coat(.94, 'bark', 'crim', 'goldb', rag=.22, flare=.25, tw=.05, te=.04, seed=7, open=.30, pat=over(low(seig('goldb', 'ochre', .085), .30), clouds('ochre', 'goldb', .30, .22, .40, 5))), sleeves=slv('bark', 'crim', 'goldb', .175),
+    strips=dict(cp=cape('paperc', 'straw', None, .66, 1.26, rag=.34, seed=3, pat=over(lambda x, y, W, L: np.where((np.abs((y / .25 % 1) - .5) > .465) | (np.abs(((x + .125 * (np.floor(y / .25) % 2)) / .25 % 1) - .5) > .47), _('bark'), 0), textP('bark', 'crim', .125, .083, 0., .46, 2))), n1=lett(1, .44), n2=lett(3, .34), sc=ribbon(1, 'crim', 1.1, .06)), gear=[hat('cone', 'straw', .33), brimlamps(), lampole(), fur('wrap', (.165, .142), .036, -.045), satchel('leather', 'goldb', 'crim')]))
 SK['teach'] = TEACH
 NEW = ['smith', 'rainy', 'crane', 'mute', 'clay', 'faces', 'venom', 'scribe', 'star', 'tenth', 'tiger', 'spider', 'thunder', 'teach']

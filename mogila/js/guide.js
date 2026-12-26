@@ -1,5 +1,5 @@
 // Дорога: путь к цели по настоящему миру с учётом того, что герой умеет, искра-проводник и подсказки «что сейчас можно»
-import { asks } from './soul.js?v=2612260755'; import * as WD from './world.js?v=2612260755'; import * as ST from './state.js?v=2612260755'; import { WEAPONS, TOMES } from './data.js?v=2612260755'; import { sfx } from './audio.js?v=2612260755'; import { FERRY } from './ashw.js?v=2612260755'; import { calls } from './ash.js?v=2612260755'; import { waits, NINE } from './nine.js?v=2612260755';
+import { asks } from './soul.js?v=2612260828'; import * as WD from './world.js?v=2612260828'; import * as ST from './state.js?v=2612260828'; import { WEAPONS, TOMES } from './data.js?v=2612260828'; import { sfx } from './audio.js?v=2612260828'; import { FERRY } from './ashw.js?v=2612260828'; import { calls } from './ash.js?v=2612260828'; import { waits, NINE } from './nine.js?v=2612260828';
 const { W, H, TS, AIR, SOL, ONE, SLO, BRK, WAT, ROOF, THO, LAV, DOR, get } = WD, abs = Math.abs;
 const hard = t => t === SOL || t === BRK || t === SLO || t === DOR, flo = t => hard(t) || t === ONE || t === ROOF;
 let F = null, fk = '';
@@ -63,8 +63,9 @@ export class Guide {
   near(p) { const a = p || this.aim(); if (!a) return null; const S = ST.S, [mx, my] = this.me(), c = (x, y) => abs(x - a.x) + abs(y - a.y) * 2.2; let b = null, d = c(mx, my) - 36; for (const q of WD.places) if (S.shr[q.id] && c(q.x, q.y) < d) { d = c(q.x, q.y); b = q; } return b; }
   // ── что сейчас можно ──
   advice() {
-    const S = ST.S, M = this.mut, t = this.up, ok = (k, v = 0) => !(M[k] && M[k].t > t && M[k].v >= v), T = Object.values(S.tomes).length && Object.keys(S.tomes).find(k => !S.tomes[k].l), E = Object.keys(S.elix).find(k => S.elix[k] === 0), w = S.eq[S.sl], o = S.w[w], c = ST.wcost(w);
+    const S = ST.S, g = this.g, M = this.mut, t = this.up, ok = (k, v = 0) => !(M[k] && M[k].t > t && M[k].v >= v), T = Object.values(S.tomes).length && Object.keys(S.tomes).find(k => !S.tomes[k].l), E = Object.keys(S.elix).find(k => S.elix[k] === 0), w = S.eq[S.sl], o = S.w[w], c = ST.wcost(w);
     if (this.g.dew?.L.size && ok('dew')) return { k: 'dew', t: 'Роса на клинках: вытри', tab: 'quest', sel: { qv: 'f', nn: 'dew', nf: null } };
+    if (g.region === 'city' && !S.vo?.wen && S.trk !== 'm:1' && !g.under() && !g.mkt?.inz(g.hero.x) && g.sun.ph('city') === 'n' && ok('mkt')) return { k: 'mkt', t: 'Открыт ночной рынок', trk: 'm:1' };
     if (ST.canRise()?.ok && ok('rise')) return { k: 'rise', t: 'Прорыв готов', tab: 'hero' }; if (T && ok('tome')) return { k: 'tome', t: `Прочти: ${TOMES[T].n}`, tab: 'tomes', sel: { t: T } }; if (E && ok('elix')) return { k: 'elix', t: 'Выпей эликсир', tab: 'elix', sel: { e: E } };
     { const a = asks().find(id => S.eq.includes(id) && S.trk !== 'w:' + id && ok('ask' + id)); if (a) return { k: 'ask' + a, t: `Просьба: ${WEAPONS[a].n}`, tab: 'blades', sel: { w: a, f: '', mem: 1 } }; }
     for (const id of S.eq) if (id && S.w[id]?.n > 0 && S.w[id].s < 5 && ok('wake' + id, S.w[id].s)) return { k: 'wake' + id, v: S.w[id].s, t: `Пробуди: ${WEAPONS[id].n}`, tab: 'blades', sel: { w: id, f: '' } };

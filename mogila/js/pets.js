@@ -1,5 +1,5 @@
 // Спутники: идут следом и помогают по мелочи. Один за раз
-import { ATL, clamp } from './game.js?v=2612260755'; import * as ST from './state.js?v=2612260755'; import * as WD from './world.js?v=2612260755'; import { pin } from './fx.js?v=2612260755'; import { sfx } from './audio.js?v=2612260755'; import { Chain } from './sea.js?v=2612260755';
+import { ATL, clamp } from './game.js?v=2612260828'; import * as ST from './state.js?v=2612260828'; import * as WD from './world.js?v=2612260828'; import { pin } from './fx.js?v=2612260828'; import { sfx } from './audio.js?v=2612260828'; import { Chain } from './sea.js?v=2612260828';
 const { TS } = WD, R = (a, b) => a + Math.random() * (b - a);
 /** n имя, r редкость, t слова клинка, d что делает, cost шёлк, need чем заслужить, k картинка */
 export const PETS = {
@@ -7,10 +7,11 @@ export const PETS = {
   turt: { n: 'Черепаха со стелой', r: 3, cost: 140, k: 'turt', t: 'На стеле написано моё имя. Я проверил. Нет, не скажу.', d: 'Раз в 25 секунд принимает удар на панцирь вместо тебя' },
   kit: { n: 'Лисёнок', r: 3, need: ['fire', 5, 'Собери пять лисьих огней'], k: 'kit_idle', t: 'Хвост один. Остальные восемь, говорит, вырастут.', d: 'Если тебе худо, приносит огонёк: лечит десятую часть здоровья раз в 20 секунд' },
   lamp: { n: 'Фонарь рыбака', r: 4, need: ['sea', 3, 'Помоги Лин в Драконьем море'], k: 'lamp', t: 'Горит, а не жжётся. Мне бы такого соседа триста лет назад.', d: 'Светит в пещерах. Рядом с ненайденной вещью, тайником или сундуком краснеет и тянется туда' },
+  carp: { n: 'Карп-фонарь', r: 4, need: ['lan', 8, 'Разгадай восемь загадок на ночном рынке в Городе Фонарей'], k: 'carp', t: 'Бумага, свечка и упрямство. Плывёт, потому что никто не сказал ему, что это воздух.', d: 'Светит в темноте. Каждые восемь секунд роняет чешуйку света, и сила демона копится быстрее' },
   lungj: { n: 'Дракончик', r: 5, need: ['sea', 7, 'Верни покой Драконьему морю'], k: 'lungj', t: 'Он спит на моей рукояти. Мы об этом не говорим.', d: 'Бьёт молнией ближайшего врага каждые три секунды' } };
 for (const [k, p] of Object.entries(PETS)) p.id = k;
-export const progP = p => { const S = ST.S, [k, n] = p.need; return [Math.min(n, k === 'fire' ? Object.keys(S.fox || {}).length : S.sea?.q || 0), n]; };
-export const ownP = id => { const S = ST.S, p = PETS[id]; if (!p) return false; if (S.pets?.[id]) return true; if (p.need && p.need[0] === 'fire') { const [a, b] = progP(p); if (a >= b) { (S.pets ||= {})[id] = 1; return true; } } return false; };
+export const progP = p => { const S = ST.S, [k, n] = p.need; return [Math.min(n, k === 'fire' ? Object.keys(S.fox || {}).length : k === 'lan' ? Object.keys(S.lan || {}).length : S.sea?.q || 0), n]; };
+export const ownP = id => { const S = ST.S, p = PETS[id]; if (!p) return false; if (S.pets?.[id]) return true; if (p.need && (p.need[0] === 'fire' || p.need[0] === 'lan')) { const [a, b] = progP(p); if (a >= b) { (S.pets ||= {})[id] = 1; return true; } } return false; };
 export class Pets {
   constructor(g) { this.g = g; this.x = this.y = this.vx = this.vy = 0; this.t = 0; this.cd = 0; this.dir = 1; this.sh = 0; this.im = g.add.image(0, 0, 'px').setVisible(false).setDepth(44.6); this.gl = g.add.image(0, 0, 'glow').setVisible(false).setBlendMode(1).setDepth(44.5); this.gl.L = { r: 150, c: 0xffd090 }; g.need('pets', () => { this.on = 1; }); }
   get id() { const S = ST.S; return this.try ?? (S.pet && ownP(S.pet) ? S.pet : ''); }
@@ -20,7 +21,7 @@ export class Pets {
   poof(x, y, c) { for (let i = 0; i < 12; i++) this.g.fx.dot(x + R(-10, 10), y + R(-14, 6), R(-70, 70), R(-90, 10), c[i % c.length], R(.3, .7), -20, i % 3 ? 1 : 2); }
   light(on, r = 150, c = 0xffd090) { const g = this.g, has = g.lights.includes(this.gl); if (on && !has) g.lights.push(this.gl); if (!on && has) g.lights = g.lights.filter(q => q !== this.gl); this.gl.L.r = r; this.gl.L.c = c; }
   update(dt) {
-    const g = this.g, h = g.hero, id = this.on ? this.id : ''; this.t += dt; this.cd -= dt; if (id !== this.was) { this.was = id; this.im.setVisible(false); this.gl.setVisible(false); this.light(0); this.c?.gone(); this.c = null; this.sit = 0; this.cd = Math.min(this.cd, 4); if (!id) return; this.x = h.x - h.dir * 46; this.y = h.y - 60; if (id === 'lungj' && !ATL.lungj) g.need('lungj', () => { }); this.poof(this.x, this.y, [0xffe8b0, 0xffc060, 0xffffff]); } if (!id) return;
+    const g = this.g, h = g.hero, id = this.on ? this.id : ''; this.t += dt; this.cd -= dt; if (id !== this.was) { this.was = id; this.im.setVisible(false).setDepth(44.6).setAngle(0); this.gl.setVisible(false); this.light(0); this.c?.gone(); this.c = null; this.sit = 0; this.cd = Math.min(this.cd, 4); if (!id) return; this.x = h.x - h.dir * 46; this.y = h.y - 60; if (id === 'lungj' && !ATL.lungj) g.need('lungj', () => { }); this.poof(this.x, this.y, [0xffe8b0, 0xffc060, 0xffffff]); } if (!id) return;
     if (Math.abs(h.x - this.x) > 520 || Math.abs(h.y - this.y) > 380) { this.x = h.x - h.dir * 50; this.y = h.y - 60; this.c?.reset(this.x, this.y, h.dir > 0 ? 0 : Math.PI); this.sit = 0; } const al = h.st !== 'dead', still = al && h.gr && Math.abs(h.vx) < 12 && h.st === 'free'; this.sh = still ? this.sh + dt : 0; this[id](dt, h, g, still); this.im.setTint(g.wt ? lite(g.wt) : 0xffffff);
   }
   /** плавно к точке: пружина с запасом */
@@ -38,6 +39,12 @@ export class Pets {
   lamp(dt, h, g) {
     if ((this.sk = (this.sk || 0) - dt) <= 0) { this.sk = .5; let b = 46 * TS, n = null; for (const e of g.ents) { if (e.k !== 'secret' && e.k !== 'chest' && e.k !== 'foxf' && e.k !== 'find') continue; if (e.k === 'find' ? ST.S.fnd?.[e.id] : e.k === 'secret' ? ST.S.secrets[e.id] : e.k === 'chest' ? ST.S.chests[e.id] : ST.S.fox?.[e.id]) continue; const d = Math.hypot(e.x - h.x, (e.y - h.y) * 1.4); if (d < b) { b = d; n = e; } } this.sn = n; this.sd = b; }
     const n = this.sn, a = n ? Math.atan2(n.y - 30 - h.y + 60, n.x - h.x) : 0, X = h.x + (n ? Math.cos(a) * 46 : -h.dir * 34), Y = h.y - 78 + (n ? Math.sin(a) * 26 : 0) + Math.sin(this.t * 1.9) * 5; this.to(X, Y, 3.6, dt, 460); this.frame('lamp', 1, this.x, this.y, 1); this.im.angle = 0; const c = n ? 0xff5038 : 0xffc870; this.gl.setVisible(true).setPosition(Math.round(this.x), Math.round(this.y)).setTint(c).setScale(.72).setAlpha(.44 + .10 * Math.sin(this.t * (n ? 9 : 3))); this.light(1, n ? 190 : 230, c); if (Math.random() < dt * (n ? 10 : 3)) { const p = g.fx.ember(this.x, this.y, c); } if (n && Math.random() < dt * 9) g.fx.dot(this.x, this.y, Math.cos(a) * 130, Math.sin(a) * 130, 0xff9060, .5, 0, 2);
+  }
+  /** бумажный карп: плывёт по воздуху кругами, в толще бумаги горит свеча */
+  carp(dt, h, g, still) {
+    const t = this.t, fast = Math.abs(h.vx) > 90, a = t * (still ? .62 : .95), X = h.x + (fast ? -h.dir * 58 + Math.sin(t * 2.1) * 10 : Math.cos(a) * 62), Y = h.y - (fast ? 92 : 80 + Math.abs(Math.sin(a)) * 36) + Math.sin(t * 2.2) * 6; if (g.dr) this.to(h.x + 58 + Math.cos(a) * 14, h.y - 74 + Math.sin(a * 2) * 8, 5, dt, 560); else this.to(X, Y, fast ? 5 : 2.6, dt, 560); if (Math.abs(this.vx) > 14) this.dir = Math.sign(this.vx); const sp = Math.hypot(this.vx, this.vy); this.frame('carp', clamp(.7 + sp / 130, .7, 2.4), this.x, this.y, this.dir); this.im.setDepth(!fast && Math.sin(a) < 0 ? 41.8 : 47.2).setAngle(clamp(this.vy * .09, -16, 16) * this.dir);
+    const f = .5 + .07 * Math.sin(t * 9 + Math.sin(t * 13)); this.gl.setVisible(true).setPosition(Math.round(this.x), Math.round(this.y)).setTint(0xffa050).setScale(.70).setAlpha(f); this.light(1, 225, 0xffb468); if (Math.random() < dt * 3.4) g.fx.ember(this.x - this.dir * 26, this.y + 4, 0xffa040);
+    if (this.cd <= 0 && h.st !== 'dead' && !g.dr) { this.cd = 8; if (h.en < 100 && !(h.demon > 0)) { h.en = Math.min(100, h.en + 5); const dx = h.x - this.x, dy = h.y - 46 - this.y; for (let i = 0; i < 6; i++) g.fx.dot(this.x + R(-6, 6), this.y + R(-4, 6), dx * 1.9 + R(-14, 14), dy * 1.9 + R(-14, 14), i % 2 ? 0xffd070 : 0xff7040, .5, 0, 2); } }
   }
   lungj(dt, h, g) {
     if (!ATL.lungj) return; if (!this.c) { this.c = new Chain(g, 'lungj', 22, 4.4, 47.2, { l1: 4, l2: 12 }); this.c.reset(this.x, this.y, h.dir > 0 ? 0 : Math.PI); this.px = this.x; this.py = this.y; } const t = this.t, m = this.tg && !this.tg.dead && !this.tg.off && this.bt > 0 ? this.tg : null; this.bt = (this.bt || 0) - dt;

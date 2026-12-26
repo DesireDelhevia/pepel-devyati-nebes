@@ -1,7 +1,7 @@
 # Спутники: фонарь рыбака, ворон, лисёнок, черепаха со стелой
 from rel import *; from pack import *
 import sys
-ext('crowb', '#04040a #0b0b14 #171726 #2a2a40 #474866 #8c90b4'); TAU = 2 * math.pi; S = math.sin; C = math.cos
+ext('crowb', '#04040a #0b0b14 #171726 #2a2a40 #474866 #8c90b4'); ext('lampy', '#8a3a10 #d87820 #ffb03c #ffd878 #fff0b8 #ffffe8'); ext('koi', '#3c0810 #7c1016 #bc2018 #e83c20 #ff6a34 #ffb468'); ext('koif', '#4c0a1c #8c1428 #c82a30 #ee4c3c #ff7c54 #ffc890'); TAU = 2 * math.pi; S = math.sin; C = math.cos
 P = lambda x, y, a, l: (x + C(a) * l, y + S(a) * l)
 def limb(r, a, b, c, w, m, z, f='ink'):
     r.add(strip(bez(a, b, c, n=5), w), m, .05, 'round', None, z)
@@ -51,11 +51,27 @@ def lamp(p):
     [r.add(strip([(x, -.20), (x, .17)], .028), 'bronze', .04, 'round', None, .14) for x in (-.17, -.06, .06, .17)]
     r.add(np.array([(-.21, -.24), (.21, -.24), (.21, -.20), (-.21, -.20)]), 'goldb', .04, 'round', None, .16); r.add(np.array([(-.14, -.31), (.14, -.31), (.18, -.24), (-.18, -.24)]), 'bronze', .05, 'ridge', None, .12)
     r.add(strip(bez((0, -.30), (s * .5, -.42), (s * 1.6, -.56), n=6), (.035, .06, .03)), 'crim', .03, 'round', None, .05); r.add(circ((s * .3, -.35), .035, 8), 'jadec', .03, 'round', None, .09); return r
+def carp(p):
+    """карп-фонарь: бумага на обручах, свеча внутри, хвост и плавники из шёлка"""
+    r = Rel(); t = p * TAU; wy = lambda x: .050 * (1.05 - np.asarray(x) * 1.1) * np.sin(t + np.asarray(x) * 4.6) * .8
+    def sail(a, b, c, w, m, z, ph=0., d=.03): q = bez(a, b, c, n=7); k = np.linspace(0, 1, len(q)); q = np.array([(u[0], u[1] + .05 * j * j * S(t * 1 + ph - j * 2.4)) for u, j in zip(q, k)]); r.add(strip(q, w), m, d, 'round', None, z, lambda u, v, d_, I: np.where((np.abs(((u * 5 + v * 15) % 1) - .5) > .42) & (d_ > .012), ID['goldb'], I))
+    y0 = float(wy(-.42)); sail((-.40, .02 + y0), (-.58, .20 + y0), (-.92, .27 + y0), (.10, .24, .26, .03), 'koif', .00, .2); sail((-.40, -.01 + y0), (-.60, -.12 + y0), (-.86, -.20 + y0), (.09, .20, .20, .02), 'koif', .02, .9)
+    yd = float(wy(-.02)); sail((.14, .17 + yd), (-.02, .33 + yd), (-.32, .36 + yd), (.05, .20, .17, .02), 'koif', .03, 1.4)
+    X = np.linspace(-.44, .30, 15); u_ = (X + .44) / .74; th = .055 + .165 * np.sin(np.clip(u_ * .92 + .06, 0, 1) * math.pi * .74) ** .9; top = np.column_stack([X, wy(X) + th]); bot = np.column_stack([X, wy(X) - th * .92])
+    def pat(u, v, d, I):
+        w = v - wy(u); k = np.floor(w * 14 + .2) % 2; a = ((u * 8.5 + k * .5) % 1) - .5; b = ((w * 14 + .2) % 1) - .5; I[(np.abs(np.hypot(a * 1.0, b * .9 + .22) - .42) < .085) & (w > -.05)] = ID['goldb']; I[(w < -.062) & (d > .012)] = ID['lampy']; I[(np.abs(((u + .03) * 5.4 % 1) - .5) > .462) & (w < -.062)] = ID['koi']; return I
+    r.add(np.vstack([top, bot[::-1]]), 'koi', .15, 'round', None, .06, pat)
+    yh = float(wy(.30)); r.add(bez((.20, .205 + yh, 1), (.40, .215 + yh), (.525, .115 + yh), (.545, .02 + yh, 1), (.535, -.075 + yh), (.42, -.175 + yh), (.20, -.185 + yh, 1), (.255, .01 + yh), n=6), 'koi', .12, 'round', None, .11); r.add(bez((.27, -.115 + yh, 1), (.40, -.085 + yh), (.50, -.085 + yh, 1), (.42, -.165 + yh), (.24, -.175 + yh, 1), n=5), 'lampy', .04, 'round', None, .20)
+    r.add(strip(bez((.255, .15 + yh), (.205, .01 + yh), (.255, -.14 + yh), n=6), .035), 'goldb', .03, 'round', None, .20); r.add(circ((.385, .070 + yh), .082, 12), 'goldb', .03, 'round', None, .235); r.add(circ((.39, .070 + yh), .062, 10), 'milk', .02, 'flat', None, .27); r.add(circ((.402, .070 + yh), .038, 8), 'ink', .01, 'flat', None, .30); r.add(circ((.385, .092 + yh), .014, 6), 'milk', .0, 'flat', None, .34); r.add(strip(bez((.55, -.035 + yh), (.49, -.050 + yh), (.455, -.030 + yh), n=5), .024), 'ink', .0, 'flat', None, .25)
+    for i, (z, l) in enumerate(((-.01, .24), (-.04, .20))): r.add(strip(bez((.53 - i * .05, z + yh), (.60, z - .07 + yh), (.545 - i * .05 + .04 * S(t + 1 + i), z - l + yh), n=7), (.030, .026, .010)), 'goldb', .01, 'round', None, .22 - i * .02)
+    f = S(t + .8); sail((.14, -.05 + yd), (.05, -.16 + yd - .05 * f), (-.12, -.25 + yd - .09 * f), (.07, .13, .11, .02), 'koif', .22, 2., .04); sail((-.14, -.12 + yd), (-.22, -.20 + yd), (-.34, -.26 + yd), (.05, .09, .07, .01), 'koif', .03, 2.6)
+    q = bez((.02, -.17 + yd), (.0 + .02 * S(t), -.32 + yd), (-.05 + .06 * S(t - 1), -.50 + yd), n=8); r.add(strip(q, (.105, .105, .105)), 'milk', .01, 'flat', None, .02, lambda u, v, d, I: np.where((np.abs(((v + .62) / .062 % 1) - .5) < .22) & (d > .026), ID['ink'], I))
+    return r
 Z = 40
 def fr(fn, n, w=96, h=84, ppm=Z, **k): return [fn(i / n, **k).draw(w, h, ppm, (w / 2, h / 2), 0, 4) for i in range(n)]
 def build():
     g = 42 + round(.365 * Z)   # пол лисёнка
-    A = dict(kit_run=dict(f=fr(kit, 8), d=[62] * 8, loop=1, anchor=(48, g)), kit_idle=dict(f=fr(kit, 6, run=0), d=[170] * 6, loop=1, anchor=(48, g)), crow_fly=dict(f=fr(crow, 8), d=[60] * 8, loop=1, anchor=(48, 42)), crow_sit=dict(f=fr(crow, 4, fly=0), d=[260] * 4, loop=1, anchor=(48, 42 + round(.27 * Z))), turt=dict(f=fr(turt, 8), d=[130] * 8, loop=1, anchor=(48, 42)), lamp=dict(f=fr(lamp, 8, ppm=42), d=[90] * 8, loop=1, anchor=(48, 42)))
+    A = dict(kit_run=dict(f=fr(kit, 8), d=[62] * 8, loop=1, anchor=(48, g)), kit_idle=dict(f=fr(kit, 6, run=0), d=[170] * 6, loop=1, anchor=(48, g)), crow_fly=dict(f=fr(crow, 8), d=[60] * 8, loop=1, anchor=(48, 42)), crow_sit=dict(f=fr(crow, 4, fly=0), d=[260] * 4, loop=1, anchor=(48, 42 + round(.27 * Z))), turt=dict(f=fr(turt, 8), d=[130] * 8, loop=1, anchor=(48, 42)), lamp=dict(f=fr(lamp, 8, ppm=42), d=[90] * 8, loop=1, anchor=(48, 42)), carp=dict(f=fr(carp, 8, ppm=44), d=[95] * 8, loop=1, anchor=(48, 42)))
     # портрет дракончика: завиток из колец его атласа
     from PIL import Image; J = json.load(open(OUT + '/lungj.json'))['c']; Q = np.array(Image.open(OUT + '/lungj.png').convert('RGBA')); K = np.zeros((84, 96, 4), np.uint8); N = 19
     def pos(s): a = s * .125; r = 17 + 3 * S(a * 1.4); return 46 + C(a + .5) * r + s * .55 - 6, 44 - S(a + .5) * r * .72

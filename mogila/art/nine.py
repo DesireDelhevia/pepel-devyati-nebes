@@ -69,6 +69,17 @@ def paper(im, x, y, w, h, a, sd=0):
     """письмо на ветру"""
     c, s_ = math.cos(a), math.sin(a); P = np.array([[-w, -h], [w, -h * .8], [w * .9, h], [-w * .9, h * .85]]) @ np.array([[c, s_], [-s_, c]]) + [x, y]; cv2.fillConvexPoly(im, np.round(P).astype(np.int32), [int(v) for v in hexc('#e8dcbc')]); cv2.polylines(im, [np.round(P).astype(np.int32)], True, [int(v) for v in hexc('#2a2030')], 1)
     for i in range(3): u = -.45 + i * .42; A = np.array([[-w * .6, h * u], [w * (.55 - .2 * (i == 2)), h * (u + .06)]]) @ np.array([[c, s_], [-s_, c]]) + [x, y]; line(im, A[0], A[1], '#5a4c58', 1)
+def skyl(im, x, y, k=1., on=1):
+    """небесный фонарик"""
+    w, h = 7 * k, 11 * k; glowb(im, x, y, 30 * k + 6, '#ff9a30', .55 * on); P = np.array([[-w * .72, h * .8], [w * .72, h * .8], [w, -h * .25], [w * .45, -h], [-w * .45, -h], [-w, -h * .25]]) + [x, y]; cv2.fillConvexPoly(im, np.round(P).astype(np.int32), [int(v) for v in hexc('#ffb848')]); Q = np.array([[-w * .3, h * .7], [w * .4, h * .7], [w * .5, -h * .2], [0, -h * .7], [-w * .3, -h * .2]]) + [x, y]; cv2.fillConvexPoly(im, np.round(Q).astype(np.int32), [int(v) for v in hexc('#ffe8a0')]); line(im, (x - w * .7, y + h * .8), (x + w * .7, y + h * .8), '#c03a18', max(1, int(1.6 * k)))
+@A_('lampman')
+def _():   # крыша над рынком, фонари уходят в небо
+    im = back_('city', 260, '#5a66c0', .72, dark=.62, skip=('moon',)); rg = np.random.RandomState(12); glowb(im, 300, 330, 420, '#ff8a30', .50, sy=.45)
+    for i in range(34): u = rg.rand(); skyl(im, rg.uniform(10, 700), 12 + 210 * u, .30 + .55 * u * rg.uniform(.6, 1.1), .8)
+    X = np.arange(W_); top = 286 + 8 * np.sin(X * .009 + .6)
+    for y in range(H_):   # черепица конька под ногами
+        m = y > top; v = (y - top); r = np.floor(v / 9); c = ((X + (r % 2) * 9) / 18) % 1; L_ = .62 - v / 90 + .28 * np.sin(c * np.pi) - .5 * ((v % 9) < 1.6); pl = pal('#0c0810 #1c1424 #33243a #57405a #8a6a78'); i = np.clip((L_ * 4.2 + bay(1, W_)[0] * .5).astype(int), 0, 4); im[y][m] = pl[i][m]
+    line(im, (0, int(top[0]) - 2), (719, int(top[-1]) - 2), '#a07a70', 3); put(im, 'lampman', rc=('#ffd890', '#ff9038'), wind=(-1.5, .3, .5), ppm=122); skyl(im, 392, 176, 1.5); skyl(im, 330, 96, 1.1); skyl(im, 250, 190, 1.25); skyl(im, 628, 70, 1.0); glowb(im, FX, 296, 190, '#ff9a40', .32, sy=.22); embers(im, 90, ['#ffb850', '#fff0b0', '#ff7a30'], 9, (300, 40, 700, 300)); return im
 @A_('courier')
 def _():   # дорога под луной, где его сняли стрелой
     im = back_('tomb', 330, '#5078d0', .86, dark=.60, skip=('moon',)); yy, xx = np.mgrid[0:H_, 0:W_]; mx, my, r = 372, 112, 74; d = np.hypot(xx - mx, yy - my); glowb(im, mx, my, 250, '#5c86e0', .60); m = d < r; tex = .90 + .10 * np.sin(xx * .09 + 1.7 * np.sin(yy * .07)) * np.sin(yy * .11 + xx * .03); L_ = np.clip(tex - .22 * (np.hypot(xx - mx + 26, yy - my + 14) < 20) - .16 * (np.hypot(xx - mx - 24, yy - my - 22) < 27) - .12 * (np.hypot(xx - mx - 34, yy - my + 30) < 12) - .30 * np.clip((d / r) ** 6, 0, 1), 0, 1); mp = pal('#5a74b8 #86a4dc #b4ccf0 #dce8fc #f6faff'); im[m] = mp[np.clip((L_ * 5 - .4 + bay(H_, W_) * .7).astype(int), 0, 4)][m]; hl = np.array(lay('tomb')['hill']); w0 = hl.shape[1]; q = hl[-150:, 360:360 + min(W_, w0 - 360)]; g = tint(q, '#1a2c5c', .82); a = g[..., 3:] / 255.; hh = min(150, H_ - 170); im[170:170 + hh, :g.shape[1]] = (im[170:170 + hh, :g.shape[1]] * (1 - a[:hh]) + g[:hh, :, :3] * a[:hh] * .62).astype(np.uint8)

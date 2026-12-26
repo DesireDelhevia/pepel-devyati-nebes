@@ -29,11 +29,13 @@ def _(r):
     [r.add(strip([(-2.15, z), (2.15, z)], .075), 'bark', .05, 'round', None, .05) for z in (2.62, 1.52)]; r.add(strip(bez((-2.36, 2.86), (-2.1, 2.72), (0, 2.76), (2.1, 2.72), (2.36, 2.86), n=6), .11), 'crim', .06, 'round', None, .07); [tas(r, x, 2.70, .22, 'gold') for x in (-2.28, 2.28)]
     [r.add(circ((x, z - .07), .022), 'goldb', .02, 'round', None, .12) for z in (2.62, 1.52) for x in (-1.40, -.70, .70, 1.40)]
 @Q('theatre', 250, 200)
-def _(r):
+def _(r, scr=1):
     box(r, -2.0, -.05, 2.0, .62, 'wood', .10, .04, .04, planks(.25)); r.add(strip([(-2.08, .64), (2.08, .64)], .10), 'goldb', .05, 'round', None, .12); [col(r, x, .5, 2.95, .13, 'crim', .06) for x in (-1.90, 1.90)]
-    r.add(rect(-1.78, .72, 1.78, 2.56), 'scr', .0, 'flat', None, .02, lambda u, v, d, I: I); box(r, -1.95, 2.54, 1.95, 2.74, 'crim', .07, .03, .08); roof(r, 0, 2.84, 3.3, .46, .50, 'rtile', 'rtile2', .10, .16)
+    if scr: r.add(rect(-1.78, .72, 1.78, 2.56), 'scr', .0, 'flat', None, .02, lambda u, v, d, I: I)
+    box(r, -1.95, 2.54, 1.95, 2.74, 'crim', .07, .03, .08); roof(r, 0, 2.84, 3.3, .46, .50, 'rtile', 'rtile2', .10, .16)
     for sd in (1, -1): r.add(np.vstack([[(sd * 1.84, 2.56), (sd * 1.05, 2.56)], bez((sd * 1.05, 2.56), (sd * 1.42, 2.10), (sd * 1.62, 1.40), (sd * 1.60, .68), n=7), [(sd * 1.84, .68)]]), 'wine' if 'wine' in ID else 'crim', .10, 'smooth', .05, .10, lambda u, v, d, I: np.where((np.abs(u) * 9 % 1) < .22, ID['crim'], I)); lant(r, sd * 2.22, 1.92, .16, 'lampr', .10); r.add(strip([(sd * 1.9, 2.34), (sd * 2.24, 2.34)], .05), 'wood', .03, 'round', None, .06)
     awning(r, -1.86, 1.86, 2.40, 2.58, 'goldb', 'crim', 10, .0, .14)
+P2['theafr'] = (lambda r: P2['theatre'][0](r, 0), 250, 200, 48, {})
 @Q('masks', 170, 150)
 def _(r):
     [col(r, x, -.05, 2.35, .085, 'wood', .02) for x in (-1.35, 1.35)]; box(r, -1.40, .10, 1.40, .62, 'wood', .10, .04, .04, planks(.22)); [r.add(strip([(-1.42, z), (1.42, z)], .055), 'bark', .04, 'round', None, .04) for z in (.98, 1.52, 2.06)]; awning(r, -1.72, 1.72, 2.26, 2.62, 'crim', 'goldb', 8)
