@@ -1,10 +1,10 @@
 // События открытого мира: кровавая луна и упавшая звезда. Приходят сами, раз в несколько минут, только под открытым небом
-import * as ST from './state.js?v=2612260630'; import * as WD from './world.js?v=2612260630'; import { sfx } from './audio.js?v=2612260630'; const { TS } = WD;
+import * as ST from './state.js?v=2612260755'; import * as WD from './world.js?v=2612260755'; import { sfx } from './audio.js?v=2612260755'; import { OUT } from './sun.js?v=2612260755'; const { TS } = WD;
 const mm = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 export class Events {
   constructor(g) { this.g = g; this.next = 200 + Math.random() * 120; this.bm = 0; this.k = 0; this.st = null; this.el = document.querySelector('#ev'); this.tk = 0; this.last = ''; this.r = g.add.rectangle(0, 0, g.view.w, g.view.h, 0xffffff).setOrigin(0).setScrollFactor(0).setDepth(88).setBlendMode(2).setVisible(false); }
   /** под открытым небом и без других дел */
-  open() { const g = this.g, h = g.hero; return !g.tr && ST.S.q >= 3 && h.st !== 'dead' && !['gate', 'abyss'].includes(g.region) && h.y < WD.gy(h.x / TS) + 40 && ![...g.runs].some(r => r.st === 'on'); }
+  open() { const g = this.g, h = g.hero; return !g.tr && ST.S.q >= 3 && h.st !== 'dead' && (g.sun.k > .6 || !OUT[g.region]) && g.rider.s2 === 'off' && !['gate', 'abyss'].includes(g.region) && h.y < WD.gy(h.x / TS) + 40 && ![...g.runs].some(r => r.st === 'on'); }
   update(dt) {
     const g = this.g; this.k += ((this.bm > 0 && !g.tr ? 1 : 0) - this.k) * Math.min(1, dt * .9); if (this.k > .02) { const k = this.k * (g.dark > .5 ? .3 : 1), q = (a, b) => Math.round(a + (b - a) * k); if (this.r.width !== g.view.w) this.r.setSize(g.view.w, g.view.h); this.r.setVisible(!window.noGL).setFillStyle(q(255, 255) << 16 | q(255, 116) << 8 | q(255, 122)); if (Math.random() < dt * 16 * this.k) g.fx.ember(g.cx + Math.random() * g.view.w, g.cy + g.view.h * (.4 + Math.random() * .6), 0xff3828); } else this.r.setVisible(false);
     if (this.bm > 0 && (this.bm -= dt) <= 0) { g.ui.toast('Кровавая луна зашла'); sfx('shrine'); this.next = 420 + Math.random() * 300; }

@@ -59,6 +59,24 @@ def _():   # Перекличка: Большая печь погасла, тр�
     crowd(im, ((214, .34, .46, 40, 470, 11), (232, .46, .60, 24, 470, 17), (254, .62, .74, 8, 450, 25)), 5); top = ground(im, '#07070d #14151f #282c3c #454c60 #7c8698', 292, 3, 9)
     for x, p, a, k in ((70, 74, 97, 'sw_iron'), (188, 60, 84, 'sw_crane'), (286, 82, 92, 'hv_moon'), (650, 88, 86, 'sw_dawn'), (694, 64, 99, 'sw_iron'), (600, 54, 94, 'sp_ember')): stick(im, k, p, x, top[int(x)] + 6, a, '#0a0c16 #1c2234 #38445e #6c809c #b8d0e4', .72, '#d8ecff')
     crowd(im, ((292, .92, .86, -4, 400, 44),), 11); put(im, 'melt', None, ppm=118, rc=('#ffe0b0', '#ff8a40'), wind=(-1.4, .3, .5)); glowb(im, FX, 300, 150, '#ff8a30', .28, sy=.22); embers(im, 60, ['#ff9a3a', '#ffc860', '#fff0b0'], 6, (430, 90, 620, 300)); embers(im, 90, ['#cfe6ff', '#ffd89a', '#9cc4ec'], 7, (0, 40, 470, 240)); return im
+def arrowb(im, x, y, L=46, a=0., cols=('#0c1020', '#5a6c98', '#c8d8f8'), f=('#7a1420', '#d83848')):
+    """стрела в земле: древко, оперение"""
+    d = np.array([math.sin(a), -math.cos(a)]); n = np.array([d[1], -d[0]]); line(im, (x + 1, y), (x + 1 + d[0] * L, y + d[1] * L), cols[0], 3); line(im, (x, y), (x + d[0] * L, y + d[1] * L), cols[1], 2); line(im, (x, y - 4), (x + d[0] * L, y - 4 + d[1] * L), cols[2], 1)
+    for i in range(12):
+        q = np.array([x, y]) + d * (L - 14 + i); w = 4.5 * (1 - abs(i - 4) / 9)
+        for sd in (1, -1): line(im, q, q + n * sd * w - d * 3, f[0 if sd < 0 else 1], 1)
+def paper(im, x, y, w, h, a, sd=0):
+    """письмо на ветру"""
+    c, s_ = math.cos(a), math.sin(a); P = np.array([[-w, -h], [w, -h * .8], [w * .9, h], [-w * .9, h * .85]]) @ np.array([[c, s_], [-s_, c]]) + [x, y]; cv2.fillConvexPoly(im, np.round(P).astype(np.int32), [int(v) for v in hexc('#e8dcbc')]); cv2.polylines(im, [np.round(P).astype(np.int32)], True, [int(v) for v in hexc('#2a2030')], 1)
+    for i in range(3): u = -.45 + i * .42; A = np.array([[-w * .6, h * u], [w * (.55 - .2 * (i == 2)), h * (u + .06)]]) @ np.array([[c, s_], [-s_, c]]) + [x, y]; line(im, A[0], A[1], '#5a4c58', 1)
+@A_('courier')
+def _():   # дорога под луной, где его сняли стрелой
+    im = back_('tomb', 330, '#5078d0', .86, dark=.60, skip=('moon',)); yy, xx = np.mgrid[0:H_, 0:W_]; mx, my, r = 372, 112, 74; d = np.hypot(xx - mx, yy - my); glowb(im, mx, my, 250, '#5c86e0', .60); m = d < r; tex = .90 + .10 * np.sin(xx * .09 + 1.7 * np.sin(yy * .07)) * np.sin(yy * .11 + xx * .03); L_ = np.clip(tex - .22 * (np.hypot(xx - mx + 26, yy - my + 14) < 20) - .16 * (np.hypot(xx - mx - 24, yy - my - 22) < 27) - .12 * (np.hypot(xx - mx - 34, yy - my + 30) < 12) - .30 * np.clip((d / r) ** 6, 0, 1), 0, 1); mp = pal('#5a74b8 #86a4dc #b4ccf0 #dce8fc #f6faff'); im[m] = mp[np.clip((L_ * 5 - .4 + bay(H_, W_) * .7).astype(int), 0, 4)][m]; hl = np.array(lay('tomb')['hill']); w0 = hl.shape[1]; q = hl[-150:, 360:360 + min(W_, w0 - 360)]; g = tint(q, '#1a2c5c', .82); a = g[..., 3:] / 255.; hh = min(150, H_ - 170); im[170:170 + hh, :g.shape[1]] = (im[170:170 + hh, :g.shape[1]] * (1 - a[:hh]) + g[:hh, :, :3] * a[:hh] * .62).astype(np.uint8)
+    top = ground(im, '#04060e #0a1022 #15203e #26396a #4c6cae', 292, 4, 8, .015, ('#1c2c54', '#5c84c8'))
+    for x, L, a in ((64, 58, .28), (112, 44, .20), (150, 62, .34), (232, 50, .24), (300, 40, .16), (610, 48, .30), (652, 60, .22), (694, 42, .36)): arrowb(im, x, int(top[x]) + 4, L, a)
+    put(im, 'courier', rc=('#e8f2ff', '#6aa0ff'), wind=(-1.7, .35, .5), ppm=124)
+    for i, (x, y, w, h, a) in enumerate(((404, 214, 9, 12, .5), (356, 178, 8, 10, -.4), (318, 232, 10, 13, 1.1), (268, 150, 7, 9, .2), (222, 206, 8, 11, -.8), (176, 118, 6, 8, .7), (590, 60, 6, 8, -.5))): paper(im, x, y, w, h, a, i)
+    glowb(im, FX, 300, 170, '#4c88ff', .34, sy=.20); embers(im, 110, ['#70b0ff', '#c8e4ff', '#4070ff'], 4, (380, 120, 660, 306)); return im
 @A_('rainy')
 def _():
     im = back_('bamboo', 420, '#5a78c8', .72, dark=.8); glowb(im, FX, 150, 210, '#5080c0', .45); top = ground(im, '#04060e #0a1020 #14203a #24406a #4a7ab0', 294, 3, 6, .02, ('#1c3050', '#3a6a98')); put(im, 'rainy', rc=('#c8e8ff', '#6aa8e8'), wind=(-1.2, .2, .4)); rg = np.random.RandomState(3)

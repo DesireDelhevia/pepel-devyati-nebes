@@ -1,5 +1,5 @@
 // Герой, враги, жители, снаряды
-import { solid, floorAt, water, TS, get, BRK, THO, ghost, places } from './world.js?v=2612260630'; import { ATL, clamp, lerp } from './game.js?v=2612260630'; import { pin, COL } from './fx.js?v=2612260630'; import * as ST from './state.js?v=2612260630'; import { MOBS, CHAIN, WEAPONS, NPCS, RARE } from './data.js?v=2612260630'; import { ARTS } from './arts.js?v=2612260630'; import { sfx } from './audio.js?v=2612260630'; import * as CM from './charms.js?v=2612260630'; import * as CUT from './cut.js?v=2612260630'; import * as PG from './page.js?v=2612260630'; import { lit } from './soul.js?v=2612260630';
+import { solid, floorAt, water, TS, get, BRK, THO, ghost, places } from './world.js?v=2612260755'; import { ATL, clamp, lerp } from './game.js?v=2612260755'; import { pin, COL } from './fx.js?v=2612260755'; import * as ST from './state.js?v=2612260755'; import { MOBS, CHAIN, WEAPONS, NPCS, RARE } from './data.js?v=2612260755'; import { ARTS } from './arts.js?v=2612260755'; import { sfx } from './audio.js?v=2612260755'; import * as CM from './charms.js?v=2612260755'; import * as CUT from './cut.js?v=2612260755'; import * as PG from './page.js?v=2612260755'; import { lit } from './soul.js?v=2612260755';
 const RIM = { void: 0x9a58ff, shade: 0x6a58d8, reaper: 0x2fae6c, spider: 0x8a4cd0 };
 const G = 1700, ADD = 2, MUL = 0; let ids = 1; export const resetIds = () => { ids = 1; };
 export class Body {
@@ -103,7 +103,7 @@ export class Hero extends Body {
   look() { const k = this.g.wear?.at?.(); if (k) return k; return (this.demon > 0 || ST.S.realm >= 8) && ATL.herod ? 'herod' : 'hero'; }
   /** контур в точку толщиной: чёрные облики всегда, остальные под землёй, иначе героя не видно на тёмном */
   rim(at, f, no) {
-    const g = this.g, c = RIM[g.wear?.id], a = this.st === 'dead' || no ? 0 : c ? .95 : (g.dark || 0) * .42, L = this.rm ||= []; if (a < .04) { for (const i of L) i.setVisible(false); return; }
+    const g = this.g, c = RIM[g.wear?.id], a = this.st === 'dead' || no ? 0 : c ? .95 : Math.max(g.dark || 0, (g.sun?.k || 0) * .85) * .42, L = this.rm ||= []; if (a < .04) { for (const i of L) i.setVisible(false); return; }
     for (let i = 0; i < 4; i++) { const m = L[i] ||= g.add.image(0, 0, 'px').setDepth(44.9); if (m.texture.key !== at) m.setTexture(at); this.put(m, at, this.ck + '_' + this.fi, f, this.x + (i < 2 ? i * 2 - 1 : 0), this.y + (i > 1 ? i * 2 - 5 : 0), this.dir); m.setTint(c || 0xb4bce8).setTintMode(1).setAlpha(a * (i === 3 ? .55 : 1)).setVisible(true); }
   }
   draw() {
@@ -125,7 +125,7 @@ export class Mob extends Body {
   kn(k) { return this.D.at ? k : this.kind + '_' + k; }
   gone() { if (this.e.nm) this.g.ui?.unlabel(this); this.sp.destroy(); this.gl?.destroy(); this.bar?.forEach(b => b.destroy()); this.off = 1; }
   land() { if (this.air && !this.dead) { const g = this.g, A = this.air; this.air = null; this.keepv = 0; this.vx = 0; g.shake(8); g.fx.dust(this.x, this.y, 3); g.fx.ring(this.x, this.y - 2, this.D.el || 'steel', 1, 'gring'); this.act = { b: [-90, -50, 180, 60], t: .12, dm: A.dm || 1.5, hv: 1, done: 0 }; sfx('slam'); if (this.D.at && ATL[this.at].c.fallb) { this.st = 'atk'; this.A = { c: 'fallb', at: 99, rec: .6 }; this.play('fallb', { re: 1 }); } A.after?.(g, this); } }
-  sees(h) { if (h.duel && h.duel.m !== this) return false; if (h.calm > 0 && !h.duel && !this.boss) return false; const dx = h.x - this.x, dy = Math.abs(h.y - this.y); return h.st !== 'dead' && Math.abs(dx) < (this.ag ? 420 : (this.D.see || 250) * (this.g.wx?.eye ?? 1)) && dy < (this.D.fly ? 220 : 120); }
+  sees(h) { if (h.duel && h.duel.m !== this) return false; if (h.calm > 0 && !h.duel && !this.boss) return false; const dx = h.x - this.x, dy = Math.abs(h.y - this.y); return h.st !== 'dead' && Math.abs(dx) < (this.ag ? 420 : (this.D.see || 250) * (this.g.wx?.eye ?? 1) * (this.g.sun?.eye ?? 1)) && dy < (this.D.fly ? 220 : 120); }
   onFrame(i) { const A = this.A; if (this.st === 'atk' && A && i === A.at) { const g = this.g; if (A.lu) this.vx = this.dir * A.lu; if (A.fx) g.fx.slash(this.D.el || 'steel', A.fx, this.x, this.y, this.dir, this, this.D.sc); sfx(A.sn || 'swing', 'm'); if (A.pj) A.pj(g, this); if (A.jump) { const h = g.hero; this.vy = -A.jump; this.gr = false; this.vx = clamp((h.x - this.x) / (2 * A.jump / 1700), -420, 420); this.air = A; this.keepv = 1; } if (A.box) this.act = { b: A.box, t: A.tt || .10, dm: A.dm || 1, hv: A.hv, done: 0 }; if (A.quake) { g.shake(6); g.fx.ring(this.x + this.dir * 40, this.y - 2, this.D.el || 'steel', .8, 'gring'); g.fx.dust(this.x + this.dir * 40, this.y, 2); } } }
   onEnd() { if (this.st === 'atk') { this.st = 'rec'; this.tm = (this.A.rec ?? .35) * (this.boss ? .8 : 1); this.play(this.kn('idle')); } else if (this.st === 'die') { this.g.fx.ash(this); this.gone(); } }
   hurt(d, o) {

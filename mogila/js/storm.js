@@ -1,5 +1,5 @@
 // Погода: приходит и уходит сама, у каждой земли своя. Меняет свет, звук и немного мир
-import * as WD from './world.js?v=2612260630'; import * as ST from './state.js?v=2612260630'; import { ATL } from './game.js?v=2612260630'; import { pin } from './fx.js?v=2612260630'; import { sfx, amb } from './audio.js?v=2612260630';
+import * as WD from './world.js?v=2612260755'; import * as ST from './state.js?v=2612260755'; import { ATL } from './game.js?v=2612260755'; import { pin } from './fx.js?v=2612260755'; import { sfx, amb } from './audio.js?v=2612260755';
 const { TS } = WD, R = (a, b) => a + Math.random() * (b - a), cl = (v, a, b) => Math.max(a, Math.min(b, v)), $ = s => document.querySelector(s);
 const ch = (c, s) => c >> s & 255, mix = (a, b, k) => [16, 8, 0].reduce((o, s) => o | Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * k) << s, 0), mul = (a, b) => [16, 8, 0].reduce((o, s) => o | Math.round(ch(a, s) * ch(b, s) / 255) << s, 0);
 /** tint земля, sky небо, haze дымка [цвет, сила], eye насколько видят враги, bolt раз в сколько секунд молния */
@@ -13,7 +13,7 @@ export const KIND = {
 const LAND = { tomb: ['fog', 'rain', 'fog', 'storm'], bamboo: ['rain', 'storm', 'fog'], snow: ['blizz'], city: ['rain', 'fog', 'storm'], canyon: ['dust', 'dust', 'dry'], gate: ['dry'], sea: ['storm'] };
 const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], SHADE = ['soldier', 'monk', 'husk', 'deserter', 'pirate'];
 export class Wx {
-  constructor(g) { this.g = g; this.k = ''; this.a = 0; this.T = 0; this.next = R(45, 80); this.t = 0; this.D = []; this.S = []; this.key = ''; this.fly = 0; this.gx = 0; this.n = 0; }
+  constructor(g) { this.g = g; this.k = ''; this.a = 0; this.T = 0; this.next = R(45, 80); this.t = 0; this.D = []; this.S = []; this.key = ''; this.fly = 0; this.gx = 0; this.n = 0; this.sh = 4; this.lm = 14; }
   /** насколько видно погоду: под землёй её нет */
   get u() { const g = this.g; return LAND[g.region] && !g.tr ? cl(1 - g.dark * 1.6, 0, 1) : 0; }
   get v() { return this.a * this.u; }
@@ -44,7 +44,7 @@ export class Wx {
   trove(x, y) { const g = this.g, im = g.prop('sw' + (1 + Math.floor(R(0, 6))), x, y + 3, 0, 0).setDepth(14), gl = g.add.image(x, y - 24, 'glows').setTint(0xffc060).setBlendMode(1).setDepth(13).setAlpha(.6); const o = { e: { k: 'trove', x, y }, x, y, use: 'Поднять', destroy() { im.destroy(); gl.destroy(); g.things.delete(o); } }; o.e.go = () => { const S = ST.S, l = Math.max(1, S.lvl), r = 3 + Math.floor(l * .4), s = 40 + l * 14; S.ore += r; S.silver += s; g.fx.boom('gold', x, y - 24, .5); sfx('chest'); g.hero.do1('pick'); o.destroy(); g.ui.toast(`${g.ui.ic('ore')} +${r} &nbsp; ${g.ui.ic('silver')} +${s}`); g.ui.dirty = 1; ST.save(); }; g.things.add(o); setTimeout(() => g.things.has(o) && o.destroy(), 18e4); }
   // ── кадр ──
   update(dt) {
-    const g = this.g, h = g.hero, L = LAND[g.region], fight = [...g.runs].some(r => r.st === 'on'); this.t += dt; if (!this.k) { if (this.a) this.stop(); if (L && !g.tr && !fight && this.u > .9 && ST.S.tut >= 6 && (this.next -= dt) <= 0) this.start(L[this.li = ((this.li ?? Math.floor(R(0, L.length))) + 1) % L.length]); if (this.key) this.paint(); return; }
+    const g = this.g, h = g.hero, L = LAND[g.region], fight = [...g.runs].some(r => r.st === 'on'); this.t += dt; if (!this.k) { if (this.a) this.stop(); if (L && !g.tr && !fight && this.u > .9 && ST.S.tut >= 6 && (this.next -= dt) <= 0) this.start(L[this.li = ((this.li ?? Math.floor(R(0, L.length))) + 1) % L.length]); if (this.key) this.paint(); /* ночью тени ходят и без тумана */ if (g.sun?.k > .7 && !g.under() && !g.tr) this.ghosts(dt); else if (this.S.length) this.hide(); return; }
     const K = KIND[this.k], in_ = L?.includes(this.k); if (this.u > .3 || !in_) this.T -= dt; const go = this.T > 0 && (in_ || !L) && !g.tr; this.a = cl(this.a + (go ? dt / 9 : -dt / (in_ ? 7 : 3)), 0, 1); if (!go && this.a <= 0) return this.stop();
     const v = this.v, { w, h: H } = g.view, cx = g.cx, cy = g.cy; this.paint(); amb(K.amb[0], K.amb[1] * v); if (K.amb[0] === 'rain') amb('wind', K.bolt ? .3 * v : 0);
     if (K.haze) this.box('haze', 51.5).setTint(K.haze[0]).setAlpha(K.haze[1] * v);
@@ -78,9 +78,9 @@ export class Wx {
   }
   // ── туман: по холму ходят те, кто здесь лежит, а сторож с фонарём знает, где что спрятано ──
   ghosts(dt) {
-    const g = this.g, h = g.hero, v = this.v, on = v > .55 && ['tomb', 'bamboo', 'city'].includes(g.region);
+    const g = this.g, h = g.hero, v = this.v, on = (v > .55 && this.k === 'fog' || !this.k && g.sun?.k > .7) && ['tomb', 'bamboo', 'city'].includes(g.region);
     if (on && (this.sh -= dt) <= 0 && this.S.filter(s => !s.lamp).length < 4) { this.sh = R(3, 8); const x = h.x + (Math.random() < .5 ? -1 : 1) * R(170, 380), X = Math.round(x / TS); if (X > 40 && X < WD.W - 40 && !(X > 1080 && X < 1192) && WD.get(X, Math.floor(WD.gy(X) / TS) - 2) === WD.AIR) this.add(SHADE[Math.floor(R(0, SHADE.length))] + '_walk', 'mobs', x, Math.random() < .5 ? -1 : 1); }
-    if (on && !this.lamp && (this.lm -= dt) <= 0) { this.lm = 25; const E = this.goal(); if (E) g.need('b_old', () => { if (this.k === 'fog' && !this.lamp) this.guide(E); }); }
+    if (on && !this.lamp && (this.lm -= dt) <= 0) { this.lm = 25; const E = this.goal(); if (E) g.need('b_old', () => { if ((this.k === 'fog' || !this.k && g.sun?.k > .7) && !this.lamp) this.guide(E); }); }
     this.S = this.S.filter(s => { const near = Math.abs(s.x - h.x) < (s.lamp ? 34 : 96) && Math.abs(s.y - h.y) < 120; if (!s.bye && (s.off || !on || !s.lamp && (near || (s.t -= dt) <= 0) || Math.abs(s.x - h.x) > 900)) { s.bye = 1; if (near && !s.lamp) { for (let i = 0; i < 26; i++) { const q = g.fx.dot(s.x + R(-12, 12), s.y - R(4, 72), R(-14, 14), R(-46, -10), i % 3 ? 0xb8b0c8 : 0xe8e0f0, R(.5, 1.3), -14, 1); if (q) q.wv = 1; } } }
       s.a = cl(s.a + (s.bye ? -1.4 : .5) * dt, 0, 1); if (s.bye && s.a <= 0) { s.im.destroy(); s.gl && (s.gl.destroy(), g.lights = g.lights.filter(q => q !== s.gl)); if (this.lamp === s) this.lamp = null; return false; }
       if (s.lamp) this.lead(s, dt); else s.x += s.dir * 24 * dt; const X = cl(Math.round(s.x / TS), 2, WD.W - 3), y = WD.gy(X); s.y += (y - s.y) * Math.min(1, dt * 5); s.ft += dt * 1000 * (s.sp ?? 1); while (s.ft >= s.c.d[s.fi]) { s.ft -= s.c.d[s.fi]; s.fi = (s.fi + 1) % s.c.f.length; } const f = s.c.f[s.fi]; s.im.setFrame(s.k + '_' + s.fi); pin(s.im, f, s.dir); s.im.setPosition(Math.round(s.x), Math.round(s.y)).setAlpha((s.lamp ? .66 : .62) * s.a); if (s.gl) s.gl.setPosition(Math.round(s.x + s.dir * 15), Math.round(s.y - 34)).setAlpha(.75 * s.a * (.9 + .1 * Math.sin(this.t * 9))); return true; });
