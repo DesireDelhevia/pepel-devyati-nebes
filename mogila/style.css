@@ -182,3 +182,4 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;touch-actio
 
 .s-nl{width:100%;margin:0 0 8px;font-size:15px;padding:9px 6px;text-align:center;justify-content:center}
 .mm.md_{width:34px;height:40px;margin:-34px 0 0 -17px;border:2px solid #7a4ad0;border-bottom-width:3px;border-radius:16px 16px 0 0;background:#140c24;box-shadow:0 0 14px #7a3ce088;display:flex;align-items:flex-end;justify-content:center}.mm.md_ b{font:700 13px/1 Fira;color:#dcc4ff;margin-bottom:6px}.mm.md_.on{background:linear-gradient(#e8d8ff,#7a4ad0)}.mm.md_.sel{outline:2px solid #ffe6bc;outline-offset:3px}
+#goal{isolation:isolate}#goal::before{content:'';position:absolute;inset:-4px -30px -6px -12px;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#0a0610b0,#0a061088 60%,#0a061000)}
