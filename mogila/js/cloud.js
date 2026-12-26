@@ -1,6 +1,6 @@
 // Имя, пароль и путь в облаке (Supabase, таблицы и функции: server/mogila.sql). Пароль никуда не уходит:
 // из имени и пароля прямо в телефоне считается ключ, пускают по нему. Главная копия пути всегда в телефоне, облако догоняет
-import { SB } from './conf.js?v=2612260232'; import * as ST from './state.js?v=2612260232';
+import { SB } from './conf.js?v=2612260520'; import * as ST from './state.js?v=2612260520';
 const Q = new URLSearchParams(location.search), LOC = Q.has('dev') && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(Q.get('sb') || '') ? Q.get('sb') : '', U = LOC || (/^(localhost|127\.)/.test(location.hostname) ? '' : SB.url);   // на своём компьютере облако выключено: проверки не должны писать в настоящую базу
 /** есть ли куда сохранять */
 export const able = !!U && !!globalThis.crypto?.subtle;

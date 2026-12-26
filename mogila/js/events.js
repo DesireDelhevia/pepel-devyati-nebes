@@ -1,5 +1,5 @@
 // События открытого мира: кровавая луна и упавшая звезда. Приходят сами, раз в несколько минут, только под открытым небом
-import * as ST from './state.js?v=2612260232'; import * as WD from './world.js?v=2612260232'; import { sfx } from './audio.js?v=2612260232'; const { TS } = WD;
+import * as ST from './state.js?v=2612260520'; import * as WD from './world.js?v=2612260520'; import { sfx } from './audio.js?v=2612260520'; const { TS } = WD;
 const mm = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 export class Events {
   constructor(g) { this.g = g; this.next = 200 + Math.random() * 120; this.bm = 0; this.k = 0; this.st = null; this.el = document.querySelector('#ev'); this.tk = 0; this.last = ''; this.r = g.add.rectangle(0, 0, g.view.w, g.view.h, 0xffffff).setOrigin(0).setScrollFactor(0).setDepth(88).setBlendMode(2).setVisible(false); }

@@ -14,14 +14,15 @@ export const REG = [
   { id: 'gate', n: 'Небесные врата', a: 1130, b: 1720, lv: [58, 75], y: 60, sky: 1 },
   { id: 'abyss', n: 'Бездна', a: 1060, b: 1500, lv: [10, 80], y: 270, deep: 1 },
   { id: 'sea', n: 'Драконье море', a: 2520, b: 3290, lv: [14, 90], y: 178, deep: 1 },
-  { id: 'ash', n: 'Пепельная гора', a: 1494, b: 1975, lv: [12, 90], y: 284, deep: 1 }];
+  { id: 'ash', n: 'Пепельная гора', a: 1494, b: 1975, lv: [12, 90], y: 284, deep: 1 },
+  { id: 'deep', n: 'Дно', a: 1996, b: 2134, lv: [20, 90], y: 292, deep: 1, hid: 1 }];
 /** бадьи и всё, что ездит с героем на спине: { x, y, w } середина и верх в px */
 export const movers = [];
 const BIDX = Object.fromEntries(REG.map((r, i) => [r.id, i]));
 let sd = 7; export const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }; export const seed = s => { sd = (s % 2147483646) + 1; }; const R = (a, b) => a + rnd() * (b - a), RI = (a, b) => Math.floor(R(a, b + 1)), pick = a => a[Math.floor(rnd() * a.length)];
 const I = (x, y) => y * W + x;
 export const surf = new Float32Array(W + 1), SA = new Float32Array(W), SB = new Float32Array(W), SP = new Uint8Array(W);   // высота поверхности в px на границах тайлов
-export function regAt(x, y) { const tx = x / TS, ty = y / TS; if (tx >= 2520) return BIDX.sea; if (tx >= 1493 && tx < 1976 && (ty > 214 || ty > 188 && tx >= 1498 && tx < 1507)) return BIDX.ash; if (ty < 112 && tx > 1080 && tx < 1760) return BIDX.gate; if (ty > 238 && tx > 1040 && tx < 1520) return BIDX.abyss; for (let i = 0; i < 5; i++) if (tx < REG[i].b) return i; return 4; }
+export function regAt(x, y) { const tx = x / TS, ty = y / TS; if (tx >= 2520) return BIDX.sea; if (tx >= 1493 && tx < 1976 && (ty > 214 || ty > 188 && tx >= 1498 && tx < 1507)) return BIDX.ash; if (ty < 112 && tx > 1080 && tx < 1760) return BIDX.gate; if (ty > 238 && tx > 1040 && tx < 1520) return BIDX.abyss; if (ty > 246 && tx > 1996 && tx < 2134) return BIDX.deep; for (let i = 0; i < 5; i++) if (tx < REG[i].b) return i; return 4; }
 export function set(x, y, t, hl = 0, hr = 0) { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = I(x, y); T[i] = t; HL[i] = hl; HR[i] = hr; }
 export const get = (x, y) => x < 0 || x >= W || y >= H ? SOL : y < 0 ? AIR : T[I(x, y)];
 export function solid(px, py) { const x = Math.floor(px / TS), y = Math.floor(py / TS), t = get(x, y); if (t === SOL || t === BRK || t === DOR || t === THO && !ghost.v) return true; if (t === SLO) { const i = I(x, y), f = (px - x * TS) / TS; if (steep(x, y)) return py >= SA[x] + (SB[x] - SA[x]) * f; return py >= (y + 1) * TS - (HL[i] + (HR[i] - HL[i]) * f); } return false; }

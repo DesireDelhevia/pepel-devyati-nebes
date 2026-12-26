@@ -158,6 +158,8 @@ def grille(e):
     for i in range(13): x = -2.8 + i * 5.6 / 12; e.add(np.array([(x - .17, .32), (x + .17, .32), (x, -.04 - .05 * (i % 2))]), 'plate', .10, 'ridge', None, .2); e.add(np.array([(x + .06, -.34), (x + .40, -.34), (x + .23, -.02 + .05 * (i % 2))]), 'plate', .10, 'ridge', None, .18)
     for x, d, m in ((-3.4, .3, 'steel'), (-2.0, .2, 'gor'), (-.8, .1, 'silver'), (.6, -.1, 'steel'), (1.9, -.2, 'silver'), (3.2, -.3, 'gor')): e.add(np.array([(x - .12, 1.0), (x + .12, 1.0), (x + d, .34)]), m, .10, 'ridge', None, .3)
 G_('b_melt', two=False, hair=None, gl=None, mid=grille, post=lambda im: [glowb(im, 360, 62, 330, '#ff6a10', .55, sy=.26), spark(im, 60, ['#ffb040', '#ff7018', '#ffe090'], 9)] and None)
+G_('teach', hair='whh', brow='whh', ir=('gviol', 'gwht'), pu='ring', gl='#8a48f0', ga=.55, tn=('#c4b4cc', .30), op=.80, tr=('#d8b0ff', '#6028c0'), post=lambda im: crack(im, [[(512, 88), (530, 104), (522, 119)], [(560, 30), (604, 18), (640, 34), (700, 12)]], '#f0e0ff', '#8a48f0', '#7030e0', 1))
+G_('b_god', sk='#120f18 #28232f #473f4e #6d6472 #9a909c #d0c8d0', tn=None, hair='whh', brow='whh', bt=1.2, wh='ink', ir=('gviol', 'gwht'), pu='round', is_=1.12, gl='#8a38ff', ga=.7, li='ink', lo='ink', op=.86, tr=('#e0c0ff', '#6a20d8'), post=lambda im: crack(im, both([(214, 80), (196, 98), (204, 119)]) + both([(262, 82), (270, 102), (258, 119)]) + [[(360, 0), (350, 22), (366, 44), (354, 70), (364, 96), (356, 119)]] + both([(120, 60), (74, 72), (30, 58), (0, 66)]), '#f4e8ff', '#8a48f0', '#7028f0', 1))
 # ── прошлые жизни сторожа ──
 def scar(P, a='#f0b8a0', b='#7a2c28'): return lambda im: crack(im, [P], a, b, None, 2)
 scarf = low('red', -.44, 5, .05)

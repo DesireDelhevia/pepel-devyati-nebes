@@ -1,5 +1,5 @@
 // Окна аккаунта: завести имя, войти, выбрать путь, сообщить об ошибке. Стоят прямо, а не повёрнуто: печатать удобнее
-import * as C from './cloud.js?v=2612260232'; import * as ST from './state.js?v=2612260232'; import * as T from './trace.js?v=2612260232'; import { view, layout } from './main.js?v=2612260232'; import { REALM } from './data.js?v=2612260232'; import { sfx } from './audio.js?v=2612260232';
+import * as C from './cloud.js?v=2612260520'; import * as ST from './state.js?v=2612260520'; import * as T from './trace.js?v=2612260520'; import { view, layout } from './main.js?v=2612260520'; import { REALM } from './data.js?v=2612260520'; import { sfx } from './audio.js?v=2612260520';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), LINK = 'https://desiredelhevia.github.io/pepel-devyati-nebes/mogila/', SKIP = 'mogila-noacc';
 let e = null, ui = null, back = null;
 const ago = t => { const m = Math.max(0, (Date.now() - t) / 6e4); return m < 2 ? 'только что' : m < 60 ? Math.round(m) + ' мин назад' : m < 1440 ? Math.round(m / 60) + ' ч назад' : m < 2880 ? 'вчера' : Math.round(m / 1440) + ' дн. назад'; };

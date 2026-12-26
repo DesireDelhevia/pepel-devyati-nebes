@@ -1,5 +1,5 @@
 // Что где стоит: пять земель, небо и бездна
-import { NY, TS, W, H, T, BG, HL, HR, SOL, AIR, ONE, SLO, WAT, BRK, ROOF, surf, ents, places, secrets, lib, setBuild, set, get, gy } from './world.js?v=2612260232'; import { buildAsh } from './ashw.js?v=2612260232';
+import { NY, TS, W, H, T, BG, HL, HR, SOL, AIR, ONE, SLO, WAT, BRK, ROOF, surf, ents, places, secrets, lib, setBuild, set, get, gy } from './world.js?v=2612260520'; import { buildAsh } from './ashw.js?v=2612260520'; import { buildDeep } from './deepw.js?v=2612260520';
 const { R, RI, pick, ent, fillSurface, gt, carve, room, plat, tunnel, secret, spawn, prop, flat, I } = lib;
 const note = (x, t) => ent('note', x * TS, gy(x), { t });
 const grave = (id, x) => { flat(x - 3, x + 3); ent('past', x * TS, gy(x), { id }); };
@@ -120,5 +120,5 @@ setBuild(() => {
     fi('woodsw', 1323, 91); fi('hpin', 1423, 79); fi('lamp0', 1514, 75); fi('melted', 1683, 71); fi('kite', 1400, 89); fi('jar', 1605, 77);
     rid('smith', 1122.4); rid('rainy', 641); rid('crane', 770.2, gt(766) - 13); for (const x of [300, 276, 252, 228, 204, 186]) rid('mute', x); [2084, 2108, 2132, 2156, 2180].forEach((x, j) => rid('clay', x, undefined, { j })); [1878, 1882.5, 1887, 1891.5, 1896].forEach((x, j) => rid('faces', x, undefined, { j })); { const y = Math.round(gt(2590) - 5); rid('venom', 2590, y, { j: -1 }); [[2585.3, 4], [2586.9, 2], [2588.5, 5], [2591.5, 0], [2593.1, 3], [2594.7, 1]].forEach(([x, j]) => rid('venom', x, y, { j })); } rid('scribe', 1129); rid('scribe', 278); rid('tenth', 1238.5, hy + 1); }
   for (const e of ents) if (e.k === 'chest' && e.y > 238 * TS) { const tx = Math.floor(e.x / TS); let ty = Math.floor(e.y / TS) - 7; for (let i = 0; i < 16; i++) if (get(tx, ty) === AIR && get(tx, ty + 1) === SOL) break; else ty++; e.y = (ty + 1) * TS; } for (const e of ents) if (e.k === 'deco') { e.k = 'prop'; const tx = Math.floor(e.x / TS); let ty = Math.floor(e.y / TS) - 6; for (let i = 0; i < 16; i++) if (get(tx, ty) === AIR && get(tx, ty + 1) === SOL) break; else ty++; e.y = (ty + 1) * TS; if (get(tx, ty + 1) !== SOL) e.k = 'none'; }
-  buildAsh();
+  buildAsh(); buildDeep();
 });

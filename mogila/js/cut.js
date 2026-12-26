@@ -1,9 +1,9 @@
 // Кадры манхвы в бою: взгляд перед обликом демона, взгляды друг против друга, силуэты на решающем ударе
-import * as ST from './state.js?v=2612260232'; import { sfx } from './audio.js?v=2612260232'; import * as PG from './page.js?v=2612260232';
+import * as ST from './state.js?v=2612260520'; import { sfx } from './audio.js?v=2612260520'; import * as PG from './page.js?v=2612260520';
 const $ = s => document.querySelector(s), IM = {}, FILL = 1;
 /** цвет взгляда: им светятся глаза и кромка кадра */
-const C = { demon: '#ff4a10', hero: '#e02818', wander: '#e09030', shade: '#8a50f0', ink: '#c8c8d0', warlord: '#ff4020', saint: '#ffc040', frostman: '#48a8f0', reaper: '#30e080', icelord: '#50e0ff', fox: '#ff7028', emperor: '#ffb028', dragon: '#ff8018', void: '#9a50ff', tiger: '#ff9828', spider: '#ff2848', thunder: '#ffe060', smith: '#ff8028', rainy: '#48a0ff', crane: '#ff3020', mute: '#ffb030', clay: '#30e0e0', faces: '#ffb830', venom: '#38e070', scribe: '#a0b0e0', star: '#5090ff', tenth: '#5088ff', melt: '#ff7a20',
-  b_ba: '#ff3018', b_rain: '#4888e0', b_abbot: '#d0e0ff', b_actor: '#a040f0', b_general: '#ff3818', b_yin: '#70b8ff', b_lung: '#ffa020', b_melt: '#ff8018', b_boy: '#e0a060', b_old: '#c0c8e0', b_sol: '#60a0f0', b_thi: '#40d080', b_poe: '#b080f0', b_ron: '#ff8828', b_but: '#ff3018' };
+const C = { demon: '#ff4a10', hero: '#e02818', wander: '#e09030', shade: '#8a50f0', ink: '#c8c8d0', warlord: '#ff4020', saint: '#ffc040', frostman: '#48a8f0', reaper: '#30e080', icelord: '#50e0ff', fox: '#ff7028', emperor: '#ffb028', dragon: '#ff8018', void: '#9a50ff', tiger: '#ff9828', spider: '#ff2848', thunder: '#ffe060', smith: '#ff8028', rainy: '#48a0ff', crane: '#ff3020', mute: '#ffb030', clay: '#30e0e0', faces: '#ffb830', venom: '#38e070', scribe: '#a0b0e0', star: '#5090ff', tenth: '#5088ff', melt: '#ff7a20', teach: '#a060ff',
+  b_ba: '#ff3018', b_rain: '#4888e0', b_abbot: '#d0e0ff', b_actor: '#a040f0', b_general: '#ff3818', b_yin: '#70b8ff', b_lung: '#ffa020', b_melt: '#ff8018', b_boy: '#e0a060', b_old: '#c0c8e0', b_sol: '#60a0f0', b_thi: '#40d080', b_poe: '#b080f0', b_ron: '#ff8828', b_but: '#ff3018', b_god: '#9a48ff' };
 /** цвет разреза по стихии владыки */
 export const hex = el => ({ blood: 0xc01020, flame: 0xe85010, ice: 0x2a80d0, dark: 0x7030d0, gold: 0xd89018, jade: 0x18a058, steel: 0x5078c0 })[el] || 0xc01020;
 export const on = () => ST.S.opt.cut !== 0;

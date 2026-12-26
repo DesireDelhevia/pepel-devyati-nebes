@@ -130,7 +130,7 @@ def music():
     J['gate'] = track('gate', 72, 57, 'yo', 16, 63, [0, 2, 3, 1], lead=1.1, pluck=.9, arp=True, padc=1100, bellz=.7, dr=['g...............', '................', 'X...............', '........x.......'])
     J['abyss'] = track('abyss', 54, 43, 'insen', 13, 71, [0, 1, 0, 3], lead=.55, pluck=.7, dens=.3, padc=380, wind=.08, bellz=.45, dr=['X...............', '........X.......', '................', 'g...............'])
     J['boss'] = track('boss', 148, 45, 'hira', 32, 85, [0, 0, 3, 3, 4, 4, 0, 1], lead=1.1, pluck=1.1, arp=True, padc=900, bass=1.3, dr=['X.x.X.x.X.xxX.x.', 'X.x.X.xxX.x.XxXc'], lv=.95)
-    sea(J); ash(J); song(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
+    sea(J); ash(J); deep(J); song(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
 def sea(J):
     """Драконье море: прибой, вёсла, далёкий колокол; Старый Дракон: барабаны бури и низкие трубы"""
     J['sea'] = track('sea', 70, 48, 'kumoi', 16, 97, [0, 3, 1, 4, 0, 2, 3, 1], lead=1.05, pluck=.85, dens=.40, padc=640, wind=.13, bellz=.5, dr=['X.........x.....', '....t...........', 'X.........x...x.', '....t.......g...'])
@@ -155,7 +155,12 @@ def song(J):
         for q in M[b]: put(q[1], t0 + q[0] * bt + .02, q[2] * bt, .46, .12, ([0, .05, .20], [-2, -2, 0]) if 'u' in (q[3] if len(q) > 3 else '') else None, .34 if 'v' in (q[3] if len(q) > 3 else '') else 0)
         if b in (3, 7): [put(m, t0 + 2.75 * bt + i * .062, 1.2, .16 + .012 * i, .3 - i * .05) for i, m in enumerate([50, 52, 53, 57, 58, 62, 64, 65, 69, 70, 74, 76, 77] if b == 3 else [81, 77, 76, 74, 70, 69, 65, 64, 62, 58, 57, 53])]
     y = rev(L, 3.4, .55); m = int(T * SR); f = int(2.5 * SR); y = y[:m + f]; y[:f] += y[m:m + f] * np.linspace(1, 0, f)[:, None] ** .5; y[m:m + f] = y[:f]; y = np.tanh(y / np.abs(y).max() * 1.1) * .8; wv('/tmp/he.wav', y); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/he.wav', '-c:a', 'libmp3lame', '-b:a', '96k', f'{OUT}/he.mp3'], check=True); J['he'] = round(T, 4)
+def deep(J):
+    """Дно: сердце бьётся в пустоте, стеклянные капли; последний бой: колокол, хор низких труб, барабаны без передышки"""
+    J['deep'] = track('deep', 50, 40, 'insen', 12, 207, [0, 0, 1, 0, 3, 1], lead=.35, pluck=.45, dens=.16, padc=330, wind=.07, bellz=.85, bass=.8, dr=['X...x...........', '................', 'X...x...........', '............X...'], lv=.86)
+    J['god'] = track('god', 132, 45, 'insen', 32, 219, [0, 0, 1, 1, 3, 3, 4, 1], lead=1.3, pluck=1.05, arp=True, padc=1450, bass=1.7, wind=.02, bellz=.4, dr=['g.xXX.x.X.xXX.xx', 'X.xXX.x.X.xXXxXc', 'X.xXX.x.X.xXX.xx', 'XxXxX.xXXxXxXXXc'], lv=.96)
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == 'deep': J = json.load(open(f'{OUT}/music.json')); deep(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
     if len(sys.argv) > 1 and sys.argv[1] == 'he': J = json.load(open(f'{OUT}/music.json')); song(J); json.dump(J, open(f'{OUT}/music.json', 'w')); print(J)
     if len(sys.argv) < 2 or sys.argv[1] == 's': sfxs()
     if len(sys.argv) < 2 or sys.argv[1] == 'm': music()

@@ -73,7 +73,7 @@ def sw(sh=3, hr=.11, fl=0, rb=.30, hl=0, tip=1.02):
         if hl: halo(r, (.09, 0), hl, g)
         if rb: ribbon(r, -.19, 0, rb, g)
     return f
-for k, q in dict(sw_iron=dict(sh=2, hr=.09), sw_reed=dict(sh=3, hr=.07, rb=.36), sw_rust=dict(sh=4, hr=.10), sw_crane=dict(sh=2, hr=.0, hl=.17), sw_river=dict(sh=3, hr=.08, hl=.13), sw_ash=dict(sh=0, hr=.10, fl=7), sw_snake=dict(sh=3, hr=.0), sw_thunder=dict(sh=4, hr=.13), sw_dawn=dict(sh=2, hr=.0, hl=.20), sw_none=dict(sh=4, hr=.15, fl=5)).items():
+for k, q in dict(sw_iron=dict(sh=2, hr=.09), sw_reed=dict(sh=3, hr=.07, rb=.36), sw_rust=dict(sh=4, hr=.10), sw_crane=dict(sh=2, hr=.0, hl=.17), sw_river=dict(sh=3, hr=.08, hl=.13), sw_ash=dict(sh=0, hr=.10, fl=7), sw_snake=dict(sh=3, hr=.0), sw_thunder=dict(sh=4, hr=.13), sw_dawn=dict(sh=2, hr=.0, hl=.20), sw_none=dict(sh=4, hr=.15, fl=5), sw_yin=dict(sh=4, hr=.13, hl=.20)).items():
     ORN[k] = sw(**q) if q['hr'] else (lambda q: lambda r, t, g, b, ft: sw(**{**q, 'hr': .001})(r, t, g, b, ft))(q)
 def hv(n=6, h=.11, x=(.2, 1.1), sh=2, hl=0, rb=.34):
     def f(r, t, g, b, ft):
