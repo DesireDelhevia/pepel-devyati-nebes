@@ -1,0 +1,14 @@
+prep
+await prep(); const S=ST.S; S.news=0; S.realm=2; S.chor=1; S.tut=9; S.trk=''; S.silver=900; G.soul.rw=1e9; G.wx.next=1e9; S.hr=21.4; G.ev.next=1e9; S.gon=0; S.vo.mkt=1; S.vo.dusk1=1; S.vo.pup=1; S.ply={feast:1,order:1}; S.lan={}; for(let i=0;i<16;i++) S.lan[i]=1; document.querySelector('#toast').innerHTML=''; await visit(1572,undefined,.8); await wait(1500); step(1); await wait(700); step(2.5); window.kin=async(t)=>{ for(let k=0;k<t*20;k++){ step(.05); if(k%6===0) await wait(15);} }; window.play=async i=>{ G.ui.use([...G.things].find(t=>t.use==='Смотреть театр')); await wait(200); U.answer(i); await wait(900); }; window.nx=async(t)=>{ G.cine.n=999; G.cine.next(); await kin(t); return [G.cine?.i, document.querySelector('#kino p')?.innerText]; }; return [G.region,G.mkt.on]
+---
+!nk_c4
+await play(1); await kin(3); await nx(3); await nx(1.5); return await nx(4)
+---
+!nk_c5
+return await nx(4.6)
+---
+!no_4
+G.cine.end(); await wait(200); for(let k=0;k<9&&U.tl;k++){U.next(); await wait(30);} step(.3); U.open('wear'); await wait(400); U.menu.pickS('lampman'); await wait(2500); step(.6); await wait(200); return [U.menu.tab, G.wear?.id]
+---
+!no_6
+document.querySelector('#menu .s-pic, #menu [data-a=pic]')?.click(); const b=[...document.querySelectorAll('#menu button')].find(b=>b.innerText.trim()==='Картина'); b?.click(); await wait(2500); return !!b

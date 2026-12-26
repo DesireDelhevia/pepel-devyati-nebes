@@ -1,0 +1,26 @@
+prep
+await prep(); const S=ST.S; S.news=0; S.realm=2; S.chor=1; S.tut=9; S.trk=''; G.soul.rw=1e9; G.wx.next=1e9; S.hr=23.61; G.ev.next=1e9; window.quiet=()=>G.actors.forEach(m=>{if(m.mob)m.off=1}); window.run=async(cond,max=40)=>{ let T=0; const dt=1/30; while(T<max){ const R=G.rider; if(R.s2==='ride') U.jx=R.dir; for(const a of R.ar||[]) if(a.t<.42&&a.t>.05&&H.gr&&Math.abs(H.x+H.vx*a.t-a.x)<80){ U.press('jump'); window._j=.3; } if(window._j){window._j-=dt; if(window._j<=0){U.rel('jump');window._j=0;}} step(dt); T+=dt; if((T*30|0)%20===0) await wait(4); if(cond(R)) return T; } return 'нет'; }; await visit(1345,undefined,.4); await wait(500); step(.2); quiet(); return 1
+---
+!nr_1
+return await run(R=>R.s2==='ride'&&(R.x-H.x)*R.dir>60&&H.st!=='ride')
+---
+!nr_2
+return await run(R=>R.p>1.2&&Math.abs(R.x-H.x)<110)
+---
+!nr_3
+return await run(R=>R.ar.some(a=>a.t<.08&&a.t>0&&Math.abs(a.x-H.x)<200))
+---
+!nr_4
+return await run(R=>R.p>6&&Math.abs(R.x-H.x)<80)
+---
+!nr_5
+const t=await run(R=>R.s2==='word'); await wait(700); return t
+---
+!nr_6
+U.next();U.next();await wait(100);U.next();U.next(); await wait(300); return U.tl?.i
+---
+!nr_7
+for(let k=0;k<30&&U.tl;k++){U.next(); await wait(30);} step(.7); return G.rider.s2
+---
+!nr_8
+step(1.6); return G.rider.s2

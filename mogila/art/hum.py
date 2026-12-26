@@ -2,7 +2,7 @@
 import sys, json, math, os, numpy as np, bpy
 from mathutils import Matrix, Vector, Quaternion
 from scipy.spatial import cKDTree
-sys.path.insert(0, '/home/claude/build'); import mh
+import mh
 V0G = mh.G; F0 = mh.F; FT0 = mh.FT; UV0 = mh.UV
 def B(V): V = np.asarray(V) * .1; return np.column_stack([V[:, 0], -V[:, 2], V[:, 1]])
 def fidx(pred): return [i for i, g in enumerate(V0G) if pred(g)]

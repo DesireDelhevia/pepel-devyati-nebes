@@ -1,0 +1,14 @@
+prep
+await prep(); const S=ST.S; S.news=0; S.up=14; S.realm=2; S.chor=1; S.tut=9; S.trk=''; G.soul.rw=1e9; G.wx.next=1e9; S.hr=21.4; G.ev.next=1e9; S.lan={0:1,1:1,2:1,3:1,4:1,5:1,6:1,7:1}; S.pet='carp'; await visit(1340,undefined,.8); await wait(900); document.querySelector('#toast').innerHTML=''; step(2); return G.pet.id
+---
+!cq_1
+step(1.6); return [G.pet.x-H.x|0,G.pet.y-H.y|0]
+---
+!cq_2
+step(1.6); return [G.pet.x-H.x|0,G.pet.y-H.y|0]
+---
+!cq_3
+step(1.6); return [G.pet.x-H.x|0,G.pet.y-H.y|0]
+---
+!cq_4
+U.jx=-1; step(1.6); return [G.pet.x-H.x|0,G.pet.y-H.y|0]

@@ -40,4 +40,4 @@ def mock(L,cam=300,w=699,h=322,par=dict(sky=0,moon=.01,cloud=.03,far=.07,mid=.14
         else: q=np.roll(a,-int(cam*p),1); over(im,q[:,:w],0,dy+(20 if k=='cloud' else 0))
     return im
 if __name__=='__main__':
-    L=layers(); save('/home/claude/blade/out/l0',L); im=mock(L); cv2.imwrite('/tmp/e1.png',cv2.resize(im,None,fx=3,fy=3,interpolation=0)[...,::-1]); os.system('du -sh /home/claude/blade/out/l0; ls -la /home/claude/blade/out/l0')
+    L=layers(); save('/tmp/l0',L); im=mock(L); cv2.imwrite('/tmp/e1.png',cv2.resize(im,None,fx=3,fy=3,interpolation=0)[...,::-1]); os.system('du -sh /home/claude/blade/out/l0; ls -la /home/claude/blade/out/l0')

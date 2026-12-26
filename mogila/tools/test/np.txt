@@ -1,0 +1,5 @@
+prep
+await prep(); const S=ST.S; S.news=0; S.realm=2; S.chor=1; G.soul.rw=1e9; return 1
+---
+все окна и вкладки
+const seen={}; for (const t of ['blades','call','tomes','elix','hero','wear','map','quest','opts']) { U.open(t); await wait(350); const acts=()=>[...document.querySelectorAll('#ui [data-a]')].filter(e=>e.offsetParent&&!/wipe|copy|paste|renew|^x|out|del|upd|call|melt|wear:|buy|rise|warp|go|home|tog|up|wakeAll|lead|vlook|invite|share/.test(e.dataset.a)).map(e=>e.dataset.a); let n=0; for (const a of [...new Set(acts())].slice(0,90)) { const e=[...document.querySelectorAll('#ui [data-a]')].find(q=>q.dataset.a===a); if(!e||!e.offsetParent) continue; e.click(); await wait(25); n++; if(!U.menu.tab) { U.open(t); await wait(60);} } seen[t]=n; U.menu.close?.(); await wait(60); } return [JSON.stringify(seen), 'нет картинок:', [...(globalThis.__np||[])].join(' ')]

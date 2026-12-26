@@ -1,0 +1,21 @@
+init
+await prep();
+window.skipTalk=async()=>{for(let k=0;k<4;k++){await wait(60);for(let i=0;i<60&&U.tl;i++){U.next();U.next();await wait(5);}const c=document.querySelector('#comic');if(!c.hidden&&c.querySelector('.skp')){c.querySelector('.skp').click();await wait(620);}const q=document.querySelector('#card');for(let i=0;i<20&&!q.hidden;i++){await wait(120);q.click();}}};
+const {QUEST}=await import('/js/story.js');window.QS=QUEST;return [U.paused,ST.S.q,QUEST.length]
+---
+quests
+const log=[];for(let n=0;n<QS.length+3;n++){const i=ST.S.q,q=QS[i];if(!q||q.k==='none')break;H.inv=99;H.hp=H.maxHp;
+ if(q.k==='go'){go(q.x,q.y);step(.3);}
+ if(q.k==='talk'){const e=__g.WD.ents.find(e=>e.k==='npc'&&e.id===q.npc);go(e.x/16-1);step(.4);U.press('use');step(.1);U.rel('use');await skipTalk();}
+ if(q.k==='call'){ST.S.tears+=10;U.open('call');U.menu.pull(1);U.menu.nextR();U.menu.nextR();U.menu.close();}
+ if(q.k==='kill'){for(let k=0;k<q.n;k++)U.prog('kill',{});}
+ if(q.k==='tome'){ST.S.tomes[q.id]={l:0};ST.learn(q.id,G);}
+ if(q.k==='elix'){ST.S.elix.tear=0;ST.drink('tear',1,G);}
+ if(q.k==='realm'){ST.S.years=600;while(ST.S.realm<q.n){const b=ST.S.realm;ST.S.lvl=ST.cap();ST.riseRealm(G);if(ST.S.realm===b)break;}}
+ if(q.k==='boss'&&q.id==='god'){go(q.x,q.y);step(.4);await wait(300);const D=[...G.things].find(t=>t.use==='Войти');if(!D){log.push('дверь закрыта');break;}D.e.go();await wait(800);step(.6);H.place(2051*16,292*16);step(.6);let r=null;for(let i=0;i<90;i++){r=[...G.runs].find(r=>r.id==='god');if(r?.st==='on')break;U.tl&&U.next();step(.1);await wait(20);}for(let z=0;z<500&&r.st==='on';z++){r.m.hurt(r.m.maxHp*.06,{dir:1,el:'steel',big:1});step(.2);H.hp=H.maxHp;H.inv=99;await wait(2);}step(6);await wait(100);const T=[...G.things].find(t=>t.use==='Вынуть девятый клинок');if(!T){log.push('нечего вынимать '+r.st);break;}T.e.go();for(let i=0;i<60;i++){step(.1);await wait(15);U.tl&&U.next();}step(2);await wait(1900);log.push('бой: '+r.st+' клинок '+!!ST.S.w.sw_yin+' облик '+ST.S.skins.teach);}
+ else if(q.k==='boss'){go(q.x+0,q.y);step(.3);await wait(900);step(.3);await skipTalk();step(1.6);await skipTalk();const r=[...G.runs][0];if(r&&r.m){for(let z=0;z<400&&!r.m.dead;z++){r.m.hurt(r.m.maxHp*.26,{dir:1,el:'steel',big:1});step(.2);H.hp=H.maxHp;H.inv=99}step(3);await wait(1900);}else log.push('нет владыки '+q.id+' '+(r&&r.st));}
+ await wait(30);await skipTalk();step(.5);await wait(1000);await skipTalk();for(let w=0;w<60&&U.paused;w++){await wait(400);document.querySelector('#card')?.click();const c=document.querySelector('#comic .skp');c&&c.click();step(.1);await skipTalk();}if(U.menu.on)U.menu.close();document.querySelector('#found').hidden=true;log.push([i,q.t,ST.S.q,ST.S.lvl,U.paused].join('|'));if(ST.S.q===i){log.push('СТОП на '+q.t);break;}}
+return log
+---
+!q9
+step(1);return [ST.S.q,ST.S.lvl,ST.S.tears,ST.S.silver,U.paused]

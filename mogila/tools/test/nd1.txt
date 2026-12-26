@@ -1,0 +1,17 @@
+prep
+await prep(); const S=ST.S; S.news=0; S.realm=2; S.chor=1; S.tut=9; S.trk=''; G.soul.rw=1e9; G.wx.next=1e9; S.hr=5.4; G.ev.next=1e9; window.quiet=()=>G.actors.forEach(m=>{if(m.mob)m.off=1}); await visit(1224,undefined,.6); await wait(900); step(1.2); quiet(); step(.3); return [G.region,G.sun.ph(),G.dew.L.size,G.sky.ph]
+---
+!nd_1
+const o=[...G.dew.L.values()].sort((a,b)=>Math.abs(a.x-H.x)-Math.abs(b.x-H.x))[0]; H.place(o.x-14,__g.WD.gy((o.x-14)/16)); H.dir=1; step(.5); G.cx=H.x-350; step(.3); return [H.nr?.use, document.querySelector('#use').textContent, document.querySelector('#use').hidden]
+---
+!nd_2
+G.ui.use(H.nr); step(.35); await wait(200); return [ST.S.nms, document.querySelector('#toast').innerText]
+---
+стереть все
+const out=[]; for(let k=0;k<9;k++){ const o=[...G.dew.L.values()][0]; if(!o) break; H.place(o.x-10,__g.WD.gy((o.x-10)/16)); step(.4); if(H.nr?.e?.k==='dew') G.ui.use(H.nr); else out.push('нет '+H.nr?.use); step(.7); } step(2.4); return [out,G.dew.n,G.dew.L.size,ST.S.nms.length,ST.S.tears,document.querySelector('#toast').innerText]
+---
+!nd_3
+ST.S.nms=[0,5,7,12,20,25,28,31]; U.open('quest'); U.menu.sel.qv='f'; U.menu.sel.nn='dew'; U.menu.draw(); await wait(300); return document.querySelectorAll('.s-nms p').length
+---
+!nd_4
+U.menu.close(); await wait(200); const D=await import("/js/dew.js"); ST.S.nms=D.NAMES.map((_,i)=>i).slice(0,35); ST.S.hr=5.5; G.dew.n=0; G.dew.w.clear(); G.dew.clear(); step(1.2); const o=[...G.dew.L.values()][0]; H.place(o.x-10,__g.WD.gy((o.x-10)/16)); step(.4); G.ui.use(H.nr); step(3.2); await wait(500); return [ST.S.nms.length, U.tl?.L?.[0]]

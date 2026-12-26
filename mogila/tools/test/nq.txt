@@ -1,0 +1,23 @@
+prep
+await prep(); const S=ST.S; S.news=0; S.realm=2; S.chor=1; S.tut=9; S.trk=''; G.soul.rw=1e9; G.wx.next=1e9; S.hr=23.61; G.ev.next=1e9; window.quiet=()=>G.actors.forEach(m=>{if(m.mob)m.off=1}); window.run=async(cond,max=40)=>{ let T=0; const dt=1/30; while(T<max){ const R=G.rider; if(R.s2==='ride') U.jx=R.dir; for(const a of R.ar||[]) if(a.t<.42&&a.t>.05&&H.gr&&Math.abs(H.x+H.vx*a.t-a.x)<80){ U.press('jump'); window._j=.3; } if(window._j){window._j-=dt; if(window._j<=0){U.rel('jump');window._j=0;}} step(dt); T+=dt; if((T*30|0)%20===0) await wait(4); if(cond(R)) return T; } return 'нет'; }; S.vo.mkt=1; S.vo.dusk1=1; await visit(1490,undefined,.4); await wait(500); step(.2); quiet(); return 1
+---
+!nq_1
+const t=await run(R=>H.x/16>1526&&H.st==='ride',30); return [t,H.x/16|0,G.mkt.on,G.mkt.a,G.rider.s2]
+---
+!nq_2
+const t=await run(R=>H.x/16>1572,20); return [t,H.x/16|0,G.rider.p,G.rider.s2,document.querySelector('#use')?.innerText]
+---
+!nq_3
+const t=await run(R=>R.s2==='word'||H.x/16>1640,30); await wait(400); return [t,H.x/16|0,G.rider.p,G.rider.s2,G.mkt.on]
+---
+ждать у меча
+for(let k=0;k<30&&U.tl;k++){U.next(); await wait(30);} step(1.5); U.jx=0; ST.S.hr=12; step(.5); if(H.st==='ride') U.press('use'); step(.4); U.rel?.('use'); await visit(1512,undefined,.6); step(1); const u=[]; const N=()=>document.querySelector('#use')?.innerText; u.push(N(),H.st); return u
+---
+!nq_4
+const r=[]; const near=G.near?.(); r.push(near?.use); U.press('use'); step(.3); U.rel?.('use'); r.push(document.querySelector('#use')?.innerText,H.st); step(1); r.push(document.querySelector('#use')?.innerText); return r
+---
+!nq_5
+U.press('use'); step(.2); U.rel?.('use'); const r=[]; for(let k=0;k<14;k++){ step(.5); await wait(20); r.push([ST.S.hr.toFixed(1),G.mkt.on,G.mkt.a.toFixed(1),!!G.sun.lap].join(' ')); } return r
+---
+!nq_6
+step(3); return [ST.S.hr,G.mkt.on,G.mkt.a,document.querySelector('#toast').innerText]

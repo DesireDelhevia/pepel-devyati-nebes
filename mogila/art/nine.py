@@ -5,7 +5,7 @@ from skins import SK, POST
 from skins2 import h2, webP
 from finds import F as FN
 from anim import *
-WEB = '/home/claude/blade/web/a/'
+WEB = '../a/'
 def lay(k):
     if k not in comic._L: comic._L[k] = {n: np.array(Image.open(f'{WEB}l_{k}_{n}.png').convert('RGBA')) for n in ('sky', 'moon', 'cloud', 'far', 'mid', 'hill', 'near')}
     return comic._L[k]
@@ -223,10 +223,10 @@ def u3():
     for i in range(130): a = rg.normal(math.pi, .6); d = rg.uniform(8, 250); dots(im, [(346 + math.cos(a) * d, 120 - math.sin(a) * d + d * d / 900, rg.choice([1, 2, 2, 3]))], ['#fff0b0', '#ffd070', '#ffffff'][rg.randint(3)])
     item(im, 'cup10', 452, 226, 22, .7, '#ffe090'); [dots(im, [(452 + rg.normal(0, 26), 236 + rg.normal(0, 10), rg.choice([1, 2]))], '#e8b060') for _i in range(22)]; return im
 UU = dict(u1=u1, u2=u2, u3=u3)
-def saveu(n): im = np.asarray(UU[n]())[..., :3].astype(np.uint8).copy(); im = frame(im); Image.fromarray(im).quantize(220, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(f'/home/claude/blade/web/c/{n}.png', compress_level=9); return n, os.path.getsize(f'/home/claude/blade/web/c/{n}.png') // 1024
+def saveu(n): im = np.asarray(UU[n]())[..., :3].astype(np.uint8).copy(); im = frame(im); Image.fromarray(im).quantize(220, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(f'../c/{n}.png', compress_level=9); return n, os.path.getsize(f'../c/{n}.png') // 1024
 def make(n): im = B[n]() if n in B else old(n); im = np.asarray(im)[..., :3].astype(np.uint8).copy(); vign(im, .5 if n != 'ink' else .1); return frame(im) if False else im
 def save(n):
-    im = make(n); q = Image.fromarray(im).quantize(200, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE); q.save(f'/home/claude/blade/web/c/k_{n}.png', compress_level=9); return n, os.path.getsize(f'/home/claude/blade/web/c/k_{n}.png') // 1024
+    im = make(n); q = Image.fromarray(im).quantize(200, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE); q.save(f'../c/k_{n}.png', compress_level=9); return n, os.path.getsize(f'../c/k_{n}.png') // 1024
 if __name__ == '__main__':
     N = list(B) + list(OLD) + ['ink']; sel = sys.argv[2].split(',') if len(sys.argv) > 2 else N
     if sys.argv[1] == 'u': [print(*saveu(n)) for n in UU]; sys.exit()

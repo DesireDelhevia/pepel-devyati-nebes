@@ -1,7 +1,7 @@
 # Упаковка кадров в атласы: PNG с палитрой + JSON
 import numpy as np, json, io, os
 from PIL import Image
-OUT = '/home/claude/blade/web/a'
+OUT = '../a'
 def savep(path, im):
     """без потерь в палитру, если цветов до 256"""
     h, w = im.shape[:2]; a = im.copy(); a[a[..., 3] == 0] = 0; v = a.reshape(-1, 4).view(np.uint32).ravel(); u, inv = np.unique(v, return_inverse=True)

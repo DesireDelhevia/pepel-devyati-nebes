@@ -1,3 +1,8 @@
 .DS_Store
 Thumbs.db
 node_modules/
+
+__pycache__/
+*.so
+mogila/art/out/
+mogila/tools/test/*.png

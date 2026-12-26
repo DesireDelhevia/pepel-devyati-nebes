@@ -2,7 +2,7 @@
 # Мелодии и сборка: tunes.py. python3 mus.py проверяет строй струн
 import numpy as np, json, subprocess, os, re, sys, wave
 from scipy.signal import lfilter, butter, sosfilt, fftconvolve
-SR = 44100; OUT = '/home/claude/blade/web/s'; TAU = 2 * np.pi
+SR = 44100; OUT = '../s'; TAU = 2 * np.pi
 mt = lambda m: 440 * 2 ** ((np.asarray(m, float) - 69) / 12)
 def flt(x, f, kind, o=2): return sosfilt(butter(o, np.clip(np.asarray(f, float) / (SR / 2), 1e-4, .98), kind, output='sos'), x)
 lp = lambda x, f, o=2: flt(x, f, 'low', o); hp = lambda x, f, o=2: flt(x, f, 'high', o); bp = lambda x, a, b, o=1: flt(x, [a, b], 'band', o)

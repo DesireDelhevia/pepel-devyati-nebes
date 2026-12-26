@@ -1,0 +1,20 @@
+prep
+await prep(); const S=ST.S; S.news=0; S.up=15; S.realm=2; S.chor=1; S.tut=9; S.trk=''; S.opt.mus=.5; S.opt.vol=.3; G.soul.rw=1e9; G.wx.next=1e9; S.hr=12; G.ev.next=1e9; S.gon=0; S.vo.mkt=1; S.vo.dusk1=1; const A=await import('/js/audio.js'); window.A=A; A.setVol(S.opt); A.unlock(); window.got=()=>performance.getEntriesByType('resource').map(e=>e.name).filter(n=>/s\/\w+\.mp3/.test(n)).map(n=>n.match(/s\/(\w+)\.mp3/)[1]); window.gom=async(x,h,t=1)=>{ S.hr=h; await visit(x,undefined,.6); step(t); await wait(900); step(.3); await wait(400); return [G.region,h,G.mkt.on,got().join(' ')]; }; await wait(1500); return got()
+---
+день, холм
+return await gom(1340,12)
+---
+ночь, холм
+return await gom(1340,22)
+---
+рынок
+await gom(1558,21.5,2); await wait(600); step(1.5); await wait(900); return [G.mkt.on, got().join(' ')]
+---
+рассвет в городе
+ST.S.hr=4.98; step(4); await wait(900); return [G.mkt.on, G.sun.f, got().join(' ')]
+---
+снег ночью и врата
+const a=await gom(300,23), b=await gom(1290,23); return [a,b]
+---
+полдень приходит на месте
+await visit(1340,undefined,.5); ST.S.hr=4.99; step(3); await wait(700); return [ST.S.hr.toFixed(2),G.sun.f,got().join(' ')]

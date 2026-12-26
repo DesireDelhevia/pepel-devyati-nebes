@@ -5,7 +5,7 @@ from rel import ext, GLOWS
 for n_, s_ in dict(gwhite='#2c3a5c #5c74a8 #9cb8ec #d4e6ff #f6fbff #ffffff', gflame='#6a1604 #c03c08 #ff7c18 #ffb838 #ffec98 #fffdea',
     tsteel='#07090f #10141f #1c2336 #2e3a58 #4c5f8c #a8bce8', tblood='#050103 #110307 #20060d #360a14 #571422 #b84450', tflame='#060203 #140507 #26090b #401110 #682016 #c86830', tice='#030812 #081428 #0f2546 #1a3c6c #2f6098 #88c4ec', tdark='#030207 #0a0616 #150d2a #251844 #3e2a6c #8468c0', tgold='#080502 #171004 #2c2008 #48360e #6e5418 #d0ac50', tjade='#010706 #04140f #08261c #0e3e2e #1a5e46 #58ac88', laq='#040308 #0c0a16 #181428 #2a2442 #463c68 #8478b4').items(): ext(n_, s_)
 GLOWS |= {ID['gwhite'], ID['gflame']}
-EL = {l[0]: l[1] for l in re.findall(r'^(?:for \(const l of `)?((?:sw|hv|sp|du)_\w+)\|[^|]+\|\d\|(\w+)\|', open('/home/claude/blade/web/js/data.js').read(), re.M)}
+EL = {l[0]: l[1] for l in re.findall(r'^(?:for \(const l of `)?((?:sw|hv|sp|du)_\w+)\|[^|]+\|\d\|(\w+)\|', open('../js/data.js').read(), re.M)}
 G = dict(steel='gwhite', blood='gred', flame='gflame', ice='gblue', dark='gviol', gold='ggold', jade='ggreen'); B = {e: 't' + e for e in G}
 FIT = dict(steel='silver', blood='goldb', flame='goldb', ice='silver', dark='silver', gold='goldb', jade='goldb')
 METAL = {'steel', 'ash', 'ice', 'bone', 'jade', 'night', 'flame', 'blood', 'silver', 'gold', 'bronze', 'ggold', 'gblue', 'gviol', 'gred', 'white', 'stone', 'wood', 'orange', 'yellow', 'red', 'black', 'violet'}

@@ -61,7 +61,7 @@ def d4():
 def _():
     im = under(W_, H_, 120, 344, -10, skip=('near', 'hill', 'mid'), dark=.95); glowb(im, FX, 150, 260, '#6a38d0', .5); X = np.arange(W_); soil(im, 294 + 3 * np.sin(X * .02), '#020106 #08050f #130c26 #2a1c58 #a080f0', 5, .6); put(im, 'teach', rc=('#f0e0ff', '#8a50f0'), wind=(-2.2, .3, .6), ppm=128); embers(im, 130, ['#c8a0ff', '#ffffff', '#8a50f0', '#ff8a70'], 6, (230, 10, W_, 300)); return im
 F9 = dict(c8=c8, d1=d1, d2=d2, d3=d3, d4=d4)
-def saved(n): im = np.asarray(F9[n]())[..., :3].astype(np.uint8).copy(); im = frame(im); Image.fromarray(im).quantize(220, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(f'/home/claude/blade/web/c/{n}.png', compress_level=9); return n, im.shape, os.path.getsize(f'/home/claude/blade/web/c/{n}.png') // 1024
+def saved(n): im = np.asarray(F9[n]())[..., :3].astype(np.uint8).copy(); im = frame(im); Image.fromarray(im).quantize(220, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(f'../c/{n}.png', compress_level=9); return n, im.shape, os.path.getsize(f'../c/{n}.png') // 1024
 if __name__ == '__main__':
     sel = sys.argv[2].split(',') if len(sys.argv) > 2 else list(F9)
     if sys.argv[1] == 'look':

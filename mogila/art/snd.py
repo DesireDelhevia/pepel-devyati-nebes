@@ -1,7 +1,7 @@
 # Звуки и музыка: синтез с нуля. Звуки → один FLAC + таблица, музыка → mp3 на землю
 import numpy as np, json, subprocess, os, wave, sys
 from scipy.signal import lfilter, butter, sosfilt, fftconvolve
-SR = 32000; OUT = '/home/claude/blade/web/s'; os.makedirs(OUT, exist_ok=True); rg = np.random.RandomState(7)
+SR = 32000; OUT = '../s'; os.makedirs(OUT, exist_ok=True); rg = np.random.RandomState(7)
 t_ = lambda d: np.arange(int(d * SR)) / SR; N = lambda d: rg.uniform(-1, 1, int(d * SR))
 def bp(x, lo, hi, o=2): return sosfilt(butter(o, [max(20, lo) / (SR / 2), min(hi, SR * .49) / (SR / 2)], 'band', output='sos'), x)
 def lp(x, f, o=2): return sosfilt(butter(o, min(f, SR * .49) / (SR / 2), 'low', output='sos'), x)

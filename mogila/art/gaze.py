@@ -176,6 +176,6 @@ def names(): return list(GZ)
 if __name__ == '__main__':
     L = [a for a in sys.argv[1:] if a != 'sheet'] or names(); S = []
     for n in L:
-        im = draw(n); Image.fromarray(im).save(f'/home/claude/blade/web/c/g_{n}.webp', lossless=True, quality=100, method=6); q = im[..., ::-1].copy(); cv2.putText(q, n, (6, 14), 0, .45, (255, 255, 255), 1); S.append(q)
+        im = draw(n); Image.fromarray(im).save(f'../c/g_{n}.webp', lossless=True, quality=100, method=6); q = im[..., ::-1].copy(); cv2.putText(q, n, (6, 14), 0, .45, (255, 255, 255), 1); S.append(q)
     if len(S) % 2: S.append(np.zeros_like(S[0]))
     cv2.imwrite('/tmp/gz.png', np.vstack([np.hstack(S[i:i + 2]) for i in range(0, len(S), 2)])); print(len(L))

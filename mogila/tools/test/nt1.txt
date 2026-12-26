@@ -1,0 +1,26 @@
+prep
+await prep(); ST.S.news=0; ST.S.realm=2; ST.S.chor=1; ST.S.tut=9; ST.S.trk=''; G.soul.rw=1e9; G.wx.next=1e9; ST.S.hr=22.8; window.quiet=()=>G.actors.forEach(m=>{if(m.mob)m.off=1}); document.body.insertAdjacentHTML('beforeend','<style>#place,#toast,#goal,#vox{display:none!important}</style>'); return [G.sun.ph('tomb'),G.region]
+---
+!nt_tomb
+await visit(1330,undefined,1.5); await wait(900); step(1.6); quiet(); step(.4); return [G.region,G.sky.ph,G.sun.k.toFixed(2),JSON.stringify(G.sun.on)]
+---
+!nt_vil
+await visit(1131,undefined,1.5); quiet(); step(.4); return [G.region,G.sky.ph]
+---
+!nt_bamb
+await visit(940,undefined,2); await wait(900); step(1.6); quiet(); step(.4); return [G.region,G.sky.ph]
+---
+!nt_snow
+await visit(268,undefined,2); await wait(900); step(1.6); quiet(); step(.4); return [G.region,G.sky.ph]
+---
+!nt_city
+await visit(1700,undefined,2); await wait(900); step(1.6); quiet(); step(.4); return [G.region,G.sky.ph]
+---
+!nt_cany
+await visit(2300,undefined,2); await wait(900); step(1.6); quiet(); step(.4); return [G.region,G.sky.ph]
+---
+!nt_sea
+await visit(2720,undefined,2); await wait(900); step(1.6); quiet(); step(.4); return [G.region,G.sky.ph]
+---
+!nt_gate
+await visit(1286,97,2); quiet(); step(.4); return [G.region,G.sky.ph]

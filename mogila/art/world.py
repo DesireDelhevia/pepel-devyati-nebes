@@ -1,6 +1,6 @@
 # Карта мира: настоящий мир игры в миниатюре 1:8. world.py shot = снять землю и постройки из самой игры, world.py map = положить на пейзажи
 import sys, os, json, base64, subprocess, time, re, numpy as np, cv2
-A = '/home/claude/blade/web/a/'; O = '/home/claude/blade/art/out/'; W, H, Z = 3320, 330, 2      # Z точек карты на тайл
+A = '../a/'; O = './out/'; os.makedirs(O, exist_ok=True); W, H, Z = 3320, 330, 2      # Z точек карты на тайл
 JS = r'''async () => {
   const G = __g.g, WD = __g.WD, H = G.hero, v = __v, gm = G.sys.game, TS = 16, VW = 2048, VH = 1024; for (let i = 0; i < 100 && !document.querySelector('#boot.rdy'); i++) await new Promise(r => setTimeout(r, 100));
   gm.loop.stop(); v.hold = 1; v.w = VW; v.h = VH; gm.scale.resize(VW, VH); G.onSize(); for (const [, o] of G.live) o.destroy(); G.live.clear(); for (const a of G.actors) a.gone(); G.actors = [];
@@ -23,10 +23,10 @@ JS = r'''async () => {
 }'''
 def shot():
     from playwright.sync_api import sync_playwright
-    port = 8650; srv = subprocess.Popen(['python3', '-m', 'http.server', str(port), '-d', '/home/claude/blade/web'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(.8)
+    port = 8650; srv = subprocess.Popen(['python3', '-m', 'http.server', str(port), '-d', '..'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(.8)
     try:
         with sync_playwright() as p:
-            b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+            b = p.chromium.launch(executable_path=os.environ.get('CHROME') or next((q for q in ('/usr/bin/google-chrome', '/usr/bin/chromium') if os.path.exists(q)), None), args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
             c = b.new_context(viewport={'width': 2048, 'height': 1024}, device_scale_factor=1); c.add_init_script("try{localStorage.setItem('mogila-noacc','1')}catch{}"); pg = c.new_page(); pg.on('pageerror', lambda e: print('ERR', str(e)[:300])); pg.set_default_timeout(900000)
             pg.goto(f'http://localhost:{port}/index.html?dev=1'); pg.wait_for_function('window.__g', timeout=90000); t = time.time(); r = pg.evaluate(JS); print('снято', r['n'], 'кусков за', round(time.time() - t), 'с'); b.close()
     finally: srv.kill()
@@ -80,10 +80,11 @@ def build():
     bl = cv2.GaussianBlur(o, (0, 0), .8); o = np.clip(o + (o - bl) * .7, 0, 255).astype(np.uint8); return o
 def bgair():
     """маски пещер и воздуха из мира (node)"""
-    js = "import * as W from '/home/claude/blade/web/js/world.js'; import '/home/claude/blade/web/js/places.js'; import fs from 'fs'; W.gen(); fs.writeFileSync('%sworld_bg.bin', Buffer.from(W.BG)); fs.writeFileSync('%sworld_t.bin', Buffer.from(W.T));" % (O, O); open('/tmp/bgair.mjs', 'w').write(js); r = subprocess.run(['node', '/tmp/bgair.mjs'], capture_output=True, text=True); print(r.stderr[-300:])
+    R_ = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); v = open(R_ + '/v.txt').read().strip()   # метка нужна, чтобы places.js и мы получили одну и ту же копию world.js
+    js = "import * as W from '%s/js/world.js?v=%s'; import '%s/js/places.js?v=%s'; import fs from 'fs'; W.gen(); fs.writeFileSync('%sworld_bg.bin', Buffer.from(W.BG)); fs.writeFileSync('%sworld_t.bin', Buffer.from(W.T));" % (R_, v, R_, v, O, O); open('/tmp/bgair.mjs', 'w').write(js); r = subprocess.run(['node', '/tmp/bgair.mjs'], capture_output=True, text=True); print(r.stderr[-300:])
     g = np.frombuffer(open(O + 'world_bg.bin', 'rb').read(), np.uint8).reshape(H, W); t = np.frombuffer(open(O + 'world_t.bin', 'rb').read(), np.uint8).reshape(H, W); np.save(O + 'world_bg.npy', g); np.save(O + 'world_air.npy', ((t != 1) & (t != 4)).astype(np.uint8))
 if __name__ == '__main__' and sys.argv[1:2] == ['map']:
     from PIL import Image
     if not os.path.exists(O + 'world_bg.npy') or '-n' in sys.argv: bgair()
     o = build(); cv2.imwrite(O + 'world.png', o[..., ::-1]); im = Image.fromarray(o)
-    im.save('/home/claude/blade/web/c/world.webp', quality=86, method=6); print(os.path.getsize('/home/claude/blade/web/c/world.webp') // 1024, 'КБ')
+    im.save('../c/world.webp', quality=86, method=6); print(os.path.getsize('../c/world.webp') // 1024, 'КБ')

@@ -38,4 +38,4 @@ def title():
     embers(im, 90, ['#ff8a4a', '#ffc070', '#ff5030', '#ffe0a0'], 3, (0, 30, w, 330)); return im
 if __name__ == '__main__':
     im = title(); cv2.imwrite('/tmp/title.png', im[..., 2::-1] if im.shape[2] == 4 else im[..., ::-1])
-    o = np.dstack([im[..., :3], np.full(im.shape[:2], 255, np.uint8)]).astype(np.uint8); print('цветов', savep('/home/claude/blade/web/c/title.png', o))
+    o = np.dstack([im[..., :3], np.full(im.shape[:2], 255, np.uint8)]).astype(np.uint8); print('цветов', savep('../c/title.png', o))

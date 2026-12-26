@@ -1,0 +1,26 @@
+prep
+await prep(); const S=ST.S; S.news=0; S.realm=2; S.chor=1; S.tut=9; S.trk=''; G.soul.rw=1e9; G.wx.next=1e9; S.hr=21.4; G.ev.next=1e9; S.gon=1; document.querySelector('#toast').innerHTML=''; await visit(1532,undefined,.8); await wait(1500); step(1); await wait(700); step(2.5); return [G.region,G.mkt.on,G.mkt.a,G.mkt.o.length,G.mkt.F.length,Object.keys(__g.ATL).filter(k=>/town|mkt/.test(k))]
+---
+!nm_1
+step(.5); return G.actors.filter(a=>a.mob).length
+---
+!nm_2
+H.place(1553*16,__g.WD.gy(1553)); G.cx=H.x-350; step(1.2); return [H.nr?.use, G.mkt.S.lnn]
+---
+!nm_3
+H.place(1574*16,__g.WD.gy(1574)); G.cx=H.x-350; step(1.2); return H.nr?.use
+---
+!nm_4
+H.place(1590*16,__g.WD.gy(1590)); G.cx=H.x-350; step(1.2); return H.nr?.use
+---
+!nm_5
+H.place(1558*16,__g.WD.gy(1558)); G.cx=H.x-350; step(.6); G.ui.use(H.nr); await wait(1400); return [U.tl?.L?.[0]]
+---
+!nm_6
+for(let k=0;k<12&&U.tl&&!U.tl.A;k++){U.next(); await wait(40);} await wait(1500); return [U.tl?.L, U.tl?.A?.map(a=>a[0])]
+---
+!nm_7
+const id=G.mkt.N.L[G.mkt.N.i]; const M=await import('/js/market.js'); const i=U.tl.A.findIndex(a=>a[0]===M.RID[id].a); U.answer(i); step(1.2); await wait(900); return [ST.S.lan, U.tl?.L]
+---
+!nm_8
+for(let k=0;k<5&&U.tl;k++){U.next(); await wait(40);} step(2.2); await wait(100); G.ui.use(H.nr); await wait(300); const id=G.mkt.N.L[G.mkt.N.i]; const M=await import('/js/market.js'); const i=U.tl.A.findIndex(a=>a[0]!==M.RID[id].a); U.answer(i); step(1); await wait(500); return [ST.S.lan, ST.S.lbad, U.tl?.L]

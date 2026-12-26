@@ -1,0 +1,14 @@
+prep
+await prep(); const S=ST.S; S.news=0; S.realm=2; S.chor=1; S.tut=9; S.trk=''; S.silver=900; G.soul.rw=1e9; G.wx.next=1e9; S.hr=21.4; G.ev.next=1e9; S.gon=0; S.vo.mkt=1; S.vo.dusk1=1; S.vo.pup=1; S.vo.wen=1; S.ply={}; document.querySelector('#toast').innerHTML=''; await visit(1562,undefined,.8); await wait(1500); step(1); await wait(700); step(2.5); return [G.region,G.mkt.on]
+---
+!kc_1
+return 1
+---
+!kc_2
+G.ui.use([...G.things].find(t=>t.use==='Загадка на фонаре')); await wait(300); return 1
+---
+!kc_3
+U.answer(0); await wait(200); step(1); await wait(100); for(let k=0;k<6&&U.tl;k++){U.next(); await wait(25);} step(.4); H.place(1574*16,__g.WD.gy(1574)); step(.5); G.ui.use([...G.things].find(t=>t.use==='Смотреть театр')); await wait(200); return document.querySelector('#talk')?.innerText
+---
+!kc_4
+U.answer(0); await wait(900); for(let k=0;k<50;k++){ step(.05); if(k%6===0) await wait(15);} const b=document.querySelector('#kino .skp').getBoundingClientRect(); return [G.cine?.z, [b.x|0,b.y|0,b.width|0,b.height|0], innerWidth, innerHeight]

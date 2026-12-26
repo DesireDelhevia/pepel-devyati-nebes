@@ -1,0 +1,26 @@
+prep
+await prep(); const S=ST.S; S.news=0; S.realm=2; S.chor=1; S.tut=9; S.trk=''; S.silver=900; G.soul.rw=1e9; G.wx.next=1e9; S.hr=21.4; G.ev.next=1e9; S.gon=0; S.vo.mkt=1; S.vo.dusk1=1; S.vo.wen=1; window.M=await import('/js/market.js'); document.querySelector('#toast').innerHTML=''; await visit(1557,undefined,.8); await wait(1500); step(1); await wait(700); step(2.5); window.rid=async(ok)=>{ const u=[...G.things].find(t=>t.use==='Загадка на фонаре'); G.ui.use(u); await wait(120); if(!U.tl?.A){ const t=U.tl?.L?.[0]?.[1]; for(let k=0;k<6&&U.tl;k++){U.next(); await wait(25);} step(.2); return t; } const n=G.mkt.N, id=n.L[n.i]; const i=U.tl.A.findIndex(a=>(a[0]===M.RID[id].a)===ok); U.answer(i); step(.9); await wait(150); for(let k=0;k<6&&U.tl;k++){U.next(); await wait(25);} await wait(60); { const f=document.querySelector('#found'); if(f&&!f.hidden){ window.fnd=(window.fnd||[]).concat(f.innerText.slice(0,20)); f.querySelector('[data-f]').click(); await wait(80); } } step(.4); return [id,ok]; }; return [G.mkt.on]
+---
+пять за ночь
+const r=[]; for(let k=0;k<7;k++) r.push(await rid(k!==2)); return [...r, Object.keys(ST.S.lan||{}).length, ST.S.lbad]
+---
+!no_1
+step(.4); return G.mkt.L.map(l=>[l.im.visible,l.gl.a0])
+---
+следующие ночи
+const r=[]; for(let q=0;q<7;q++){ ST.S.nt=(ST.S.nt||0)+1; G.mkt.hang(); step(.3); for(let k=0;k<6;k++){ const x=await rid(true); if(typeof x==='string'){r.push(x);break;} } r.push(M.lans()); } return [window.fnd, ST.S.pet, ...r, ST.S.years, document.querySelector('#toast').innerText.slice(0,300)]
+---
+!no_2
+step(1.5); return [G.mkt.sky.length]
+---
+рассвет
+ST.S.hr=4.95; const o=[]; for(let k=0;k<8;k++){ step(1); await wait(40); o.push([ST.S.hr.toFixed(2),G.mkt.on,G.mkt.a.toFixed(2),G.things.size,G.actors.filter(a=>a.mob).length].join(' ')); } return o
+---
+!no_3
+step(3); return [G.mkt.on,G.lights.length,document.querySelectorAll('#tags b').length]
+---
+!no_4
+U.open('wear'); await wait(400); U.menu.pickS('lampman'); await wait(1500); return 1
+---
+!no_5
+U.menu.wearS(); U.menu.close(); await wait(300); ST.S.hr=22; await wait(300); step(3); U.jx=1; step(1.2); U.jx=0; step(.2); return G.wear.id
