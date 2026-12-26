@@ -1,5 +1,5 @@
 // Пепельная гора: огромная кузня под Городом Фонарей. Строится последней и ничего в старом мире не сдвигает
-import { set, get, T, BG, AIR, SOL, ONE, SLO, BRK, LAV, DOR, W, TS, ents, places, gy, lib } from './world.js?v=2612260540';
+import { set, get, T, BG, AIR, SOL, ONE, SLO, BRK, LAV, DOR, W, TS, ents, places, gy, lib } from './world.js?v=2612260611';
 const { ent, room, plat, tunnel, secret, spawn } = lib;
 /** бадьи: [x0, y0, x1, y1] середина площадки в тайлах, w ширина в px */
 export const BUCK = [[1586.7, 284, 1595.3, 281], [1608.7, 281, 1616.3, 277], [1637.7, 277, 1645.3, 273], [1675.7, 273, 1683.3, 269], [1695.7, 269, 1701.3, 264]];

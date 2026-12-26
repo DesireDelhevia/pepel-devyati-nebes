@@ -1,6 +1,6 @@
 // Отчёт об игре для автора: ошибки, подвисания, где застряли, чем кончилось. Читает только он, выключается в «Ещё».
 // Здесь же страховка: сбой в одном кадре больше не останавливает игру
-import * as C from './cloud.js?v=2612260540'; import * as ST from './state.js?v=2612260540';
+import * as C from './cloud.js?v=2612260611'; import * as ST from './state.js?v=2612260611';
 const $ = s => document.querySelector(s), T0 = Date.now(), KEY = 'mogila-rep', V = String(window.VER || '');
 let g = null, last = 0, live = 0, dirty = 0, sent = 0, prev = null;
 const R = { v: /^\d+$/.test(V) ? V : 'dev', id: '', t0: T0, s: 0, ev: [], er: [], fb: [], f: [0, 0, 0, 0, 0, 0], wf: [] };
@@ -27,7 +27,7 @@ let bad = 0; const dead = {};
 /** часть мира сломалась: записать, а если ломается без конца, выключить её до перезапуска */
 export function part(n, e) { err(e, n + ': '); dead[n] = (dead[n] || 0) + 1; return dead[n] > 90; }
 function crash(e) {
-  bad++; err(e, 'кадр: '); if (bad === 3 || bad === 40) heal(); if (bad === 150) import('./acc.js?v=2612260540').then(A => { try { g.keep(); } catch { } A.fell(); });
+  bad++; err(e, 'кадр: '); if (bad === 3 || bad === 40) heal(); if (bad === 150) import('./acc.js?v=2612260611').then(A => { try { g.keep(); } catch { } A.fell(); });
 }
 /** картинка без источника валит рисование: спрятать все такие */
 function heal() { try { for (const o of g.children.list) if (o.frame && !o.frame.source || o.texture && !o.texture.manager) { o.setTexture('px'); o.setVisible(false); } } catch { } }
