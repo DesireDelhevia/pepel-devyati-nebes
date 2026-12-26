@@ -1,5 +1,5 @@
 // Погода: приходит и уходит сама, у каждой земли своя. Меняет свет, звук и немного мир
-import * as WD from './world.js?v=2612260623'; import * as ST from './state.js?v=2612260623'; import { ATL } from './game.js?v=2612260623'; import { pin } from './fx.js?v=2612260623'; import { sfx, amb } from './audio.js?v=2612260623';
+import * as WD from './world.js?v=2612260629'; import * as ST from './state.js?v=2612260629'; import { ATL } from './game.js?v=2612260629'; import { pin } from './fx.js?v=2612260629'; import { sfx, amb } from './audio.js?v=2612260629';
 const { TS } = WD, R = (a, b) => a + Math.random() * (b - a), cl = (v, a, b) => Math.max(a, Math.min(b, v)), $ = s => document.querySelector(s);
 const ch = (c, s) => c >> s & 255, mix = (a, b, k) => [16, 8, 0].reduce((o, s) => o | Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * k) << s, 0), mul = (a, b) => [16, 8, 0].reduce((o, s) => o | Math.round(ch(a, s) * ch(b, s) / 255) << s, 0);
 /** tint земля, sky небо, haze дымка [цвет, сила], eye насколько видят враги, bolt раз в сколько секунд молния */

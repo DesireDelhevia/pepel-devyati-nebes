@@ -1,5 +1,5 @@
 // Числа и списки
-import { Shot } from './actors.js?v=2612260623';
+import { Shot } from './actors.js?v=2612260629';
 // задник: [слой, параллакс x (или доля экрана для луны, минус), параллакс y, смещение y, дрейф]
 export const SKY = {
   tomb: { base: 178, bg: 0x2a1020, tint: 0xd8c4d4, wall: 0xf0e0f8, cave: 0xa898c4, w: ['ash', 9], l: [['sky', 0, 0, -20], ['moon', -.52, .02, -6], ['cloud', .03, .03, -14, 3], ['far', .07, .06, -34], ['mid', .14, .10, -34], ['hill', .30, .20, -34], ['near', .55, .36, -30]] },
@@ -145,7 +145,7 @@ if (NY()) SKY.tomb.w = ['snow', 20];
 export const FOXF = { step: 'Ступени, что висят в воздухе над холмом', roof: 'Верхняя крыша в деревне', gorge: 'Дно ущелья под мостом в бамбуке', poet: 'Край бамбука, за плитой Поэта', monk: 'Самая высокая крыша монастыря', canal: 'Дно второго канала в Городе Фонарей', red: 'Дно первого ущелья в алом каньоне', isle: 'Предпоследний остров над облаками', abyss: 'Первое дно Бездны, у дальней стены' };
 
 // ══ ВЛАДЫКИ ══
-import { floorAt, NY } from './world.js?v=2612260623';
+import { floorAt, NY } from './world.js?v=2612260629';
 const fy = (x, y) => floorAt(x, y - 60, y + 200, y - 60, false) ?? y, later = (g, m, t, f) => g.time.delayedCall(t * 1000, () => { if (!m.dead && !m.off) f(); });
 const strikeAt = (g, m, x, y, w, h, k, hv) => { const p = g.hero; if (Math.abs(p.x - x) < w / 2 + 8 && p.y > y - h && p.y - p.h < y + 6) p.hurt(m.atk * k, { dir: Math.sign(p.x - x) || 1, heavy: hv }); };
 /** столбы под ногами героя */
@@ -157,7 +157,7 @@ const swords = (n, el, sp = 300) => (g, m) => { for (let i = 0; i < n; i++) late
 const blink = (g, m) => { const h = g.hero; g.fx.boom(m.D.el, m.x, m.y - 50, .5); let x = h.x - h.dir * 74; if (m.pen) x = Math.max(m.pen[0], Math.min(m.pen[1], x)); m.x = x; m.y = fy(x, h.y); m.dir = Math.sign(h.x - x) || 1; g.fx.boom(m.D.el, m.x, m.y - 50, .5); };
 export const BP = { pillars, row, rainS, waveS, swords, blink, strikeAt };
 const minions = (kind, n) => (g, m) => { for (let i = 0; i < n; i++) { const x = m.x + (i % 2 ? 1 : -1) * (90 + i * 20); g.fx.pillar('dark', x, fy(x, m.y)); g.summon(kind, x, m.y, m.lv); } };
-let sfx2 = () => { }; import('./audio.js?v=2612260623').then(a => { sfx2 = a.sfx; });
+let sfx2 = () => { }; import('./audio.js?v=2612260629').then(a => { sfx2 = a.sfx; });
 const B = (id, o) => { MOBS['B_' + id] = { id, at: 'b_' + id, boss: 1, hv: 1, hp: 15, atk: 1.25, w: 34, h: 104, po: 130, see: 900, cd: .7, bl: 'blood_', ...o }; };
 B('ba', { n: 'Плавильщик Ба', ti: 'печь Союза', el: 'flame', sc: 1.5, spd: 74, h: 124, w: 46, stand: 110, p2: 'Печь только разогрелась!', a: [{ c: 'atk', at: 3, r: 180, tl: .95, box: [0, -180, 186, 184], lu: 120, hv: 1, dm: 1.4, quake: 1, rec: .8, pj: (g, m) => { if (m.ph) row(4, .11, 'flame')(g, m); } }, { c: 'atk2', at: 3, r: 160, tl: .75, box: [-20, -190, 186, 192], lu: 110, dm: 1.1, rec: .55 }, { c: 'atk3', at: 2, r: 130, tl: .70, box: [-150, -120, 300, 122], tt: .30, dm: 1.1, rec: .8, w: .8 }, { c: 'leap', at: 1, r: 420, min: 150, tl: .55, jump: 620, dm: 1.5, w: 1.2 }, { c: 'cast', at: 2, r: 500, min: 60, tl: .8, pj: pillars(4, .42, 'flame'), rec: 1.5, w: .8 }] });
 B('rain', { n: 'Госпожа Дождя', ti: 'та, что не промокла', el: 'ice', spd: 126, h: 86, w: 26, stand: 120, atk: 1.15, p2: 'Слышишь? Дождь пошёл вверх.', a: [{ c: 'atk', at: 3, r: 170, tl: .48, box: [10, -90, 160, 44], lu: 260 }, { c: 'atk2', at: 3, r: 170, tl: .30, box: [10, -110, 160, 54], lu: 200, w: .8 }, { c: 'atk3', at: 3, r: 150, tl: .60, box: [-20, -150, 160, 152], lu: 130 }, { c: 'dash', at: 1, r: 420, min: 140, tl: .50, box: [-20, -80, 90, 76], lu: 900, tt: .28, dm: 1.2, w: 1.3 }, { c: 'cast', at: 2, r: 500, tl: .7, pj: (g, m) => rainS(m.ph ? 20 : 12, 'ice')(g, m), rec: 1.3, w: .9 }, { c: 'palm', at: 2, r: 440, min: 100, tl: .5, pj: waveS('ice', 360, .9), w: .8 }] });
