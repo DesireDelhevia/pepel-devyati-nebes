@@ -1,5 +1,5 @@
 // Пепельная гора: задание кузнеца Гу, лава, бадьи, огонь из-под решёток, молоты, задвижки и Тысячеголосый
-import * as ST from './state.js?v=2612260520'; import * as WD from './world.js?v=2612260520'; import { ATL, clamp } from './game.js?v=2612260520'; import { WEAPONS } from './data.js?v=2612260520'; import { Shot, Mob } from './actors.js?v=2612260520'; import { BossRun } from './bossrun.js?v=2612260520'; import { sfx } from './audio.js?v=2612260520'; import { recall } from './comic.js?v=2612260520'; import { BUCK, LAKE, SHUT, VALV, cool, openShut } from './ashw.js?v=2612260520';
+import * as ST from './state.js?v=2612260531'; import * as WD from './world.js?v=2612260531'; import { ATL, clamp } from './game.js?v=2612260531'; import { WEAPONS } from './data.js?v=2612260531'; import { Shot, Mob } from './actors.js?v=2612260531'; import { BossRun } from './bossrun.js?v=2612260531'; import { sfx } from './audio.js?v=2612260531'; import { recall } from './comic.js?v=2612260531'; import { BUCK, LAKE, SHUT, VALV, cool, openShut } from './ashw.js?v=2612260531';
 const { TS, LAV } = WD, R = (a, b) => a + Math.random() * (b - a), $ = s => document.querySelector(s), later = (g, t, f) => g.time.delayedCall(t * 1000, f), abs = Math.abs;
 /** k: talk, reach, valve, boss */
 export const ASHQ = [

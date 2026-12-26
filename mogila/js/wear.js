@@ -1,5 +1,5 @@
 // Облики: внешность, перекраска, следы, ауры, крылья, спутные огни. Всё рисуется поверх обычных движений героя
-import { ATL, clamp } from './game.js?v=2612260520'; import * as ST from './state.js?v=2612260520'; import { RAMPS } from './ramps.js?v=2612260520'; import { WEAPONS } from './data.js?v=2612260520'; import { COL, pin, Rain } from './fx.js?v=2612260520';  import { sfx } from './audio.js?v=2612260520'; import { Chain } from './sea.js?v=2612260520'; import { odds } from './nine.js?v=2612260520';
+import { ATL, clamp } from './game.js?v=2612260531'; import * as ST from './state.js?v=2612260531'; import { RAMPS } from './ramps.js?v=2612260531'; import { WEAPONS } from './data.js?v=2612260531'; import { COL, pin, Rain } from './fx.js?v=2612260531';  import { sfx } from './audio.js?v=2612260531'; import { Chain } from './sea.js?v=2612260531'; import { odds } from './nine.js?v=2612260531';
 const R = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
 export const RN = ['', 'Простой', 'Редкий', 'Древний', 'Легендарный', 'Небесный'], RCW = ['', '#9aa6b4', '#5cb0f0', '#c07cf4', '#ffb83c', '#ff6450'];
 /** n имя, r редкость, t слова портнихи, d что видно, cost шёлк, need чем заслужить, c цвета [тень, основа, свет], ch каналы краски */
