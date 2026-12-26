@@ -1,5 +1,5 @@
 // Голос клинка: клинки помнят. Бои будят память, потом клинок просит отнести его в одно место мира, и там звучит его истинное имя
-import * as ST from './state.js?v=2612260838'; import { WEAPONS, CLS, ELN, RC, REALM } from './data.js?v=2612260838'; import { TS, gy } from './world.js?v=2612260838'; import { pic, AT } from './menu.js?v=2612260838'; import { sfx } from './audio.js?v=2612260838'; import * as CUT from './cut.js?v=2612260838';
+import * as ST from './state.js?v=2612260901'; import { WEAPONS, CLS, ELN, RC, REALM } from './data.js?v=2612260901'; import { TS, gy } from './world.js?v=2612260901'; import { pic, AT } from './menu.js?v=2612260901'; import { sfx } from './audio.js?v=2612260901'; import * as CUT from './cut.js?v=2612260901';
 const $ = s => document.querySelector(s), abs = Math.abs;
 /** id | имя | где | x | y | три памяти | просьба | слова на месте. Кавычки ставит q(), строки с тире это перебранка двойных клинков */
 export const SOUL = {};

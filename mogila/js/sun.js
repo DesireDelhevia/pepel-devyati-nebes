@@ -1,5 +1,5 @@
 // Время суток: закат, ночь, рассвет. Небо у каждой земли своё, меняется светило, загораются звёзды и огни, на рассвете выпадает роса
-import * as WD from './world.js?v=2612260838'; import * as ST from './state.js?v=2612260838'; import { SKY } from './data.js?v=2612260838'; import { sfx, amb } from './audio.js?v=2612260838';
+import * as WD from './world.js?v=2612260901'; import * as ST from './state.js?v=2612260901'; import { SKY } from './data.js?v=2612260901'; import { sfx, amb, retune } from './audio.js?v=2612260901';
 const { TS } = WD, R = (a, b) => a + Math.random() * (b - a), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, sm = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const ch = (c, s) => c >> s & 255, mix = (a, b, k) => [16, 8, 0].reduce((o, s) => o | Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * k) << s, 0);
 /** земли под открытым небом. У Небесных врат всегда закат, под землёй часов нет */
@@ -75,7 +75,7 @@ export class Sun {
   }
   /** сменилась часть суток: имя на экране и слово клинка */
   turn(p) {
-    if (p === 'n') ST.S.nt = (ST.S.nt || 0) + 1; const g = this.g, S = ST.S, V = S.vo ||= {}; if (!OUT[g.region] || g.under() || g.tr || !g.ui?.live || [...g.runs].some(r => r.st === 'on')) return; if (p === '') return; const n = p === 'n';
+    if (p === 'n') ST.S.nt = (ST.S.nt || 0) + 1; const g = this.g; retune(g.region); const S = ST.S, V = S.vo ||= {}; if (!OUT[g.region] || g.under() || g.tr || !g.ui?.live || [...g.runs].some(r => r.st === 'on')) return; if (p === '') return; const n = p === 'n';
     g.ui.place(n ? 'Ночь' : 'Рассвет', n ? 'враги видят хуже' : g.region === 'snow' ? 'снег порозовел' : 'мёртвые расходятся'); if (n) { if (V.dusk1) g.time.delayedCall(3200, () => g.vox?.ev('dusk', 500, 1)); else g.time.delayedCall(3200, () => { if (g.vox?.say('Темнеет. Держись фонарей. А в полночь слушай дорогу.', 1)) V.dusk1 = 1; }); } else g.time.delayedCall(3200, () => g.vox?.ev('dawnw', 500, 1));
   }
   /** словами для карты */

@@ -1,5 +1,5 @@
 // Утренняя роса: на рассвете клинки холма мокрые. Вытри, и клинок назовёт имя того, кто под ним лежит
-import * as ST from './state.js?v=2612260838'; import { sfx } from './audio.js?v=2612260838'; import { OUT } from './sun.js?v=2612260838';
+import * as ST from './state.js?v=2612260901'; import { sfx } from './audio.js?v=2612260901'; import { OUT } from './sun.js?v=2612260901';
 const R = (a, b) => a + Math.random() * (b - a), DAY = 7;
 /** имя и то, что помнит его клинок */
 export const NAMES = [
