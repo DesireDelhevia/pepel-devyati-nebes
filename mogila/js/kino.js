@@ -1,5 +1,5 @@
 // Театр теней: тёплый экран, плоские куклы на палочках, пьеса в несколько картин. Пока идёт, игра ждёт
-import { ATL } from './game.js?v=2612260828'; import { pin } from './fx.js?v=2612260828'; import { sfx } from './audio.js?v=2612260828';
+import { ATL } from './game.js?v=2612260838'; import { pin } from './fx.js?v=2612260838'; import { sfx } from './audio.js?v=2612260838';
 const $ = s => document.querySelector(s), cl = (v, a, b) => Math.max(a, Math.min(b, v)), INK = 0x33130a, FAR = 0xb06a30, MID = 0x74391a;
 /** экран в точках мира: ширина, высота, низ над землёй */
 export const SW = 170, SH = 88, SY = 35;

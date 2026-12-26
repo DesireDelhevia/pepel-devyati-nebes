@@ -1,5 +1,5 @@
 // Что где стоит: пять земель, небо и бездна
-import { NY, TS, W, H, T, BG, HL, HR, SOL, AIR, ONE, SLO, WAT, BRK, ROOF, surf, ents, places, secrets, lib, setBuild, set, get, gy } from './world.js?v=2612260828'; import { buildAsh } from './ashw.js?v=2612260828'; import { buildDeep } from './deepw.js?v=2612260828';
+import { NY, TS, W, H, T, BG, HL, HR, SOL, AIR, ONE, SLO, WAT, BRK, ROOF, surf, ents, places, secrets, lib, setBuild, set, get, gy } from './world.js?v=2612260838'; import { buildAsh } from './ashw.js?v=2612260838'; import { buildDeep } from './deepw.js?v=2612260838';
 const { R, RI, pick, ent, fillSurface, gt, carve, room, plat, tunnel, secret, spawn, prop, flat, I } = lib;
 const note = (x, t) => ent('note', x * TS, gy(x), { t });
 const grave = (id, x) => { flat(x - 3, x + 3); ent('past', x * TS, gy(x), { id }); };

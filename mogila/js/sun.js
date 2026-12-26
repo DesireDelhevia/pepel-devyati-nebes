@@ -1,5 +1,5 @@
 // Время суток: закат, ночь, рассвет. Небо у каждой земли своё, меняется светило, загораются звёзды и огни, на рассвете выпадает роса
-import * as WD from './world.js?v=2612260828'; import * as ST from './state.js?v=2612260828'; import { SKY } from './data.js?v=2612260828'; import { sfx, amb } from './audio.js?v=2612260828';
+import * as WD from './world.js?v=2612260838'; import * as ST from './state.js?v=2612260838'; import { SKY } from './data.js?v=2612260838'; import { sfx, amb } from './audio.js?v=2612260838';
 const { TS } = WD, R = (a, b) => a + Math.random() * (b - a), cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, sm = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const ch = (c, s) => c >> s & 255, mix = (a, b, k) => [16, 8, 0].reduce((o, s) => o | Math.round(ch(a, s) + (ch(b, s) - ch(a, s)) * k) << s, 0);
 /** земли под открытым небом. У Небесных врат всегда закат, под землёй часов нет */

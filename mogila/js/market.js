@@ -1,5 +1,5 @@
 // Ночной рынок в Городе Фонарей: открыт, пока темно. Загадки на фонарях, театр теней, лапша, маски и люди. Драться здесь нельзя
-import { TS, gy } from './world.js?v=2612260828'; import { ATL, clamp } from './game.js?v=2612260828'; import * as ST from './state.js?v=2612260828'; import { pin } from './fx.js?v=2612260828'; import { sfx } from './audio.js?v=2612260828'; import { ic } from './menu.js?v=2612260828'; import { SKINS } from './wear.js?v=2612260828'; import { Kino, SW, SH, SY } from './kino.js?v=2612260828';
+import { TS, gy } from './world.js?v=2612260838'; import { ATL, clamp } from './game.js?v=2612260838'; import * as ST from './state.js?v=2612260838'; import { pin } from './fx.js?v=2612260838'; import { sfx } from './audio.js?v=2612260838'; import { ic } from './menu.js?v=2612260838'; import { SKINS } from './wear.js?v=2612260838'; import { Kino, SW, SH, SY } from './kino.js?v=2612260838';
 const R = (a, b) => a + Math.random() * (b - a), pick = L => L[Math.floor(Math.random() * L.length)];
 /** от и до, в тайлах; за ночь пять фонарей; облик за пятнадцать разгадок */
 export const MA = 1516, MB = 1600, NIGHT = 5, SKN = 15, RACK = 1556.5, THE = 1574;
